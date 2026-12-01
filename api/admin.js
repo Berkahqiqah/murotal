@@ -87,10 +87,17 @@ async function createCommission(uid, priceArg) {
     const ref = String((u.user_metadata || {}).ref || "").toUpperCase();
     if (!ref) return "";
     if (!/^[A-Z0-9]{3,20}$/.test(ref)) return "kode referral tidak valid";
-    const ar = await rest("affiliates?select=id,user_id,code&status=eq.approved&code=eq." + ref + "&limit=1");
+    if ((u.app_metadata || {}).no_komisi) return "Pro gratis/hadiah, tanpa komisi";
+    const ar = await rest("affiliates?select=id,user_id,code,created_at,handled_at&status=eq.approved&code=eq." + ref + "&limit=1");
     if (!ar.ok) return "gagal membaca tabel affiliates (" + ar.status + ")";
     const a = (await ar.json())[0];
     if (!a) return "kode " + ref + " belum disetujui / tidak ditemukan";
+    // Pembelian sendiri boleh. Selain itu akun pembeli harus dibuat SETELAH link affiliate ada.
+    if (a.user_id !== uid) {
+      if (String(u.email || "").toLowerCase() === ADMIN) return "akun admin tidak dihitung";
+      const since = new Date(a.handled_at || a.created_at).getTime();
+      if (new Date(u.created_at).getTime() < since) return "akun pembeli sudah ada sebelum link " + ref + " aktif, tidak dihitung";
+    }
     const price = priceArg || PRICE_NORMAL, amount = Math.round(price * AFF_PERCENT / 100);
     const w = await rest("aff_commissions?on_conflict=buyer_id", {
       method: "POST", headers: sh({ Prefer: "resolution=ignore-duplicates,return=representation" }),
@@ -173,7 +180,7 @@ module.exports = async (req, res) => {
         const sold = (await listUsers()).filter(u => (u.app_metadata || {}).promo === "early2" && planOf(u) === "pro").length;
         if (sold >= QUOTA) return out(409, { error: "Slot promo sudah habis. Hilangkan centang promo lalu coba lagi." });
       }
-      await setPlan(uid, { plan: "pro", pro_until: null, promo: b.promo ? "early2" : null });
+      await setPlan(uid, { plan: "pro", pro_until: null, promo: b.promo ? "early2" : null, no_komisi: b.gratis ? true : null });
       await markRequests("user_id=eq." + uid + "&status=eq.pending", "approved");
       const km = await createCommission(uid, b.promo ? PRICE_PROMO : PRICE_NORMAL);
       return out(200, { ok: true, komisi: km });
