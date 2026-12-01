@@ -732,6 +732,7 @@ details>summary{cursor:pointer;font-weight:700;font-size:14px;margin-top:14px}
 <div class="rg"><label for="rfw">Kata per frasa</label><input type="range" id="rfw" min="2" max="6" step="1"><output id="o_rfw"></output></div>
 <div class="rg"><label for="rfo">Geser waktu</label><input type="range" id="rfo" min="-3" max="3" step="0.05"><output id="o_rfo"></output></div>
 <div class="rg"><label for="rfs">Kecepatan teks</label><input type="range" id="rfs" min="0.6" max="1.6" step="0.02"><output id="o_rfs"></output></div>
+<div class="act" style="margin:6px 0"><button class="ghost sm" id="rfReset" type="button">Kembalikan waktu ke normal</button></div>
 <details id="adj"><summary>Atur posisi tiap frasa</summary><p class="note" style="margin:8px 0">Putar videonya. Saat qari mulai membaca sebuah frasa, tekan <b>Mulai di sini</b>. Terjemahan tiap frasa juga bisa diubah.</p><div id="adjList"></div><div class="act" style="margin-top:8px"><button class="ghost sm" id="adjLoad" type="button">Tampilkan ayat yang sedang diputar</button><button class="ghost sm" id="adjReset" type="button">Kembalikan otomatis</button></div></details>
 <p class="note" style="margin-top:12px">Kata yang sedang dibaca berwarna emas (atur di Tampilan teks). Waktu kata diperkirakan dari panjang kata dan jeda di dalam suara. Teks telat? Geser waktu ke kiri. Makin lama makin tertinggal? Naikkan kecepatan teks. Pratinjau gaya ini tampil setelah kamu menekan Buat video.</p></div></section>
 <section class="panel" id="pLatar"><h2>Latar video</h2><div class="sws" id="ths"></div>
@@ -905,6 +906,7 @@ AFN.forEach(f=>$("#fA").add(new Option(f[1],f[0])));TFN.forEach(f=>$("#fT").add(
 const SD={trs:"kemenag",rfs:1,fA:"Amiri Quran",fT:"Plus Jakarta Sans",sA:1,sT:1,yA:0,yT:0,cA:"#ffffff",cT:"#eeeeee",cH:"#ffc94d",lgP:5,lgS:18,lgO:1,rf:"frasa",rfk:1,rfw:4,rfo:0},LG={c:null,name:""};
 let fv=0,LK="",LV=null;
 Object.assign(S,SD);
+try{if(!localStorage.getItem("ar-sync2")){const o=JSON.parse(localStorage.getItem("ar-style")||"{}");delete o.rfo;delete o.rfs;localStorage.setItem("ar-style",JSON.stringify(o));localStorage.setItem("ar-sync2","1")}}catch(e){}
 try{const o=JSON.parse(localStorage.getItem("ar-style")||"{}");for(const k in SD)if(typeof o[k]===typeof SD[k])S[k]=o[k]}catch(e){}
 const cp=(x,a,b)=>Math.max(a,Math.min(b,x));
 if(!AFN.some(f=>f[0]===S.fA))S.fA=SD.fA;if(!TFN.some(f=>f[0]===S.fT))S.fT=SD.fT;
@@ -913,7 +915,7 @@ S.sA=cp(S.sA,.6,1.6);S.sT=cp(S.sT,.6,1.8);S.yA=cp(S.yA,-.3,.3);S.yT=cp(S.yT,-.2,
 const ldFonts=()=>Promise.all([document.fonts.load('64px "'+S.fA+'"',"\u0628\u0633\u0645"),document.fonts.load('500 26px "'+S.fT+'"',"Abc")]).then(()=>{fv++}).catch(()=>{});
 if(document.fonts.addEventListener)document.fonts.addEventListener("loadingdone",()=>{fv++});
 const pos=v=>v===0?"semula":(v<0?"naik ":"turun ")+Math.round(Math.abs(v)*100)+"%";
-const rgs=[["sA",v=>Math.round(v*100)+"%"],["sT",v=>Math.round(v*100)+"%"],["yA",pos],["yT",pos],["lgS",v=>v+"%"],["lgO",v=>Math.round(v*100)+"%"],["rfw",v=>v+" kata"],["rfo",v=>Math.abs(v)<.001?"pas":(v>0?"lambat ":"awal ")+Math.abs(v).toFixed(2)+" dtk"],["rfs",v=>Math.round(v*100)+"%"]];
+const rgs=[["sA",v=>Math.round(v*100)+"%"],["sT",v=>Math.round(v*100)+"%"],["yA",pos],["yT",pos],["lgS",v=>v+"%"],["lgO",v=>Math.round(v*100)+"%"],["rfw",v=>v+" kata"],["rfo",v=>Math.abs(v)<.001?"pas":(v>0?"lambat ":"awal ")+Math.abs(v).toFixed(2)+" dtk"],["rfs",v=>Math.abs(v-1)<.001?"normal":(v>1?"cepat ":"lambat ")+Math.round(v*100)+"%"]];
 const LGP=["Kiri atas","Tengah atas","Kanan atas","Kiri bawah","Tengah bawah","Kanan bawah"];
 LGP.forEach((n,i)=>mkb("#lgp","chip",n,()=>{S.lgP=i;svStyle();lgUI()},{p:i}));
 function lgUI(){$("#lgc").hidden=!LG.c;$("#lgRm").hidden=!LG.c;$("#lgUp").textContent=LG.c?"Ganti logo":"Unggah logo";[...$("#lgp").children].forEach(b=>b.classList.toggle("on",+b.dataset.p===S.lgP))}
@@ -973,12 +975,23 @@ async function getText(n){const key=tkey(n),T=trInfo();if(txt[key]){TS[n]=txt[ke
    if(tr.length!==rows.length)throw new Error("jumlah ayat tidak cocok");rows=rows.map((r,i)=>Object.assign({},r,{id:tr[i]}))}
   catch(e){throw new Error("Terjemahan "+T.n+" gagal diambil, pilih terjemahan lain. ("+e.message+")")}}
  TS[n]=base.src;txt[key]={rows,src:base.src};return rows}
-async function getBuf(a,n){const q=qari(),k=q[0]+"|"+a.gl;if(bufs[k])return bufs[k];const s3=String(n).padStart(3,"0")+String(a.num).padStart(3,"0");let ab;
+/* waktu asli tiap kata dari quran.com (hanya untuk qari berikut; audio diambil dari berkas yang sama dengan waktunya) */
+const QCID={"Alafasy_128kbps":7,"Husary_128kbps":6,"Minshawy_Murattal_128kbps":9,"Minshawy_Mujawwad_192kbps":8,"Abdul_Basit_Murattal_192kbps":2,"Abdul_Basit_Mujawwad_128kbps":1,"Abdurrahmaan_As-Sudais_192kbps":3,"Saood_ash-Shuraym_128kbps":10,"Abu_Bakr_Ash-Shaatree_128kbps":4,"Hani_Rifai_192kbps":5};
+const TMC={},TMB={};
+async function getTiming(n){const id=QCID[qari()[3]];if(!id)return null;const k=id+"|"+n;if(TMC[k])return TMC[k];
+ try{const mp=new Map();let pg=1;while(pg){const j=await fx("https://api.quran.com/api/v4/recitations/"+id+"/by_chapter/"+n+"?fields=segments&per_page=300&page="+pg,"json");
+   j.audio_files.forEach(f=>{const sg=(f.segments||[]).filter(x=>x.length>=4&&x[3]>x[2]);if(!sg.length)return;const u=f.url.startsWith("//")?"https:"+f.url:/^https?:/.test(f.url)?f.url:"https://verses.quran.com/"+f.url;
+     mp.set(+f.verse_key.split(":")[1],{url:u,w:sg.map(x=>[x[1],x[2]/1000,x[3]/1000])})});pg=j.pagination&&j.pagination.next_page}
+  return TMC[k]=mp}catch(e){return null}}
+async function getBuf(a,n){const q=qari(),k=q[0]+"|"+a.gl;if(bufs[k])return bufs[k];
+ const T=await getTiming(n),tm=T&&T.get(a.num);
+ if(tm){try{const b=await ac().decodeAudioData(await fx(tm.url));TMB[k]=tm.w;return bufs[k]=b}catch(e){}}
+ const s3=String(n).padStart(3,"0")+String(a.num).padStart(3,"0");let ab;
 try{ab=await fx("https://everyayah.com/data/"+q[3]+"/"+s3+".mp3")}catch(e1){if(!q[5])throw new Error("Audio gagal diunduh dari everyayah.com. "+e1.message);try{ab=await fx("https://cdn.islamic.network/quran/audio/"+q[2]+"/"+q[5]+"/"+a.gl+".mp3")}catch(e2){throw new Error("Audio gagal diunduh. "+e1.message+" | "+e2.message)}}
 try{return bufs[k]=await ac().decodeAudioData(ab)}catch(e){throw new Error("File audio tidak bisa dibaca browser.")}}
 
 async function prep(){return S.mode==="own"?prepOwn():prepQ()}
-async function prepQ(){stopP();ready=false;busy(1);try{const n=+$("#sur").value,T=await getText(n),f=Math.max(1,Math.min(T.length,+$("#fr").value||1)),t=Math.min(T.length,Math.max(f,+$("#to").value||f),isTrial()&&TRIAL_MAX_AYAT>0?f+TRIAL_MAX_AYAT-1:1e9);$("#fr").value=f;$("#to").value=t;const list=T.slice(f-1,t);m("Mengunduh audio "+list.length+" ayat...");const bs=await Promise.all(list.map(a=>getBuf(a,n)));let c=1;segs=list.map((a,i)=>{const s={a,buf:bs[i],start:c,dur:bs[i].duration};c+=s.dur+.7;return s});total=c+.5;$("#sk").max=total;off=0;ready=true;m("Siap: ayat "+f+" sampai "+t+", durasi "+fmt(total)+"."+" Teks Arab: "+(TS[n]||"")+". Terjemahan: "+trInfo().n+"."+(isTrial()?(TRIAL_MAX_AYAT>0?" Trial: maksimal "+TRIAL_MAX_AYAT+" ayat dan ada watermark.":" Trial: ada watermark."):""))}catch(e){m(e.message||"Gagal menyiapkan audio.",1)}busy(0)}
+async function prepQ(){stopP();ready=false;busy(1);try{const n=+$("#sur").value,T=await getText(n),f=Math.max(1,Math.min(T.length,+$("#fr").value||1)),t=Math.min(T.length,Math.max(f,+$("#to").value||f),isTrial()&&TRIAL_MAX_AYAT>0?f+TRIAL_MAX_AYAT-1:1e9);$("#fr").value=f;$("#to").value=t;const list=T.slice(f-1,t);m("Mengunduh audio "+list.length+" ayat...");const bs=await Promise.all(list.map(a=>getBuf(a,n)));let c=1;segs=list.map((a,i)=>{const s={a,buf:bs[i],tm:TMB[qari()[0]+"|"+a.gl]||null,start:c,dur:bs[i].duration};c+=s.dur+.7;return s});total=c+.5;$("#sk").max=total;off=0;ready=true;m("Siap: ayat "+f+" sampai "+t+", durasi "+fmt(total)+"."+" Teks Arab: "+(TS[n]||"")+". Terjemahan: "+trInfo().n+"."+(segs.every(x=>x.tm)?" Waktu kata: mengikuti audio qari.":" Waktu kata: perkiraan (qari ini belum punya data waktu).")+(isTrial()?(TRIAL_MAX_AYAT>0?" Trial: maksimal "+TRIAL_MAX_AYAT+" ayat dan ada watermark.":" Trial: ada watermark."):""))}catch(e){m(e.message||"Gagal menyiapkan audio.",1)}busy(0)}
 
 /* ---------- pemutaran ---------- */
 function stopP(){srcs.forEach(s=>{try{s.stop()}catch(e){}});srcs=[];playing=false;$("#pp").textContent="Putar";pv()}
@@ -1126,7 +1139,7 @@ pkUI();
    Terjemahan dipotong mengikuti proporsi frasa, lebih disukai di tanda baca. */
 const LEAD=.2;/* teks muncul sedikit sebelum dibaca agar tidak terasa telat */
 let rver=0,ADJ={};try{ADJ=JSON.parse(localStorage.getItem("ar-adj")||"{}")||{}}catch(e){}
-const adjKey=c=>c.own?["o",O.name,O.size,$("#sur").value,c.a.num,S.rfw].join("|"):["q",S.qari,c.a.gl,S.rfw].join("|");
+const adjKey=c=>c.own?["o",O.name,O.size,$("#sur").value,c.a.num,S.rfw].join("|"):["q",S.qari,c.a.gl,S.rfw].concat(c.tm?["t"]:[]).join("|");
 const RC=new Map(),RSTOP=/[\u06D6\u06D7\u06D8\u06DA\u06DB\u06DC]/,RLET=/[\u0621-\u063A\u0641-\u064A\u0671]/;
 const reelOn=()=>S.rf==="frasa";
 function rWt(w){const b=w.replace(/[\u06D6-\u06DC\s]/g,""),L=(b.match(/[\u0621-\u063A\u0641-\u064A\u0671]/g)||[]).length,d=(b.match(/\u0670/g)||[]).length,M=(b.match(/\u0653/g)||[]).length,sh=(b.match(/\u0651/g)||[]).length;return Math.max(2,L+1.5*d+2*M+.5*sh)}
@@ -1149,7 +1162,7 @@ function rTr(tr,fr){const wd=String(tr||"").trim().split(/\s+/).filter(Boolean),
   best=Math.max(prev+1,Math.min(best,N-(P-1-j)));cuts.push(best);prev=best}
  cuts.push(N);return cuts.slice(1).map((e,i)=>wd.slice(cuts[i],e).join(" "))}
 function reelInfo(c){const own=!!c.own,buf=own?obuf():c.buf;if(!buf||!c.a)return null;
- const k=[own?"o":"q",S.qari,c.a.gl||0,c.a.num,own?c.start.toFixed(2)+"-"+c.end.toFixed(2):"",S.rfw,S.trs,rver].join("|");
+ const k=[own?"o":"q",S.qari,c.a.gl||0,c.a.num,own?c.start.toFixed(2)+"-"+c.end.toFixed(2):"",S.rfw,S.trs,rver,!own&&c.tm?"t":""].join("|");
  let R=RC.get(k);if(R)return R;if(RC.size>600)RC.clear();
  const r0=own?c.start:0,r1=own?Math.min(c.end,buf.duration):buf.duration,dur=Math.max(.5,r1-r0),E=rEnv(buf,r0,r1);
  let sp=0,se=dur;if(E.length>20&&E.M>0){const thr=.06*E.M;let a=0,b=E.length-1;while(a<b&&E[a]<thr)a++;while(b>a&&E[b]<thr)b--;if((b+1-a)*.01>=.3){sp=a*.01;se=(b+1)*.01}}
@@ -1164,11 +1177,19 @@ function reelInfo(c){const own=!!c.own,buf=own?obuf():c.buf;if(!buf||!c.a)return
   real.forEach((u,q)=>{let at=a0+cu/pw[j]*(a1-a0);if(q>0){const wd=u.w/pw[j]*(a1-a0);at=rSnap(E,at,Math.min(.12,.3*wd),pv+.08,a1-.08)}u.at=at;pv=at;cu+=u.w});
   const m0=p.find(u=>u.mk);if(m0)m0.at=Math.max(pv+.1,a1-.15);
   return{ws:p,t0:a0,t1:a1,tr:trs[j]||""}});
+ /* kalau ada waktu asli per kata, pakai itu menggantikan perkiraan */
+ let timed=false;
+ if(!own&&c.tm){const W2=c.tm,M=Math.max.apply(null,W2.map(x=>x[0])),N=ph.reduce((a,p)=>a+p.ws.filter(u=>!u.mk).length,0);
+  const st=[];W2.forEach(x=>{if(st[x[0]]===undefined)st[x[0]]=x[1]});for(let i=M;i>=1;i--)if(st[i]===undefined)st[i]=i<M?st[i+1]:W2[W2.length-1][1];
+  const end=Math.max.apply(null,W2.map(x=>x[2]));let i=0,last=0;
+  ph.forEach(p=>p.ws.forEach(u=>{if(u.mk)return;const pos=N===M?i+1:Math.min(M,Math.floor(i*M/N)+1);u.at=last=Math.max(last,st[pos]);i++}));
+  ph.forEach(p=>{const f=p.ws.find(u=>!u.mk);if(f)p.t0=f.at});ph.forEach((p,j)=>{p.t1=ph[j+1]?ph[j+1].t0:end;const m=p.ws.find(u=>u.mk);if(m)m.at=Math.max(p.t0,end-.15)});
+  sp=ph[0].t0;se=end;timed=true}
  const ak=adjKey(c),ov=ADJ[ak];
  if(ov){let prev=-3;ph.forEach((p,j)=>{const old0=p.t0,old1=p.t1;let a0=ov.t&&typeof ov.t[j]==="number"?ov.t[j]:p.t0;a0=Math.max(prev+.1,a0);prev=a0;p.na=a0;p.o0=old0;p.o1=old1});
   ph.forEach((p,j)=>{const a1=ph[j+1]?ph[j+1].na:Math.max(p.o1,p.na+.3),f=(a1-p.na)/Math.max(.05,p.o1-p.o0);p.ws.forEach(u=>{u.at=p.na+(u.at-p.o0)*f});p.t0=p.na;p.t1=a1;
    const tr=ov.tr&&ov.tr[S.trs];if(tr&&typeof tr[j]==="string")p.tr=tr[j]})}
- R={k,ak,ph,sp,se,lay:null};RC.set(k,R);return R}
+ R={k,ak,ph,sp,se,timed,lay:null};RC.set(k,R);return R}
 function segR(x){const k=[S.rfw,S.trs,rver].join("|");if(x._R&&x._Rk===k)return x._R;x._Rk=k;return x._R=reelInfo(x)}
 function reelLead(x){const R=segR(x);return R?Math.max(0,R.sp+S.rfo)+.05:0}
 /* waktu di dalam ayat setelah digeser dan dipercepat/diperlambat */
@@ -1215,6 +1236,7 @@ function adjRender(){const L=$("#adjList");L.textContent="";if(!adjC){L.innerHTM
   ta.onchange=()=>{const e=ent();const cur=R.ph.map(q=>q.tr);cur[j]=ta.value.trim();(e.tr||(e.tr={}))[S.trs]=cur;adjSave();adjRender()};
   d.querySelectorAll("button").forEach(b=>b.onclick=()=>{const e=ent();if(!e.t)e.t=[];const v=b.dataset.d==="now"?relT(adjC,R,nowT())+LEAD:p.t0+ +b.dataset.d;e.t[j]=Math.round(v*100)/100;adjSave();adjRender()});
   L.appendChild(d)})}
+$("#rfReset").onclick=()=>{S.rfo=0;S.rfs=1;ADJ={};adjSave();syncUI();svStyle();if(adjC)adjRender()};
 $("#adjLoad").onclick=()=>{adjC=adjPick();adjRender()};
 $("#adj").addEventListener("toggle",()=>{if($("#adj").open){adjC=adjPick();adjRender()}});
 $("#adjReset").onclick=()=>{if(!adjC)return;const R=adjC.own?reelInfo(adjC):segR(adjC);if(R){delete ADJ[R.ak];adjSave();adjRender()}};
