@@ -206,7 +206,23 @@ module.exports = async (req, res) => {
       }
       return out(200, { ok: true, komisi: "komisi baru dicatat: " + baru + (lewat.length ? ". Dilewati: " + lewat.join("; ") : "") });
     }
-    if (b.action === "aff_overview") return out(200, await affOverview());
+    if (b.action === "ads_overview") {
+// Penjualan Pro (closing) untuk halaman /iklan.html
+const users = await listUsers();
+const rr = await rest("pro_requests?select=user_id,status,handled_at,created_at&status=eq.approved&limit=2000");
+const reqs = rr.ok ? await rr.json() : [];
+const cr = await rest("aff_commissions?select=buyer_id,amount&limit=5000");
+const coms = cr.ok ? await cr.json() : [];
+const handled = {}; reqs.forEach(r => { const t = r.handled_at || r.created_at; if (!handled[r.user_id] || t > handled[r.user_id]) handled[r.user_id] = t; });
+const comOf = {}; coms.forEach(c => { comOf[c.buyer_id] = (comOf[c.buyer_id] || 0) + (c.amount || 0); });
+const sales = users.filter(u => planOf(u) === "pro").map(u => {
+const am = u.app_metadata || {}, gratis = !!am.no_komisi;
+const price = gratis ? 0 : (am.promo === "early2" ? PRICE_PROMO : am.promo === "early" ? PRICE_PROMO_OLD : PRICE_NORMAL);
+return { email: u.email, date: handled[u.id] || u.created_at, price, gratis, promo: am.promo || null, ref: (u.user_metadata || {}).ref || null, komisi: comOf[u.id] || 0 };
+}).sort((a, c) => new Date(c.date) - new Date(a.date));
+return out(200, { sales, signups: users.map(u => u.created_at) });
+}
+if (b.action === "aff_overview") return out(200, await affOverview());
     if (b.action === "aff_approve" || b.action === "aff_reject" || b.action === "aff_pay") {
       const aid = b.aff_id;
       if (!UUID.test(aid || "")) return out(400, { error: "affiliate id tidak valid." });
