@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#060f12">
 <title>Ayat Reels</title>
-<script>try{var t=localStorage.getItem("ar-theme")||"dark";document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="dark"}</script>
+<script>try{var t=localStorage.getItem("ar-thheme")||"dark";document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="dark"}</script>
 <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Scheherazade+New:wght@400;700&family=Noto+Naskh+Arabic:wght@400;700&family=Lateef&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Poppins:wght@400;500;600&family=Inter:wght@400;500;600&family=Montserrat:wght@400;500;600&family=Nunito:wght@400;500;600&family=Lora:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#060f12;--ink:#eef4f1;--mut:#8aa097;--line:rgba(255,255,255,.1);--glass:rgba(255,255,255,.055);--gold:#ffd27a;--peach:#ff9d72;--inp:rgba(0,0,0,.28);--sub:rgba(0,0,0,.2);--opt:#0d1a1d;--err:#ffb4a2;--goldtxt:#ffd27a;color-scheme:dark}
@@ -852,7 +852,7 @@ const TH=[{n:"Malam",a:"#070b1f",b:"#1d2d66"},{n:"Fajar",a:"#1c1740",b:"#c8655f"
 const SUPABASE_URL="https://amktgzdvkuiachxwrcsi.supabase.co",SUPABASE_ANON_KEY="sb_publishable_dzsT6aE7JIY3-C9nR71Ldw_sbhjhnMD";
 /* Pengaturan paket */
 /* TRIAL_MAX_AYAT dan FREE_EXPORTS_PER_DAY: 0 = tanpa batas */
-const LOGO_PRO_ONLY=true,TRIAL_DAYS=2,TRIAL_MAX_AYAT=0,FREE_EXPORTS_PER_DAY=0,PRICE_BASE="Rp 49.000 / sekali bayar",WA_NUMBER="6289633044451",ADMIN_EMAIL="aditya.rizal.752@gmail.com";
+const LOGO_PRO_ONLY=true,TRIAL_DAYS=2,TRIAL_MAX_AYAT=0,FREE_EXPORTS_PER_DAY=0,PRICE_BASE="Rp 49.000 / sekali bayar",WA_NUMBER="6282321614708",ADMIN_EMAIL="aditya.rizal.752@gmail.com";
 let PRICE_TEXT=PRICE_BASE;
 const CONTACT_URL=WA_NUMBER?"https://wa.me/"+WA_NUMBER:"",GROUP_URL="https://chat.whatsapp.com/IsSmZNaY1nU7s9S2sZkwKw";/* WA_NUMBER contoh: "6281234567890". PAY_INFO contoh: "Transfer BCA 123456 a.n. Nama, atau QRIS" *//* contoh CONTACT_URL: "https://wa.me/628xxxxxxxxxx" */
 const sb=SUPABASE_URL&&SUPABASE_ANON_KEY&&window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
@@ -1472,7 +1472,7 @@ if(pro){$("#mL1").textContent="Limit video";$("#mV1").textContent="Tanpa batas";
 else if(tr){$("#mL1").textContent="Limit video";$("#mV1").textContent=FREE_EXPORTS_PER_DAY>0?"sisa hari ini "+exportsLeft()+" dari "+FREE_EXPORTS_PER_DAY:"Tanpa batas";$("#mL2").textContent="Masa trial";$("#mV2").textContent=p.until?Math.max(1,Math.ceil((p.until-Date.now())/DAY))+" hari lagi":""}
 else if(ex){$("#mL1").textContent="Status";$("#mV1").textContent="Perlu diperpanjang";r2.hidden=true}
 $("#mUp").hidden=dev||(pro&&!p.until);$("#mUp").textContent=pro?"Perpanjang Pro":"Upgrade ke Pro, "+PRICE_TEXT.split(" /")[0];
-$("#mAdmin").hidden=!isAdmin();$("#mGrup").hidden=!(pro&&GROUP_URL);$("#mGrup").setAttribute("href",GROUP_URL);$("#mWa").hidden=!CONTACT_URL;if(CONTACT_URL)$("#mWa").setAttribute("href",CONTACT_URL+"?text="+encodeURIComponent("Halo admin Ayat Reels, saya ("+(em||"-")+") ingin menyampaikan keluhan atau masukan: "))}
+$("#mAdmin").hidden=!isAdmin();$("#mGrup").hidden=!(pro&&GROUP_URL);$("#mGrup").setAttribute("href",GROUP_URL);$("#mWa").hidden=!CONTACT_URL;if(CONTACT_URL)$("#mWa").setAttribute("href",CONTACT_URL+"?text="+encodeURIComponent("Bismillah Admin Ayat Reels, saya ("+(em||"-")+") ingin menyampaikan keluhan atau masukan: "))}
 function hiKey(){return"ar-hi:"+(user?user.id:"dev")}
 function renderHi(nm){const p=plan(),box=$("#hiBox");let off=false;try{off=sessionStorage.getItem(hiKey())==="1"}catch(e){}
 box.hidden=off||!user;if(!user)return;
@@ -1488,7 +1488,7 @@ $("#avBtn").onclick=toggleMenu;$("#tag").onclick=toggleMenu;
 document.addEventListener("click",e=>{if(!$("#menu").hidden&&!e.target.closest(".acc")&&e.target!==$("#tag"))closeMenu()});
 /* beli Pro */
 function openPro(){closeMenu();$("#payPrice").innerHTML=PRICE_TEXT.replace(" /","<small> /")+(PRICE_TEXT.includes(" /")?"</small>":"");
-const msg="Halo admin, saya mau beli Ayat Reels Pro ("+PRICE_TEXT+"). Mohon kirim detail pembayarannya. Email akun saya: "+(user?user.email:"-");
+const msg="Bismillah Admin, saya mau beli Ayat Reels Pro ("+PRICE_TEXT+"). Mohon kirim detail pembayarannya. Email akun saya: "+(user?user.email:"-");
 $("#payWa").hidden=!WA_NUMBER;if(WA_NUMBER)$("#payWa").setAttribute("href",CONTACT_URL+"?text="+encodeURIComponent(msg));
 $("#payNote").textContent=WA_NUMBER?"":"Nomor WhatsApp admin belum diisi (WA_NUMBER di index.html).";$("#payChk").hidden=!sb||!user;$("#payReq").hidden=!sb||!user;$("#vPay").hidden=false}
 function closePro(){$("#vPay").hidden=true}
@@ -1502,7 +1502,7 @@ setTheme(document.documentElement.dataset.theme||"dark");
 /* isi teks paket */
 document.querySelectorAll(".nq").forEach(e=>e.textContent=QARI.length);document.querySelectorAll(".npk").forEach(e=>e.textContent=PKD.length);document.querySelectorAll(".nth").forEach(e=>e.textContent=TH.filter(t=>t.n!=="Polos").length);document.querySelectorAll(".naf").forEach(e=>e.textContent=AFN.length);document.querySelectorAll(".ntf").forEach(e=>e.textContent=TFN.length);document.querySelectorAll(".tdays").forEach(e=>e.textContent=TRIAL_DAYS);document.querySelectorAll(".tmax").forEach(e=>e.textContent=TRIAL_MAX_AYAT);
 $("#price").textContent=PRICE_TEXT;if(!TRIAL_MAX_AYAT)$("#liAyat").textContent="Ayat tanpa batas per video";if(!FREE_EXPORTS_PER_DAY)$("#liVid").textContent="Video tanpa batas selama masa trial";
-document.querySelectorAll(".tvid").forEach(e=>e.textContent=FREE_EXPORTS_PER_DAY);$("#fMail").setAttribute("href","mailto:"+ADMIN_EMAIL);if(CONTACT_URL){$("#waFab").setAttribute("href",CONTACT_URL+"?text="+encodeURIComponent("Halo admin Ayat Reels, saya mau order paket Pro ("+PRICE_TEXT+"). Mohon info cara pembayarannya."));$("#waFab").hidden=false}if(CONTACT_URL){$("#fWa").setAttribute("href",CONTACT_URL+"?text="+encodeURIComponent("Halo admin Ayat Reels, saya ingin bertanya."))}else $("#fWa").hidden=true;if(CONTACT_URL)$("#lHelp").setAttribute("href",CONTACT_URL+"?text="+encodeURIComponent("Halo admin Ayat Reels, saya butuh bantuan login."));else $("#lHelp").hidden=true;$("#xc").textContent="Beli Pro, "+PRICE_TEXT.split(" /")[0];if(CONTACT_URL){$("#subBtn").setAttribute("href",CONTACT_URL);$("#subBtn").setAttribute("target","_blank");$("#subBtn").textContent="Beli Pro lewat WhatsApp"}
+document.querySelectorAll(".tvid").forEach(e=>e.textContent=FREE_EXPORTS_PER_DAY);$("#fMail").setAttribute("href","mailto:"+ADMIN_EMAIL);if(CONTACT_URL){$("#waFab").setAttribute("href",CONTACT_URL+"?text="+encodeURIComponent("Bismillah Admin Ayat Reels, saya mau order paket Pro ("+PRICE_TEXT+"). Mohon info cara pembayarannya."));$("#waFab").hidden=false}if(CONTACT_URL){$("#fWa").setAttribute("href",CONTACT_URL+"?text="+encodeURIComponent("Bismillah Admin Ayat Reels, saya ingin bertanya."))}else $("#fWa").hidden=true;if(CONTACT_URL)$("#lHelp").setAttribute("href",CONTACT_URL+"?text="+encodeURIComponent("Bismillah Admin Ayat Reels, saya butuh bantuan login."));else $("#lHelp").hidden=true;$("#xc").textContent="Beli Pro, "+PRICE_TEXT.split(" /")[0];if(CONTACT_URL){$("#subBtn").setAttribute("href",CONTACT_URL);$("#subBtn").setAttribute("target","_blank");$("#subBtn").textContent="Beli Pro lewat WhatsApp"}
 /* mode login atau daftar */
 let up=false;
 function mode(u){up=u;$("#tabIn").classList.toggle("on",!u);$("#tabUp").classList.toggle("on",u);$("#lt").textContent=u?"Coba gratis":"Masuk";$("#lb").textContent=u?"Buat akun trial":"Masuk";$("#lh").textContent=u?"Gratis"+(TRIAL_DAYS>0?" "+TRIAL_DAYS+" hari":"")+": "+(TRIAL_MAX_AYAT>0?"maksimal "+TRIAL_MAX_AYAT+" ayat per video, ":"ayat tanpa batas, ")+(FREE_EXPORTS_PER_DAY>0?FREE_EXPORTS_PER_DAY+" video per hari":"video tanpa batas")+", ada watermark.":"Masuk dengan email dan kata sandi akunmu.";$("#pw").setAttribute("autocomplete",u?"new-password":"current-password");$("#fgw").hidden=u;lm("")}
@@ -1620,7 +1620,7 @@ if(d.status==="rejected"){b.innerHTML='<p class="hint">Pengajuanmu belum bisa di
 const link=location.origin+location.pathname+"?ref="+d.code;
 b.innerHTML='<p class="hint">Bagikan link ini. Pembeli Pro yang mendaftar lewat link-mu menghasilkan komisi '+AFF_PCT+'%.</p><div class="afl"><input id="afLink" type="text" readonly value="'+esc(link)+'"><button class="cta" id="afCopy" type="button">Salin</button></div>'
 +'<div class="adst"><div class="st"><span>Klik link</span><b>'+Number(d.clicks||0).toLocaleString("id-ID")+'</b></div><div class="st"><span>Pendaftar</span><b>'+Number(d.signups||0).toLocaleString("id-ID")+'</b></div><div class="st"><span>Pembelian</span><b>'+Number(d.purchases||0).toLocaleString("id-ID")+'</b></div><div class="st"><span>Total komisi</span><b>'+rpF(d.earned)+'</b></div><div class="st"><span>Belum dicairkan</span><b>'+rpF(d.unpaid)+'</b></div><div class="st"><span>Sudah dicairkan</span><b>'+rpF(d.paid)+'</b></div></div>'
-+(d.unpaid>0?'<a class="cta" id="afCair" target="_blank" rel="noopener" href="https://wa.me/'+WA_NUMBER+'?text='+encodeURIComponent("Halo admin, saya affiliate dengan kode "+d.code+" ingin mencairkan komisi "+rpF(d.unpaid)+". Akun: "+(user?user.email:"-"))+'">Cairkan komisi '+rpF(d.unpaid)+'</a>':'')
++(d.unpaid>0?'<a class="cta" id="afCair" target="_blank" rel="noopener" href="https://wa.me/'+WA_NUMBER+'?text='+encodeURIComponent("Bismillah Admin, saya affiliate dengan kode "+d.code+" ingin mencairkan komisi "+rpF(d.unpaid)+". Akun: "+(user?user.email:"-"))+'">Cairkan komisi '+rpF(d.unpaid)+'</a>':'')
 +'<h3 style="margin:16px 0 0;font-size:15px">Pembelian lewat link-mu</h3><div class="afrec">'+((d.recent||[]).map(r=>'<div><span>'+esc(r.buyer)+' &middot; '+new Date(r.at).toLocaleDateString("id-ID",{day:"numeric",month:"short"})+'</span><b>'+rpF(r.amount)+(r.status==="paid"?" (dibayar)":"")+'</b></div>').join("")||'<p class="hint">Belum ada pembelian.</p>')+'</div>';
 $("#afCopy").onclick=async()=>{try{await navigator.clipboard.writeText(link)}catch(e){$("#afLink").select();document.execCommand("copy")}toast("Link affiliate disalin.")}}
 async function affApply(){const wa=$("#afWa").value.trim(),py=$("#afPay").value.trim(),mm=$("#afM");
@@ -1646,7 +1646,7 @@ const PROMO={on:false,left:0,quota:0,price:"Rp 25.000 / sekali bayar",base:PRICE
 function applyPrice(){const pe=$("#price");const px=PRICE_TEXT.replace(" /","<small>/")+"</small>";pe.innerHTML=PROMO.on?'<s style="color:var(--mut);font-weight:600">'+PROMO.base+'</s>'+px:px;
 const pn=$("#priceNote");pn.hidden=!PROMO.on;if(PROMO.on)pn.textContent="Promo "+PROMO.quota+" pembeli pertama. Sisa "+PROMO.left+" slot.";
 $("#xc").textContent="Beli Pro, "+PRICE_TEXT.split(" /")[0];
-if(CONTACT_URL)$("#waFab").setAttribute("href",CONTACT_URL+"?text="+encodeURIComponent("Halo admin Ayat Reels, saya mau order paket Pro ("+PRICE_TEXT+"). Mohon info cara pembayarannya."))}
+if(CONTACT_URL)$("#waFab").setAttribute("href",CONTACT_URL+"?text="+encodeURIComponent("Bismillah Admin Ayat Reels, saya mau order paket Pro ("+PRICE_TEXT+"). Mohon info cara pembayarannya."))}
 const prE=$("#vPromo");
 function promoClose(){prE.hidden=true}
 function promoShow(){try{if(sessionStorage.getItem("ar-pr"))return;sessionStorage.setItem("ar-pr","1")}catch(e){}
@@ -1658,7 +1658,7 @@ $("#prBar").style.width=Math.max(4,Math.round(PROMO.left/PROMO.quota*100))+"%";p
 $("#prX").onclick=$("#prLater").onclick=promoClose;prE.onclick=e=>{if(e.target===prE)promoClose()};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!prE.hidden)promoClose()});
 $("#prGo").onclick=()=>{promoClose();if(user){openPro();return}
-if(CONTACT_URL)window.open(CONTACT_URL+"?text="+encodeURIComponent("Halo admin Ayat Reels, saya mau ambil promo "+PROMO.quota+" pembeli pertama Pro ("+PROMO.price+"). Mohon info cara pembayarannya."),"_blank","noopener");else location.hash="#daftar"};
+if(CONTACT_URL)window.open(CONTACT_URL+"?text="+encodeURIComponent("Bismillah Admin Ayat Reels, saya mau ambil promo "+PROMO.quota+" pembeli pertama Pro ("+PROMO.price+"). Mohon info cara pembayarannya."),"_blank","noopener");else location.hash="#daftar"};
 function promoWait(){if(view==="app"){setTimeout(promoShow,1500);return}
 const f=()=>{if(view==="land"&&scrollY>innerHeight*1.6){removeEventListener("scroll",f);promoShow()}};addEventListener("scroll",f,{passive:true})}
 (async function(){try{const r=await fetch("/api/promo");if(!r.ok)return;const j=await r.json();
