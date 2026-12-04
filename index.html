@@ -756,7 +756,7 @@ details>summary{cursor:pointer;font-weight:700;font-size:14px;margin-top:14px}
 <div class="rg"><label for="lgS">Ukuran logo</label><input type="range" id="lgS" min="5" max="50" step="1"><output id="o_lgS"></output></div>
 <div class="rg"><label for="lgO">Transparansi</label><input type="range" id="lgO" min="0.2" max="1" step="0.05"><output id="o_lgO"></output></div></div>
 <p class="note" style="margin-top:12px">PNG dengan latar transparan paling bagus. File hanya dipakai di browser kamu dan tidak dikirim ke server. Posisi tengah bisa menimpa nama surah, jadi kecilkan ukurannya bila perlu.</p></section>
-<section class="panel" id="pAct"><div class="act"><button class="cta" id="prep">Buat video</button><button class="ghost" id="exp">Simpan video</button></div>
+<section class="panel" id="pAct"><div class="fld"><label for="expQ">Kualitas video saat disimpan</label><select id="expQ"><option value="c">Cepat: 540p, 24 fps (file kecil, paling cepat)</option><option value="s">Standar: 720p, 24 fps (seimbang)</option><option value="t">Tinggi: 720p, 30 fps (file besar, lebih lama)</option></select></div><div class="act"><button class="cta" id="prep">Buat video</button><button class="ghost" id="exp">Simpan video</button></div>
 <p class="msg" id="m"></p></section>
 </div>
 <aside class="side"><div class="stage"><div class="phone"><canvas id="cv" width="720" height="1280" aria-label="Pratinjau video"></canvas></div></div>
@@ -1024,24 +1024,27 @@ if(!vc)return null;
 for(const x of [["mp4a.40.2","aac"],["opus","opus"]]){try{const r=await AudioEncoder.isConfigSupported({codec:x[0],sampleRate:SR,numberOfChannels:2,bitrate:128e3});if(r.supported)return{vc,ac:x[0],am:x[1],SR}}catch(e){}}
 return null}
 async function mixAudio(SR){const o=new OfflineAudioContext(2,Math.max(1,Math.ceil(total*SR)),SR);segs.forEach(s=>{const n=o.createBufferSource();n.buffer=s.buf;n.connect(o.destination);n.start(s.start)});return o.startRendering()}
+const EQ={c:{k:.75,fps:24,br:25e5},s:{k:1,fps:24,br:4e6},t:{k:1,fps:30,br:8e6}};
+try{const q0=localStorage.getItem("ar-q");if(EQ[q0])$("#expQ").value=q0}catch(e){}
+$("#expQ").onchange=()=>{try{localStorage.setItem("ar-q",$("#expQ").value)}catch(e){}};
 async function expWC(){
 if(!(await loadMux()))return false;
 const cfg=await pickEnc();if(!cfg)return false;
-const FPS=30,N=Math.ceil(total*FPS),SR=cfg.SR;let ve=null,ae=null,err=null;
+const Q=EQ[$("#expQ").value]||EQ.s,FPS=Q.fps,N=Math.ceil(total*FPS),SR=cfg.SR,EW=Math.round(W*Q.k/2)*2,EH=Math.round(H*Q.k/2)*2;let ve=null,ae=null,err=null,sc=null,sx=null;if(Q.k<1){sc=document.createElement("canvas");sc.width=EW;sc.height=EH;sx=sc.getContext("2d");sx.imageSmoothingQuality="high"}
 rnd=true;busy(1);rec=null;
 try{
 svStage("rec","Memproses video "+S.ar+"...","Video disusun ke MP4 (H.264 + "+(cfg.am==="aac"?"AAC":"Opus")+") supaya bisa diunggah ke TikTok dan YouTube. Biarkan tab terbuka.");
 await ldFonts();
 const ab=await mixAudio(SR),c0=ab.getChannelData(0),c1=ab.numberOfChannels>1?ab.getChannelData(1):c0,AL=ab.length;
-const mux=new Mp4Muxer.Muxer({target:new Mp4Muxer.ArrayBufferTarget(),video:{codec:"avc",width:W,height:H,frameRate:FPS},audio:{codec:cfg.am,numberOfChannels:2,sampleRate:SR},fastStart:"in-memory",firstTimestampBehavior:"offset"});
+const mux=new Mp4Muxer.Muxer({target:new Mp4Muxer.ArrayBufferTarget(),video:{codec:"avc",width:EW,height:EH,frameRate:FPS},audio:{codec:cfg.am,numberOfChannels:2,sampleRate:SR},fastStart:"in-memory",firstTimestampBehavior:"offset"});
 ve=new VideoEncoder({output:(c,mt)=>mux.addVideoChunk(c,mt),error:e=>{err=e}});
-ve.configure({codec:cfg.vc,width:W,height:H,bitrate:6e6,framerate:FPS,avc:{format:"avc"}});
+ve.configure({codec:cfg.vc,width:EW,height:EH,bitrate:Q.br,framerate:FPS,avc:{format:"avc"}});
 ae=new AudioEncoder({output:(c,mt)=>mux.addAudioChunk(c,mt),error:e=>{err=e}});
 ae.configure({codec:cfg.ac,sampleRate:SR,numberOfChannels:2,bitrate:128e3});
 let ap=0;const CH=4800,pushA=upto=>{while(ap<AL&&ap/SR<upto){const n=Math.min(CH,AL-ap),d=new Float32Array(n*2);d.set(c0.subarray(ap,ap+n),0);d.set(c1.subarray(ap,ap+n),n);const ad=new AudioData({format:"f32-planar",sampleRate:SR,numberOfFrames:n,numberOfChannels:2,timestamp:Math.round(ap/SR*1e6),data:d});ae.encode(ad);ad.close();ap+=n}};
 const vEl=VE();if(vEl)vEl.pause();
 for(let i=0;i<N;i++){if(expCancel||err)break;const t=i/FPS;if(vEl)await seekV(vEl,t);draw(Math.min(t,total));
-const fr=new VideoFrame(cv,{timestamp:Math.round(i*1e6/FPS),duration:Math.round(1e6/FPS)});ve.encode(fr,{keyFrame:i%60===0});fr.close();pushA(t+.5);
+if(sx)sx.drawImage(cv,0,0,EW,EH);const fr=new VideoFrame(sc||cv,{timestamp:Math.round(i*1e6/FPS),duration:Math.round(1e6/FPS)});ve.encode(fr,{keyFrame:i%(FPS*2)===0});fr.close();pushA(t+.5);
 while(!err&&!expCancel&&(ve.encodeQueueSize>8||ae.encodeQueueSize>30))await yl();
 if(i%5===0){const p=Math.min(99,Math.floor(i/N*100));$("#svBar").firstElementChild.style.width=p+"%";$("#svP").textContent=p+"%";$("#svS").textContent="Memproses video, sisa "+fmt(Math.max(0,total-t))+". Biarkan tab tetap terbuka.";await yl()}}
 if(err)throw err;
