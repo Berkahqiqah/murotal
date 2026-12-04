@@ -1382,7 +1382,7 @@ async function prepOwn(needMarks=true){stopP();ready=false;busy(1);
   OM=OM.filter(x=>x.n===0||O.map.has(x.n));
   if(needMarks){const miss=ownMissing();
    if(miss.length===O.rows.length)throw new Error("Waktu ayat belum ditandai. Tekan Mulai tandai ayat di bawah pratinjau, atau pakai Isi perkiraan otomatis.");
-   if(miss.length)throw new Error("Ayat ini belum punya waktu: "+(miss.length>8?miss.slice(0,8).join(", ")+", dan "+(miss.length-8)+" lainnya":miss.join(", "))+". Lengkapi di daftar waktu, atau ubah rentang ayat.")}
+   if(miss.length&&S.mode!=="own")throw new Error("Ayat ini belum punya waktu: "+(miss.length>8?miss.slice(0,8).join(", ")+", dan "+(miss.length-8)+" lainnya":miss.join(", "))+". Lengkapi di daftar waktu, atau ubah rentang ayat.")}
   segs=[{a:null,buf,start:0,dur:buf.duration}];total=buf.duration;$("#sk").max=total;off=0;ready=true;
   m("Siap: ayat "+f+" sampai "+t+", durasi "+fmt(total)+".")}
  catch(e){m(e.message||"Gagal menyiapkan.",1)}
