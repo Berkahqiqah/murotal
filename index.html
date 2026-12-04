@@ -582,14 +582,29 @@ details>summary{cursor:pointer;font-weight:700;font-size:14px;margin-top:14px}
 @media(max-width:919px){
 #vApp .col:not(.shut){height:46vh;height:46dvh}
 #vApp .col>#pAct{display:contents}
-#vApp .col>#pAct .act{order:-2;position:sticky;top:0;z-index:3;margin:0 -12px;padding:8px 12px;background:var(--bg);border-bottom:1px solid var(--line);border-radius:20px 20px 0 0}
+#vApp .col>#pAct .act{order:-3;position:sticky;top:0;z-index:3;margin:0 -12px;padding:8px 12px;background:var(--bg);border-bottom:1px solid var(--line);border-radius:20px 20px 0 0}
 #vApp .col>#pAct .act>button{min-height:42px;padding:6px 8px;font-size:14px}
-#vApp .col>#pAct .fld{order:0;margin:0;padding:10px 0 8px;border-bottom:1px solid var(--line)}
+#vApp .col>#pAct .fld{order:-1;margin:0;padding:10px 0 8px;border-bottom:1px solid var(--line)}
 #vApp .col>#pAct .fld label{font-size:12px;margin:0 0 4px}
 #vApp .col>#pAct .fld select{min-height:40px;font-size:13.5px;padding:6px 10px}
-#vApp .col>#pAct .msg{order:-1;margin:0;padding:6px 0 0;font-size:12px}
+#vApp .col>#pAct .msg{order:-2;margin:0;padding:6px 0 0;font-size:12px}
 #vApp .col>.panel:last-of-type{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 }
+/* ===== layar penuh (demo) ===== */
+.fvb{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.fvb svg{flex:none}
+@media(max-width:919px){.fvb{min-width:0!important;padding:6px 10px!important}.fvb span{display:none}}
+#fv{position:fixed;inset:0;z-index:95;background:#000;display:flex;align-items:center;justify-content:center;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#fv[hidden]{display:none}
+body.fvon{overflow:hidden}
+#fv .phone{width:100%!important;max-width:none!important;min-width:0!important;height:100%;margin:0!important;padding:0!important;background:none!important;box-shadow:none!important;border-radius:0!important;display:flex;align-items:center;justify-content:center}
+#fv .phone canvas{border-radius:0!important;width:min(100vw,calc(100vh*9/16))!important;width:min(100vw,calc(100dvh*9/16))!important;height:auto!important}
+#fv .phone.land canvas{width:min(100vw,calc(100vh*16/9))!important;width:min(100vw,calc(100dvh*16/9))!important}
+#fv .pl{position:absolute;left:0;right:0;bottom:0;margin:0!important;padding:28px 14px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,rgba(0,0,0,.78));transition:opacity .25s;z-index:2}
+#fv .pl .ghost{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.25)}
+#fv .pl .tm{color:#fff}
+#fv.hc .pl,#fv.hc .fvx{opacity:0;pointer-events:none}
+.fvx{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:12px;z-index:3;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.5);color:#fff;font-size:20px;line-height:1;cursor:pointer;transition:opacity .25s}
 </style></head><body>
 <div class="aura"></div>
 <div id="vLand"><div class="abg " aria-hidden="true" dir="rtl" lang="ar"><p style="--d:70s;--r:normal"><b><span>بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</span><span>ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ</span><span>ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</span></b><b><span>بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</span><span>ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ</span><span>ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</span></b></p><p style="--d:92s;--r:reverse"><b><span>ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ</span><span>ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</span><span>مَٰلِكِ يَوْمِ ٱلدِّينِ</span></b><b><span>ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ</span><span>ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</span><span>مَٰلِكِ يَوْمِ ٱلدِّينِ</span></b></p><p style="--d:114s;--r:normal"><b><span>ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</span><span>مَٰلِكِ يَوْمِ ٱلدِّينِ</span><span>إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ</span></b><b><span>ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</span><span>مَٰلِكِ يَوْمِ ٱلدِّينِ</span><span>إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ</span></b></p><p style="--d:70s;--r:reverse"><b><span>مَٰلِكِ يَوْمِ ٱلدِّينِ</span><span>إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ</span><span>ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ</span></b><b><span>مَٰلِكِ يَوْمِ ٱلدِّينِ</span><span>إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ</span><span>ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ</span></b></p><p style="--d:92s;--r:normal"><b><span>إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ</span><span>ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ</span><span>إِنَّ مَعَ ٱلْعُسْرِ يُسْرًا</span></b><b><span>إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ</span><span>ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ</span><span>إِنَّ مَعَ ٱلْعُسْرِ يُسْرًا</span></b></p><p style="--d:114s;--r:reverse"><b><span>ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ</span><span>إِنَّ مَعَ ٱلْعُسْرِ يُسْرًا</span><span>أَلَا بِذِكْرِ ٱللَّهِ تَطْمَئِنُّ ٱلْقُلُوبُ</span></b><b><span>ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ</span><span>إِنَّ مَعَ ٱلْعُسْرِ يُسْرًا</span><span>أَلَا بِذِكْرِ ٱللَّهِ تَطْمَئِنُّ ٱلْقُلُوبُ</span></b></p><p style="--d:70s;--r:normal"><b><span>إِنَّ مَعَ ٱلْعُسْرِ يُسْرًا</span><span>أَلَا بِذِكْرِ ٱللَّهِ تَطْمَئِنُّ ٱلْقُلُوبُ</span><span>بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</span></b><b><span>إِنَّ مَعَ ٱلْعُسْرِ يُسْرًا</span><span>أَلَا بِذِكْرِ ٱللَّهِ تَطْمَئِنُّ ٱلْقُلُوبُ</span><span>بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</span></b></p><p style="--d:92s;--r:reverse"><b><span>أَلَا بِذِكْرِ ٱللَّهِ تَطْمَئِنُّ ٱلْقُلُوبُ</span><span>بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</span><span>ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ</span></b><b><span>أَلَا بِذِكْرِ ٱللَّهِ تَطْمَئِنُّ ٱلْقُلُوبُ</span><span>بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</span><span>ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ</span></b></p></div><div class="w">
@@ -772,7 +787,7 @@ details>summary{cursor:pointer;font-weight:700;font-size:14px;margin-top:14px}
 <p class="msg" id="m"></p></section>
 </div>
 <aside class="side"><div class="stage"><div class="phone"><canvas id="cv" width="720" height="1280" aria-label="Pratinjau video"></canvas></div></div>
-<div class="pl"><button class="ghost" id="pp">Putar</button><input type="range" id="sk" min="0" max="0" step="0.01" value="0" aria-label="Posisi"><span class="tm" id="tm">0:00</span></div>
+<div class="pl"><button class="ghost" id="pp">Putar</button><input type="range" id="sk" min="0" max="0" step="0.01" value="0" aria-label="Posisi"><span class="tm" id="tm">0:00</span><button class="ghost fvb" id="fvB" type="button" aria-label="Layar penuh" title="Layar penuh"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Layar penuh</span></button></div>
 <div class="syn" id="sync" hidden>
 <div class="chips" id="oUnit"></div><label class="note" for="tapSel" style="display:block;margin:8px 0 4px">Mulai dari</label><select id="tapSel"></select>
 <p class="note" id="syS"></p><p class="syw" id="syW" dir="rtl" lang="ar"></p>
@@ -1742,6 +1757,26 @@ $("#pw").value="";lm("");setUser(data.session);location.hash="#app"};
 if(authErr){pendErr="Tautan sudah kedaluwarsa atau tidak valid. Coba Masuk untuk mengirim ulang email verifikasi, atau minta tautan baru lewat Lupa kata sandi.";history.replaceState(null,"",location.pathname);location.hash="#masuk"}else if(user&&isRecovery)location.hash="#reset";else if(user&&hashAuth){location.hash="#app";if(isSignup)verOpen()}
 sb.auth.onAuthStateChange((ev,ss)=>{setUser(ss);if(ev==="PASSWORD_RECOVERY"){location.hash="#reset";toast("Tautan valid. Silakan buat kata sandi baru.")}if(!ss&&(view==="app"||view==="admin"))location.hash="#masuk"})}
 route()})();
+
+/* layar penuh untuk demo */
+(function(){const fv=document.createElement("div");fv.id="fv";fv.hidden=true;fv.innerHTML='<button class="fvx" type="button" aria-label="Tutup layar penuh">&#10005;</button>';document.body.appendChild(fv);
+let ph,pl,hp,hl,ht,on=false;
+function showC(){fv.classList.remove("hc");clearTimeout(ht);if(playing)ht=setTimeout(()=>fv.classList.add("hc"),2600)}
+function cleanup(){if(!on)return;on=false;clearTimeout(ht);fv.hidden=true;fv.classList.remove("hc");document.body.classList.remove("fvon");if(hp&&hp.parentNode)hp.replaceWith(ph);if(hl&&hl.parentNode)hl.replaceWith(pl);try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(e){}}
+function enter(){if(on)return;ph=$(".phone");pl=$(".pl");if(!ph||!pl)return;hp=document.createComment("ph");hl=document.createComment("pl");ph.before(hp);pl.before(hl);fv.append(ph,pl);fv.hidden=false;on=true;document.body.classList.add("fvon");showC();
+const rf=fv.requestFullscreen||fv.webkitRequestFullscreen;if(rf){try{const r=rf.call(fv);if(r&&r.catch)r.catch(()=>{})}catch(e){}}
+try{if(S.ar==="16:9"&&screen.orientation&&screen.orientation.lock)screen.orientation.lock("landscape").catch(()=>{})}catch(e){}
+try{history.pushState({fv:1},"")}catch(e){}}
+function leave(){if(!on)return;const fs=document.fullscreenElement||document.webkitFullscreenElement;if(fs){try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}}cleanup();try{if(history.state&&history.state.fv)history.back()}catch(e){}}
+$("#fvB").onclick=()=>on?leave():enter();
+fv.querySelector(".fvx").onclick=leave;
+fv.addEventListener("click",e=>{if(e.target.closest(".pl,.fvx"))return;if(fv.classList.contains("hc")){showC();return}$("#pp").click();setTimeout(showC,60)});
+fv.addEventListener("pointermove",showC);fv.addEventListener("input",showC);fv.addEventListener("click",e=>{if(e.target.closest(".pl"))showC()});
+document.addEventListener("fullscreenchange",()=>{if(on&&!document.fullscreenElement){cleanup();try{if(history.state&&history.state.fv)history.back()}catch(e){}}});
+document.addEventListener("webkitfullscreenchange",()=>{if(on&&!document.webkitFullscreenElement){cleanup();try{if(history.state&&history.state.fv)history.back()}catch(e){}}});
+window.addEventListener("popstate",()=>{if(on)cleanup()});
+document.addEventListener("keydown",e=>{if(!on)return;if(e.key==="Escape")leave();else if(e.key===" "&&!e.target.closest("input")){e.preventDefault();$("#pp").click();showC()}});
+})();
 init();loop();
 })();
 </script>
