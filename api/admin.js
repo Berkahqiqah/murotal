@@ -5,10 +5,13 @@ const ANON = process.env.SUPABASE_ANON_KEY || "sb_publishable_dzsT6aE7JIY3-C9nR7
 const SERVICE = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
 const ADMIN = (process.env.ADMIN_EMAIL || "aditya.rizal.752@gmail.com").toLowerCase();
 const TRIAL_DAYS = Number(process.env.TRIAL_DAYS || 2);
-const QUOTA = Number(process.env.PROMO_QUOTA || 25);
+const QUOTA = Number(process.env.PROMO_QUOTA || 15);
 const PRICE_NORMAL = Number(process.env.PRICE_NORMAL || 49000);
-const PRICE_PROMO = Number(process.env.PRICE_PROMO || 25000);
+const PRICE_PROMO = Number(process.env.PRICE_PROMO || 35000); // promo gelombang ketiga (promo: "early3")
+const PRICE_PROMO_2 = 25000; // promo gelombang kedua (promo: "early2")
 const PRICE_PROMO_OLD = 20000; // promo gelombang pertama (promo: "early")
+const PROMO_TAG = "early3"; // gelombang promo yang sedang berjalan
+const priceOf = pm => pm === PROMO_TAG ? PRICE_PROMO : pm === "early2" ? PRICE_PROMO_2 : pm === "early" ? PRICE_PROMO_OLD : PRICE_NORMAL;
 const AFF_PERCENT = Number(process.env.AFF_PERCENT || 40);
 const DAY = 864e5;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -161,7 +164,7 @@ module.exports = async (req, res) => {
       try { const v = await rest("rpc/visit_stats", { method: "POST", body: "{}" }); if (v.ok) vs = await v.json(); } catch (e) {}
       const rows = users.map(u => ({
         id: u.id, email: u.email, created_at: u.created_at, last_sign_in_at: u.last_sign_in_at, plan: planOf(u),
-        promo: (u.app_metadata || {}).promo === "early2" && planOf(u) === "pro"
+        promo: (u.app_metadata || {}).promo === PROMO_TAG && planOf(u) === "pro"
       })).sort((a, c) => new Date(c.created_at) - new Date(a.created_at));
       const cnt = k => rows.filter(u => u.plan === k).length;
       const stats = {
@@ -177,10 +180,10 @@ module.exports = async (req, res) => {
     if (b.action === "approve" || b.action === "grant") {
       if (!UUID.test(uid || "")) return out(400, { error: "user_id tidak valid." });
       if (b.promo) {
-        const sold = (await listUsers()).filter(u => (u.app_metadata || {}).promo === "early2" && planOf(u) === "pro").length;
+        const sold = (await listUsers()).filter(u => (u.app_metadata || {}).promo === PROMO_TAG && planOf(u) === "pro").length;
         if (sold >= QUOTA) return out(409, { error: "Slot promo sudah habis. Hilangkan centang promo lalu coba lagi." });
       }
-      await setPlan(uid, { plan: "pro", pro_until: null, promo: b.promo ? "early2" : null, no_komisi: b.gratis ? true : null });
+      await setPlan(uid, { plan: "pro", pro_until: null, promo: b.promo ? PROMO_TAG : null, no_komisi: b.gratis ? true : null });
       await markRequests("user_id=eq." + uid + "&status=eq.pending", "approved");
       const km = await createCommission(uid, b.promo ? PRICE_PROMO : PRICE_NORMAL);
       return out(200, { ok: true, komisi: km });
@@ -201,7 +204,7 @@ module.exports = async (req, res) => {
       for (const u of users) {
         if (planOf(u) !== "pro" || !(u.user_metadata || {}).ref) continue;
         const pm = (u.app_metadata || {}).promo;
-        const m = await createCommission(u.id, pm === "early2" ? PRICE_PROMO : pm === "early" ? PRICE_PROMO_OLD : PRICE_NORMAL);
+        const m = await createCommission(u.id, priceOf(pm));
         if (m.startsWith("komisi")) baru++; else if (m && m !== "sudah tercatat") lewat.push(u.email + ": " + m);
       }
       return out(200, { ok: true, komisi: "komisi baru dicatat: " + baru + (lewat.length ? ". Dilewati: " + lewat.join("; ") : "") });
@@ -217,7 +220,7 @@ const handled = {}; reqs.forEach(r => { const t = r.handled_at || r.created_at; 
 const comOf = {}; coms.forEach(c => { comOf[c.buyer_id] = (comOf[c.buyer_id] || 0) + (c.amount || 0); });
 const sales = users.filter(u => planOf(u) === "pro").map(u => {
 const am = u.app_metadata || {}, gratis = !!am.no_komisi;
-const price = gratis ? 0 : (am.promo === "early2" ? PRICE_PROMO : am.promo === "early" ? PRICE_PROMO_OLD : PRICE_NORMAL);
+const price = gratis ? 0 : priceOf(am.promo);
 return { email: u.email, date: handled[u.id] || u.created_at, price, gratis, promo: am.promo || null, ref: (u.user_metadata || {}).ref || null, komisi: comOf[u.id] || 0 };
 }).sort((a, c) => new Date(c.date) - new Date(a.date));
 return out(200, { sales, signups: users.map(u => u.created_at) });
