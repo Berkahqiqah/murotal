@@ -44,9 +44,35 @@ function planOf(u) {
   return "trial";
 }
 
+// Panggil fungsi SQL (lihat supabase/2026-12-06-skala.sql). null = fungsi belum dibuat / gagal.
+async function rpc(name, args) {
+  try {
+    const r = await rest("rpc/" + name, { method: "POST", body: JSON.stringify(args || {}) });
+    return r.ok ? await r.json() : null;
+  } catch (e) { return null; }
+}
+
+// Semua user dalam satu query lewat fungsi SQL admin_users(). Bentuknya disamakan dengan Auth API.
 async function listUsers() {
+  const rows = await rpc("admin_users");
+  if (Array.isArray(rows)) {
+    return rows.map(u => ({
+      id: u.id, email: u.email, created_at: u.created_at, last_sign_in_at: u.last_sign_in_at,
+      app_metadata: u.app_metadata || {}, user_metadata: u.ref ? { ref: u.ref } : {}
+    }));
+  }
+  return listUsersAuthApi(); // cadangan jika SQL belum dijalankan
+}
+
+async function promoSold() {
+  const n = await rpc("promo_sold", { tag: PROMO_TAG });
+  if (typeof n === "number") return n;
+  return (await listUsers()).filter(u => (u.app_metadata || {}).promo === PROMO_TAG && planOf(u) === "pro").length;
+}
+
+async function listUsersAuthApi() {
   let all = [];
-  for (let p = 1; p <= 20; p++) {
+  for (let p = 1; p <= 200; p++) {
     const r = await fetch(SB_URL + "/auth/v1/admin/users?page=" + p + "&per_page=1000", { headers: sh() });
     if (!r.ok) throw new Error("Gagal membaca pengguna (" + r.status + "). Cek SUPABASE_SERVICE_ROLE_KEY.");
     const j = await r.json();
@@ -119,17 +145,21 @@ function makeCode(email) {
 }
 
 async function affOverview() {
-  const [users, af, cm, ck] = await Promise.all([
+  const [users, af, cm, cc] = await Promise.all([
     listUsers(),
     rest("affiliates?select=*&order=created_at.desc&limit=500"),
     rest("aff_commissions?select=*&order=created_at.desc&limit=2000"),
-    rest("aff_clicks?select=code&limit=100000")
+    rpc("aff_click_counts")
   ]);
   const affs = af.ok ? await af.json() : [];
   const coms = cm.ok ? await cm.json() : [];
-  const clicks = ck.ok ? await ck.json() : [];
   const count = (arr, f) => arr.reduce((m, x) => { const k = f(x); if (k) m[k] = (m[k] || 0) + 1; return m; }, {});
-  const clickBy = count(clicks, x => x.code);
+  let clickBy = {};
+  if (Array.isArray(cc)) cc.forEach(x => { clickBy[x.code] = Number(x.clicks) || 0; });
+  else { // cadangan jika SQL belum dijalankan
+    const ck = await rest("aff_clicks?select=code&limit=100000");
+    clickBy = count(ck.ok ? await ck.json() : [], x => x.code);
+  }
   const signBy = count(users, u => String((u.user_metadata || {}).ref || "").toUpperCase());
   const emailOf = {};
   affs.forEach(a => { emailOf[a.id] = a.email; });
@@ -180,7 +210,7 @@ module.exports = async (req, res) => {
     if (b.action === "approve" || b.action === "grant") {
       if (!UUID.test(uid || "")) return out(400, { error: "user_id tidak valid." });
       if (b.promo) {
-        const sold = (await listUsers()).filter(u => (u.app_metadata || {}).promo === PROMO_TAG && planOf(u) === "pro").length;
+        const sold = await promoSold();
         if (sold >= QUOTA) return out(409, { error: "Slot promo sudah habis. Hilangkan centang promo lalu coba lagi." });
       }
       await setPlan(uid, { plan: "pro", pro_until: null, promo: b.promo ? PROMO_TAG : null, no_komisi: b.gratis ? true : null });
@@ -201,8 +231,11 @@ module.exports = async (req, res) => {
     if (b.action === "aff_sync") {
       // Catat komisi untuk semua pembeli Pro yang daftar lewat affiliate tapi komisinya belum tercatat.
       const users = await listUsers(); let baru = 0; const lewat = [];
+      // Lewati pembeli yang komisinya sudah tercatat, agar tidak memanggil server ratusan kali.
+      const cr = await rest("aff_commissions?select=buyer_id&limit=100000");
+      const done = new Set(cr.ok ? (await cr.json()).map(c => c.buyer_id) : []);
       for (const u of users) {
-        if (planOf(u) !== "pro" || !(u.user_metadata || {}).ref) continue;
+        if (planOf(u) !== "pro" || !(u.user_metadata || {}).ref || done.has(u.id)) continue;
         const pm = (u.app_metadata || {}).promo;
         const m = await createCommission(u.id, priceOf(pm));
         if (m.startsWith("komisi")) baru++; else if (m && m !== "sudah tercatat") lewat.push(u.email + ": " + m);

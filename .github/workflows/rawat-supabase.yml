@@ -1,0 +1,82 @@
+# Perawatan otomatis Supabase (paket gratis):
+#  - Setiap hari: ping database agar proyek tidak di-pause karena tidak aktif.
+#  - Setiap minggu (dan bisa manual): backup database, DIENKRIPSI, disimpan sebagai artifact 30 hari.
+# Secret yang wajib diisi (Settings -> Secrets and variables -> Actions):
+#  SUPABASE_DB_URL    : Connection string "Session pooler" dari Supabase (Connect -> Session pooler)
+#  BACKUP_PASSPHRASE  : kata sandi panjang untuk mengenkripsi backup (SIMPAN baik-baik, tanpa ini backup tidak bisa dibuka)
+# Panduan lengkap: docs/PERAWATAN.md
+name: Rawat Supabase
+
+on:
+  schedule:
+    - cron: "0 20 * * *"    # setiap hari 03:00 WIB: ping
+    - cron: "30 20 * * 6"   # setiap Minggu 03:30 WIB: ping + backup
+  workflow_dispatch:
+    inputs:
+      backup:
+        description: "Buat backup sekarang"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rawat-supabase
+  cancel-in-progress: false
+
+jobs:
+  rawat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+    steps:
+      - name: Cek secret
+        run: |
+          if [ -z "$DB_URL" ]; then
+            echo "::error::Secret SUPABASE_DB_URL belum diisi. Lihat docs/PERAWATAN.md"
+            exit 1
+          fi
+
+      - name: Ping database
+        id: ping
+        run: |
+          VER=$(docker run --rm -e DB_URL postgres:17 sh -c 'psql "$DB_URL" -tAc "show server_version_num"' | tr -d '[:space:]')
+          MAJOR=$((VER / 10000))
+          echo "Versi Postgres server: $MAJOR"
+          echo "major=$MAJOR" >> "$GITHUB_OUTPUT"
+          docker run --rm -e DB_URL postgres:$MAJOR sh -c 'psql "$DB_URL" -tAc "select count(*) as pengajuan_pro from public.pro_requests"'
+
+      - name: Backup terenkripsi
+        if: github.event.schedule == '30 20 * * 6' || (github.event_name == 'workflow_dispatch' && inputs.backup)
+        env:
+          PASS: ${{ secrets.BACKUP_PASSPHRASE }}
+          MAJOR: ${{ steps.ping.outputs.major }}
+        run: |
+          if [ -z "$PASS" ]; then
+            echo "::error::Secret BACKUP_PASSPHRASE belum diisi. Repo ini publik, backup tidak boleh diunggah tanpa enkripsi."
+            exit 1
+          fi
+          mkdir -p out
+          docker run --rm -e DB_URL -v "$PWD/out:/out" postgres:$MAJOR sh -c '
+            set -e
+            pg_dump "$DB_URL" --schema=public --no-owner --no-privileges -Fc -f /out/public.dump
+            pg_dump "$DB_URL" --data-only --table=auth.users --table=auth.identities -Fc -f /out/auth_users.dump
+          '
+          NAME="murotal-backup-$(date -u +%Y-%m-%d)"
+          sudo tar -czf backup.tgz -C out .
+          printf '%s' "$PASS" | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 \
+            --symmetric --cipher-algo AES256 -o "$NAME.tgz.gpg" backup.tgz
+          sudo rm -rf out backup.tgz
+          ls -lh "$NAME.tgz.gpg"
+          echo "NAME=$NAME" >> "$GITHUB_ENV"
+
+      - name: Simpan backup
+        if: env.NAME != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.NAME }}
+          path: ${{ env.NAME }}.tgz.gpg
+          retention-days: 30
+          if-no-files-found: error
