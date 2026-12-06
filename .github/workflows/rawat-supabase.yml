@@ -38,6 +38,25 @@ jobs:
             echo "::error::Secret SUPABASE_DB_URL belum diisi. Lihat docs/PERAWATAN.md"
             exit 1
           fi
+          # Periksa format TANPA menampilkan password (log repo publik bisa dilihat orang lain).
+          RE='^postgres(ql)?://([^:@/]+):(.+)@([^@/:]+):([0-9]+)/([^/?]+)$'
+          if ! printf '%s' "$DB_URL" | grep -Eq "$RE"; then
+            echo "::error::Format SUPABASE_DB_URL tidak cocok dengan postgresql://USER:PASSWORD@HOST:PORT/postgres"
+            exit 1
+          fi
+          USER_PART=$(printf '%s' "$DB_URL" | sed -E "s#$RE#\2#")
+          HOST_PART=$(printf '%s' "$DB_URL" | sed -E "s#$RE#\4:\5/\6#")
+          PW=$(printf '%s' "$DB_URL" | sed -E "s#$RE#\3#")
+          echo "User: $USER_PART"
+          echo "Host: $HOST_PART"
+          case "$PW" in *"["*|*"]"*) echo "::warning::Password masih mengandung tanda [ atau ]. Hapus tanda kurungnya." ;; esac
+          case "$PW" in *"YOUR-DATABASE-PASSWORD"*|*"PASSWORD_BARU"*|*"YOUR-PASSWORD"*) echo "::warning::Password masih berupa teks contoh, belum diganti password asli." ;; esac
+          case "$PW" in *" "*) echo "::warning::Password mengandung spasi." ;; esac
+          if printf '%s' "$PW" | grep -q '[^A-Za-z0-9._~-]'; then
+            echo "::warning::Password mengandung simbol khusus (mis. @ # / ? % :). Sebaiknya reset ke password huruf+angka saja."
+          else
+            echo "Format password: hanya huruf/angka, OK."
+          fi
 
       - name: Ping database
         id: ping
