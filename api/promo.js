@@ -1,11 +1,16 @@
 // api/promo.js - Vercel Serverless Function (publik, hanya mengembalikan jumlah slot promo)
 const SB_URL = (process.env.SUPABASE_URL || "https://amktgzdvkuiachxwrcsi.supabase.co").replace(/\/$/, "");
 const SERVICE = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
-const QUOTA = Number(process.env.PROMO_QUOTA || 15);
+const QUOTA = Number(process.env.PROMO_LIMIT || 0); // batas pembeli promo; 0 = tanpa batas
 const PROMO_TAG = "early3"; // samakan dengan PROMO_TAG di api/admin.js
 
 module.exports = async (req, res) => {
   try {
+    // Promo tanpa batas jumlah pembeli: selalu aktif, tidak perlu menghitung slot.
+    if (QUOTA <= 0) {
+      res.setHeader("Cache-Control", "s-maxage=60, stale-while-revalidate=300");
+      return res.status(200).json({ unlimited: true, quota: 0, sold: 0, left: null });
+    }
     if (!SERVICE) return res.status(200).json({ quota: 0, sold: 0, left: 0 });
     const h = { apikey: SERVICE, "Content-Type": "application/json" };
     if (SERVICE.startsWith("eyJ")) h.Authorization = "Bearer " + SERVICE;

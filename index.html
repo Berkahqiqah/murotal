@@ -1712,7 +1712,7 @@ if(!res.ok)throw new Error(j.error||("Server membalas "+res.status));return j}
 let adU=[],adR=[],adA=[],adC=[],adT="req";
 const adF=n=>Number(n||0).toLocaleString("id-ID");
 const adD=s=>s?new Date(s).toLocaleString("id-ID",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}):"-";
-function adStats(s){const it=[["Total viewers",s.views],["Viewers unik",s.unique],["Viewers hari ini",s.today],["Total pendaftar",s.users],["Daftar 7 hari terakhir",s.new7],["Pro aktif",s.pro],["Trial aktif",s.trial],["Berakhir",s.expired],["Pengajuan menunggu",s.pending],["Slot promo terpakai",s.promo==null?null:s.promo+" / "+s.quota]];
+function adStats(s){const it=[["Total viewers",s.views],["Viewers unik",s.unique],["Viewers hari ini",s.today],["Total pendaftar",s.users],["Daftar 7 hari terakhir",s.new7],["Pro aktif",s.pro],["Trial aktif",s.trial],["Berakhir",s.expired],["Pengajuan menunggu",s.pending],[s.quota>0?"Slot promo terpakai":"Pembeli promo",s.promo==null?null:s.quota>0?s.promo+" / "+s.quota:s.promo]];
 $("#adS").innerHTML=it.map(i=>'<div class="st"><span>'+i[0]+'</span><b>'+(i[1]==null?"-":typeof i[1]==="string"?i[1]:adF(i[1]))+'</b></div>').join("")}
 const adRp=n=>"Rp"+adF(n);
 function adAffHtml(q){const rows=adA.filter(a=>!q||(a.email||"").toLowerCase().includes(q)||(a.code||"").toLowerCase().includes(q)).sort((a,b)=>(a.status==="pending"?0:1)-(b.status==="pending"?0:1));
@@ -1733,7 +1733,7 @@ const btn=pl==="pro"?'<button class="ghost" data-a="revoke" data-u="'+esc(u.id)+
 return '<div class="adr"><div class="ti"><b>'+esc(u.email)+'</b><small>Daftar '+adD(u.created_at)+' | login terakhir '+adD(u.last_sign_in_at)+'</small></div>'+bd+'<div class="bt">'+btn+'</div></div>'}).join("")||'<p class="empty">Tidak ada pengguna.</p>'}
 box.innerHTML=h}
 async function adLoad(){const mm=$("#adM");mm.textContent="Memuat data...";mm.classList.remove("err");
-try{const j=await adApi({action:"overview"});adU=j.users||[];adR=j.requests||[];const s=j.stats||{};adStats(s);{const pc=$("#adPromo"),full=s.promo>=s.quota;pc.checked=!full;pc.disabled=full;$("#adPromoT").textContent=full?"Slot promo habis ("+s.promo+" / "+s.quota+")":"Tandai sebagai pembeli promo Rp 35.000 (sisa "+(s.quota-s.promo)+" slot)"}
+try{const j=await adApi({action:"overview"});adU=j.users||[];adR=j.requests||[];const s=j.stats||{};adStats(s);{const pc=$("#adPromo"),full=s.quota>0&&s.promo>=s.quota;pc.checked=!full;pc.disabled=full;$("#adPromoT").textContent=full?"Slot promo habis ("+s.promo+" / "+s.quota+")":"Tandai sebagai pembeli promo Rp 35.000"+(s.quota>0?" (sisa "+(s.quota-s.promo)+" slot)":"")}
 document.querySelector('#adTabs [data-t="req"]').textContent="Pengajuan Pro"+(s.pending?" ("+s.pending+")":"");document.querySelector('#adTabs [data-t="usr"]').textContent="Pengguna ("+adU.length+")";
 try{const j2=await adApi({action:"aff_overview"});adA=j2.affiliates||[];adC=j2.commissions||[]}catch(e){adA=[];adC=[]}
 {const pn=adA.filter(a=>a.status==="pending").length;document.querySelector('#adTabs [data-t="aff"]').textContent="Affiliate"+(pn?" ("+pn+")":"");document.querySelector('#adTabs [data-t="com"]').textContent="Komisi ("+adC.length+")"}
@@ -1782,25 +1782,26 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#vGrup").hidden
 /* ---------- promo pembeli pertama ---------- */
 const PROMO={on:false,left:0,quota:0,price:"Rp 35.000 / sekali bayar",base:PRICE_BASE.split(" /")[0]};
 function applyPrice(){const pe=$("#price");const px=PRICE_TEXT.replace(" /","<small>/")+"</small>";pe.innerHTML=PROMO.on?'<s style="color:var(--mut);font-weight:600">'+PROMO.base+'</s>'+px:px;
-const pn=$("#priceNote");pn.hidden=!PROMO.on;if(PROMO.on)pn.textContent="Promo "+PROMO.quota+" pembeli pertama. Sisa "+PROMO.left+" slot.";
+const pn=$("#priceNote");pn.hidden=!PROMO.on;if(PROMO.on)pn.textContent=PROMO.unl?"Harga promo, dari "+PROMO.base+" jadi "+PROMO.price.split(" /")[0]+".":"Promo "+PROMO.quota+" pembeli pertama. Sisa "+PROMO.left+" slot.";
 $("#xc").textContent="Beli Pro, "+PRICE_TEXT.split(" /")[0];
 if(CONTACT_URL)$("#waFab").setAttribute("href",CONTACT_URL+"?text="+encodeURIComponent("Bismillah Admin Ayat Reels, saya mau order paket Pro ("+PRICE_TEXT+"). Mohon info cara pembayarannya."))}
 const prE=$("#vPromo");
 function promoClose(){prE.hidden=true}
 function promoShow(){try{if(sessionStorage.getItem("ar-pr"))return;sessionStorage.setItem("ar-pr","1")}catch(e){}
 if(!PROMO.on||view==="login"||view==="reset"||view==="admin"||plan().t==="pro"||isAdmin())return;
-$("#prT").textContent=PROMO.quota+" pembeli pertama, Pro cuma "+PROMO.price.split(" /")[0];
+$("#prT").textContent=PROMO.unl?"Promo Pro cuma "+PROMO.price.split(" /")[0]:PROMO.quota+" pembeli pertama, Pro cuma "+PROMO.price.split(" /")[0];
+prE.querySelector(".badge").textContent=PROMO.unl?"Harga promo":"Promo terbatas";prE.querySelector(".pbar").hidden=$("#prLeft").hidden=PROMO.unl;
 $("#prOld").textContent=PROMO.base;$("#prNow").textContent=PROMO.price.split(" /")[0];
-$("#prLeft").textContent="Sisa "+PROMO.left+" dari "+PROMO.quota+" slot";
-$("#prBar").style.width=Math.max(4,Math.round(PROMO.left/PROMO.quota*100))+"%";prE.hidden=false}
+if(!PROMO.unl){$("#prLeft").textContent="Sisa "+PROMO.left+" dari "+PROMO.quota+" slot";
+$("#prBar").style.width=Math.max(4,Math.round(PROMO.left/PROMO.quota*100))+"%"}prE.hidden=false}
 $("#prX").onclick=$("#prLater").onclick=promoClose;prE.onclick=e=>{if(e.target===prE)promoClose()};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!prE.hidden)promoClose()});
 $("#prGo").onclick=()=>{promoClose();if(user){openPro();return}
-if(CONTACT_URL)window.open(CONTACT_URL+"?text="+encodeURIComponent("Bismillah Admin Ayat Reels, saya mau ambil promo "+PROMO.quota+" pembeli pertama Pro ("+PROMO.price+"). Mohon info cara pembayarannya."),"_blank","noopener");else location.hash="#daftar"};
+if(CONTACT_URL)window.open(CONTACT_URL+"?text="+encodeURIComponent("Bismillah Admin Ayat Reels, saya mau ambil promo "+(PROMO.unl?"":PROMO.quota+" pembeli pertama ")+"Pro ("+PROMO.price+"). Mohon info cara pembayarannya."),"_blank","noopener");else location.hash="#daftar"};
 function promoWait(){if(view==="app"){setTimeout(promoShow,1500);return}
 const f=()=>{if(view==="land"&&scrollY>innerHeight*1.6){removeEventListener("scroll",f);promoShow()}};addEventListener("scroll",f,{passive:true})}
 (async function(){try{const r=await fetch("/api/promo");if(!r.ok)return;const j=await r.json();
-if(j&&j.quota>0&&j.left>0){PROMO.quota=j.quota;PROMO.left=j.left;PROMO.on=true;PRICE_TEXT=PROMO.price;applyPrice();renderAcc();promoWait()}}catch(e){}})();
+if(j&&(j.unlimited||(j.quota>0&&j.left>0))){PROMO.unl=!!j.unlimited;PROMO.quota=j.quota;PROMO.left=j.left;PROMO.on=true;PRICE_TEXT=PROMO.price;applyPrice();renderAcc();promoWait()}}catch(e){}})();
 /* notifikasi cek email setelah daftar */
 const ml=$("#vMail");let mlTimer=0,mlEmail="";
 const mlMsg=(t,e)=>{$("#mlM").textContent=t;$("#mlM").classList.toggle("err",!!e)};

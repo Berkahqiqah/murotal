@@ -5,7 +5,7 @@ const ANON = process.env.SUPABASE_ANON_KEY || "sb_publishable_dzsT6aE7JIY3-C9nR7
 const SERVICE = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
 const ADMIN = (process.env.ADMIN_EMAIL || "aditya.rizal.752@gmail.com").toLowerCase();
 const TRIAL_DAYS = Number(process.env.TRIAL_DAYS || 2);
-const QUOTA = Number(process.env.PROMO_QUOTA || 15);
+const QUOTA = Number(process.env.PROMO_LIMIT || 0); // batas pembeli promo; 0 = tanpa batas
 const PRICE_NORMAL = Number(process.env.PRICE_NORMAL || 49000);
 const PRICE_PROMO = Number(process.env.PRICE_PROMO || 35000); // promo gelombang ketiga (promo: "early3")
 const PRICE_PROMO_2 = 25000; // promo gelombang kedua (promo: "early2")
@@ -209,7 +209,7 @@ module.exports = async (req, res) => {
 
     if (b.action === "approve" || b.action === "grant") {
       if (!UUID.test(uid || "")) return out(400, { error: "user_id tidak valid." });
-      if (b.promo) {
+      if (b.promo && QUOTA > 0) {
         const sold = await promoSold();
         if (sold >= QUOTA) return out(409, { error: "Slot promo sudah habis. Hilangkan centang promo lalu coba lagi." });
       }
