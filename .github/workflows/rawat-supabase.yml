@@ -42,7 +42,11 @@ jobs:
       - name: Ping database
         id: ping
         run: |
-          VER=$(docker run --rm -e DB_URL postgres:17 sh -c 'psql "$DB_URL" -tAc "show server_version_num"' | tr -d '[:space:]')
+          set -o pipefail
+          if ! VER=$(docker run --rm -e DB_URL postgres:17 sh -c 'psql "$DB_URL" -tAc "show server_version_num"' | tr -d '[:space:]') || [ -z "$VER" ]; then
+            echo "::error::Gagal masuk ke database. Periksa password di secret SUPABASE_DB_URL (lihat docs/PERAWATAN.md)."
+            exit 1
+          fi
           MAJOR=$((VER / 10000))
           echo "Versi Postgres server: $MAJOR"
           echo "major=$MAJOR" >> "$GITHUB_OUTPUT"
