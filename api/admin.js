@@ -7,11 +7,12 @@ const ADMIN = (process.env.ADMIN_EMAIL || "aditya.rizal.752@gmail.com").toLowerC
 const TRIAL_DAYS = Number(process.env.TRIAL_DAYS || 2);
 const QUOTA = Number(process.env.PROMO_LIMIT || 0); // batas pembeli promo; 0 = tanpa batas
 const PRICE_NORMAL = Number(process.env.PRICE_NORMAL || 49000);
-const PRICE_PROMO = Number(process.env.PRICE_PROMO || 35000); // promo gelombang ketiga (promo: "early3")
+const PRICE_PROMO = 25000; // promo gelombang keempat (promo: "early4"), Rp25.000 tanpa batas
+const PRICE_PROMO_3 = 35000; // promo gelombang ketiga (promo: "early3")
 const PRICE_PROMO_2 = 25000; // promo gelombang kedua (promo: "early2")
 const PRICE_PROMO_OLD = 20000; // promo gelombang pertama (promo: "early")
-const PROMO_TAG = "early3"; // gelombang promo yang sedang berjalan
-const priceOf = pm => pm === PROMO_TAG ? PRICE_PROMO : pm === "early2" ? PRICE_PROMO_2 : pm === "early" ? PRICE_PROMO_OLD : PRICE_NORMAL;
+const PROMO_TAG = "early4"; // gelombang promo yang sedang berjalan
+const priceOf = pm => pm === PROMO_TAG ? PRICE_PROMO : pm === "early3" ? PRICE_PROMO_3 : pm === "early2" ? PRICE_PROMO_2 : pm === "early" ? PRICE_PROMO_OLD : PRICE_NORMAL;
 const AFF_PERCENT = Number(process.env.AFF_PERCENT || 40);
 const DAY = 864e5;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

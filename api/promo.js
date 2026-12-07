@@ -2,7 +2,7 @@
 const SB_URL = (process.env.SUPABASE_URL || "https://amktgzdvkuiachxwrcsi.supabase.co").replace(/\/$/, "");
 const SERVICE = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
 const QUOTA = Number(process.env.PROMO_LIMIT || 0); // batas pembeli promo; 0 = tanpa batas
-const PROMO_TAG = "early3"; // samakan dengan PROMO_TAG di api/admin.js
+const PROMO_TAG = "early4"; // samakan dengan PROMO_TAG di api/admin.js
 
 module.exports = async (req, res) => {
   try {
