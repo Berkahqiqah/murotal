@@ -563,7 +563,7 @@ details>summary{cursor:pointer;font-weight:700;font-size:14px;margin-top:14px}
 .adjb .ghost{min-height:36px;padding:6px 10px;font-size:12.5px}
 #rfx .rg{grid-template-columns:104px minmax(0,1fr) 92px}#rfx .rg output{white-space:nowrap;font-size:12px}
 .adfree{display:flex;gap:10px;align-items:center;margin-top:10px;font-size:13.5px;font-weight:600;color:var(--mut)}
-.cfr{display:flex;gap:8px;align-items:center;margin:8px 0}.cfr input{flex:1 1 auto;min-width:0}.cfr select{flex:0 0 38%;min-width:0}.cfr button{flex:0 0 auto;min-height:40px;padding:6px 12px}.cfr .cfp{min-width:40px}
+.cfr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0;padding-bottom:10px;border-bottom:1px solid var(--line,rgba(255,255,255,.08))}.cfr input{flex:1 1 100%;min-width:0}.cfr select{flex:1 1 120px;min-width:0}.cfr .cfrec{color:#ff6b6b}.cfa{flex:1 1 100%;font-size:12px;opacity:.8;display:flex;gap:10px;align-items:center}.cfa button{min-height:0;padding:2px 8px;font-size:12px}.cfr button{flex:0 0 auto;min-height:40px;padding:6px 12px}.cfr .cfp{min-width:40px}
 .adfree input{width:auto;min-height:0;accent-color:var(--gold)}
 @media(min-width:920px){
 #vApp .w{max-width:1100px}
@@ -850,6 +850,9 @@ body.fvon{overflow:hidden}
 <p class="note" style="margin-top:10px">Satu baris = satu kartu. Beri tanda bintang pada kata yang ingin berwarna emas, contoh: Allah tidak *pernah* meninggalkanmu.</p>
 <h3>Pembuka</h3><div id="cfIn"></div><button class="ghost sm" id="cfAddIn" type="button">+ Tambah kartu pembuka</button>
 <h3>Penutup</h3><div id="cfOut"></div><button class="ghost sm" id="cfAddOut" type="button">+ Tambah kartu penutup</button>
+<p class="note" id="cfM" role="status" style="margin-top:10px"></p>
+<p class="note" style="margin-top:6px">Pakai suara sendiri: tekan &#127908; untuk merekam langsung, atau &#128193; untuk mengunggah file suara (mp3, m4a, voice note). Kartu yang punya suara sendiri tidak memakai suara AI. Rekaman hanya disimpan di browser ini.</p>
+<input type="file" id="cfF" accept="audio/*,.mp3,.m4a,.wav,.ogg,.opus,.aac" hidden>
 <div class="fld" style="margin-top:14px"><label for="cfLb">Label kecil di atas kartu (opsional)</label><input id="cfLb" type="text" maxlength="30" placeholder="RENUNGAN" autocomplete="off"></div>
 <h3>Suara AI dari Google AI Studio</h3>
 <label class="adfree" style="margin-top:0"><input type="checkbox" id="cfTts" style="width:auto;min-height:0;accent-color:var(--gold)"> Bacakan kartu dengan suara AI</label>
@@ -858,7 +861,7 @@ body.fvon{overflow:hidden}
 <p class="note" style="margin-top:6px">Buat gratis di <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. Key hanya disimpan di browser ini dan dikirim langsung ke Google, tidak ke server Ayat Reels.</p>
 <div class="fld" style="margin-top:12px"><label for="cfV">Suara</label><select id="cfV"></select></div>
 <div class="fld" style="margin-top:12px"><label for="cfSt">Gaya membaca</label><textarea id="cfSt" rows="3" spellcheck="false" placeholder="Contoh: Bacakan dengan suara lembut, hangat, dan pelan seperti sedang menasihati."></textarea></div>
-<div class="act" style="margin-top:10px"><button class="ghost sm" id="cfTest" type="button">Tes suara</button></div><p class="note" id="cfM" role="status"></p><p class="note">Tombol &#9654; di tiap kartu memutar suara kartu itu. Suara yang sudah didengar langsung dipakai di video, tidak dibuat ulang.</p>
+<div class="act" style="margin-top:10px"><button class="ghost sm" id="cfTest" type="button">Tes suara</button></div><p class="note">Tombol &#9654; di tiap kartu memutar suara kartu itu. Suara yang sudah didengar langsung dipakai di video, tidak dibuat ulang.</p>
 </div></div></section>
 <section class="panel" id="pLatar"><h2>Latar video</h2><div class="sws" id="ths"></div>
 <div class="mrow" id="mc" hidden><label for="dim">Gelapkan latar</label><input type="range" id="dim" min="0" max="0.8" step="0.05" value="0.35"><button class="ghost" id="chg">Ganti</button><button class="ghost" id="rm">Hapus</button></div>
@@ -1121,7 +1124,7 @@ async function prepQ(){stopP();ready=false;busy(1);try{const n=+$("#sur").value,
 
 /* ---------- pemutaran ---------- */
 function stopP(){srcs.forEach(s=>{try{s.stop()}catch(e){}});srcs=[];playing=false;$("#pp").textContent="Putar";pv()}
-function play(from){if(!ready)return;stopP();if(typeof tStop==="function")tStop();const c=ac();c.resume();t0=c.currentTime-from;segs.forEach(s=>sched(c,s.buf,s.start+ci(),from));cardsAudio(c,from);playing=true;$("#pp").textContent="Jeda";{const ve=VE();if(ve){ve.currentTime=vT(from)%(ve.duration||1);ve.play().catch(()=>{})}}}
+function play(from){if(!ready)return;stopP();if(typeof tStop==="function"){tStop();recStop(false)}const c=ac();c.resume();t0=c.currentTime-from;segs.forEach(s=>sched(c,s.buf,s.start+ci(),from));cardsAudio(c,from);playing=true;$("#pp").textContent="Jeda";{const ve=VE();if(ve){ve.currentTime=vT(from)%(ve.duration||1);ve.play().catch(()=>{})}}}
 $("#prep").onclick=async()=>{await prep();if(ready)play(0)};
 $("#pp").onclick=async()=>{if(!ready){await prep();if(ready)play(0);return}if(playing){off=AC.currentTime-t0;stopP()}else play(off>=TT()-.1?0:off)};
 $("#sk").oninput=e=>{const t=+e.target.value;if(playing)play(t);else{off=t;const ve=VE();if(ve)ve.currentTime=vT(t)%(ve.duration||1)}};
@@ -1491,14 +1494,51 @@ async function ttsBuf(text){const k=gKey();if(!k)throw new Error("Isi API key Go
  else{const rate=+((/rate=(\d+)/.exec(mt)||[])[1]||24000),n=bin.length>>1;b=ac().createBuffer(1,n,rate);const ch=b.getChannelData(0);
   for(let i=0;i<n;i++){let v=bin.charCodeAt(2*i)|(bin.charCodeAt(2*i+1)<<8);if(v>=32768)v-=65536;ch[i]=v/32768}}
  TTSC.set(ck,b);return b}
+/* suara sendiri per kartu: rekam atau unggah, disimpan di IndexedDB browser */
+const REC=new Map();let recSt=null;
+const cid=()=>Math.random().toString(36).slice(2,10);
+[...CF.in,...CF.out].forEach(c=>{if(!c.id)c.id=cid()});
+function rDB(){return new Promise((ok,no)=>{try{const q=indexedDB.open("ar-rec",1);q.onupgradeneeded=()=>q.result.createObjectStore("a");q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}catch(e){no(e)}})}
+async function rTx(mode,fn){const d=await rDB();return new Promise((ok,no)=>{const t=d.transaction("a",mode),s=t.objectStore("a"),q=fn(s);t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>no(t.error)})}
+const rPut=(id,b)=>rTx("readwrite",s=>s.put(b,id)),rGet=id=>rTx("readonly",s=>s.get(id)),rDel=id=>rTx("readwrite",s=>s.delete(id)).catch(()=>{});
+function recClean(b){const ch=b.getChannelData(0),sr=b.sampleRate,w=Math.max(1,Math.round(sr*.01));let pk=0;for(let i=0;i<ch.length;i++){const v=Math.abs(ch[i]);if(v>pk)pk=v}
+ if(!pk)return b;const th=Math.max(.012,pk*.06);let a=-1,z=-1;
+ for(let i=0;i<ch.length;i+=w){let m=0;for(let j=i;j<Math.min(i+w,ch.length);j++){const v=Math.abs(ch[j]);if(v>m)m=v}if(m>=th){if(a<0)a=i;z=i+w}}
+ if(a<0)return b;a=Math.max(0,a-Math.round(sr*.12));z=Math.min(ch.length,z+Math.round(sr*.2),a+sr*30);
+ const g=pk<.5?Math.min(4,.85/pk):1,n=z-a,o=ac().createBuffer(b.numberOfChannels,n,sr);
+ for(let c=0;c<b.numberOfChannels;c++){const s=b.getChannelData(c),d=o.getChannelData(c);for(let i=0;i<n;i++)d[i]=Math.max(-1,Math.min(1,s[a+i]*g))}return o}
+async function recDecode(blob){const ab=await blob.arrayBuffer();return recClean(await ac().decodeAudioData(ab))}
+async function recSet(c,blob,name){const cm=$("#cfM");try{const b=await recDecode(blob);await rPut(c.id,blob).catch(()=>{});REC.set(c.id,b);c.au=1;c.an=name;cfSave();cfDirty();cfRowsAll();
+  cm.textContent="Suara sendiri dipasang ("+fmt(b.duration)+"). Tekan ▶ untuk mendengarkan."+(b.duration>=29.9?" Dipotong jadi 30 detik.":"")}
+ catch(e){cm.textContent="File suara tidak bisa dibaca. Coba format mp3 atau m4a."}}
+function recDel(c){REC.delete(c.id);rDel(c.id);delete c.au;delete c.an;cfSave();cfDirty();cfRowsAll();$("#cfM").textContent="Suara sendiri dihapus dari kartu ini."}
+function recStop(save){const r=recSt;if(!r)return;recSt=null;clearInterval(r.tm);r.save=save;try{if(r.mr.state!=="inactive")r.mr.stop()}catch(e){}r.st.getTracks().forEach(t=>t.stop());cfRowsAll()}
+async function recStart(c){const cm=$("#cfM");tStop();if(playing)stopP();recStop(false);
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){cm.textContent="Browser ini belum bisa merekam suara. Pakai tombol 📁 untuk unggah file.";return}
+ let st;try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}
+ catch(e){cm.textContent="Izin mikrofon ditolak. Izinkan mikrofon di pengaturan browser, lalu coba lagi.";return}
+ const ty=["audio/webm;codecs=opus","audio/mp4","audio/webm","audio/ogg"].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t));
+ const mr=new MediaRecorder(st,ty?{mimeType:ty}:undefined),ch=[],t0=Date.now(),r={c,mr,st,save:true};
+ mr.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
+ mr.onstop=()=>{if(!r.save)return;const bl=new Blob(ch,{type:mr.mimeType||ty||"audio/webm"});if(bl.size<800){cm.textContent="Rekaman terlalu pendek. Coba lagi.";return}recSet(c,bl,"Rekaman")};
+ r.tm=setInterval(()=>{const s=(Date.now()-t0)/1000;cm.textContent="Merekam... "+fmt(s)+" Bacakan: “"+cTxt(c.t)+"”. Tekan ■ untuk selesai.";if(s>=30)recStop(true)},250);
+ recSt=r;mr.start(250);cfRowsAll();cm.textContent="Merekam... Bacakan: “"+cTxt(c.t)+"”. Tekan ■ untuk selesai."}
+let recF=null;
+$("#cfF").onchange=e=>{const fl=e.target.files&&e.target.files[0],c=recF;e.target.value="";recF=null;if(!fl||!c)return;
+ if(fl.size>25e6){$("#cfM").textContent="File terlalu besar (maks 25 MB).";return}$("#cfM").textContent="Membaca file suara...";recSet(c,fl,fl.name)};
+function cfRowsAll(){cfRows("in");cfRows("out")}
+(async()=>{const L=[...CF.in,...CF.out].filter(c=>c.au);if(!L.length)return;
+ for(const c of L){try{const bl=await rGet(c.id);if(bl)REC.set(c.id,await recDecode(bl));else{delete c.au;delete c.an}}catch(e){}}
+ cfSave();cfRowsAll()})();
 async function cardsPrep(){CIN=0;COUT=0;CTL=[];if(!CF.on)return;
  const L=[...CF.in.filter(c=>cTxt(c.t)).map(c=>({cd:c,out:false})),...CF.out.filter(c=>cTxt(c.t)).map(c=>({cd:c,out:true}))];if(!L.length)return;
  const msg=$("#m").textContent;let err="";
- if(CF.tts){busy(1);m("Membuat suara AI untuk kata pembuka dan penutup...");
-  try{const bs=await Promise.all(L.map(x=>ttsBuf(cTxt(x.cd.t))));L.forEach((x,i)=>x.buf=bs[i])}catch(e){err=e.message||"Suara AI gagal dibuat."}busy(0)}
+ L.forEach(x=>{const b=REC.get(x.cd.id);if(b){x.buf=b;x.own=1}});const na=L.filter(x=>!x.buf);
+ if(CF.tts&&na.length){busy(1);m("Membuat suara AI untuk kata pembuka dan penutup...");
+  try{const bs=await Promise.all(na.map(x=>ttsBuf(cTxt(x.cd.t))));na.forEach((x,i)=>x.buf=bs[i])}catch(e){err=e.message||"Suara AI gagal dibuat.";na.forEach(x=>x.buf=null)}busy(0)}
  const lay=arr=>{let c=0;arr.forEach(x=>{x.lead=.4;x.dur=x.buf?x.buf.duration+x.lead+.7:Math.max(2.6,cTxt(x.cd.t).split(" ").length*.42+1.3);x.start=c;c+=x.dur});return c};
  CIN=lay(L.filter(x=>!x.out));COUT=lay(L.filter(x=>x.out));CTL=L;$("#sk").max=TT();
- m(err?err+" Kartu tetap dipakai tanpa suara.":msg+" Ditambah "+L.length+" kartu pembuka/penutup ("+fmt(CIN+COUT)+")"+(CF.tts?" dengan suara AI.":"."),!!err)}
+ m(err?err+" Kartu tetap dipakai tanpa suara.":msg+" Ditambah "+L.length+" kartu pembuka/penutup ("+fmt(CIN+COUT)+")"+(L.some(x=>x.own)?", "+L.filter(x=>x.own).length+" dengan suara sendiri":"")+(CF.tts&&na.length&&!err?", "+na.length+" dengan suara AI":"")+".",!!err)}
 function sched(c,buf,st,from){if(st+buf.duration<=from)return;const n=c.createBufferSource();n.buffer=buf;n.connect(c.destination);n.connect(dest);n.start(c.currentTime+Math.max(0,st-from),Math.max(0,from-st));srcs.push(n)}
 const cAbs=x=>(x.out?ci()+total:0)+x.start;
 function cardsAudio(c,from){if(syncing)return;CTL.forEach(x=>{if(x.buf)sched(c,x.buf,cAbs(x)+x.lead,from)})}
@@ -1523,15 +1563,22 @@ function drawAll(t){if(ready&&CTL.length&&!syncing){const I=ci();
  draw(t-(ready?ci():0))}
 /* panel pengaturan */
 function cfRows(k){const box=$(k==="in"?"#cfIn":"#cfOut");box.textContent="";
- CF[k].forEach((c,i)=>{const r=document.createElement("div");r.className="cfr";
+ CF[k].forEach((c,i)=>{if(!c.id)c.id=cid();const r=document.createElement("div");r.className="cfr";
   const inp=document.createElement("input");inp.type="text";inp.maxLength=120;inp.value=c.t;inp.placeholder=k==="in"?"Contoh: Merasa *lelah* hari ini?":"Contoh: Bagikan ke *orang tersayang*.";inp.setAttribute("aria-label","Teks kartu "+(i+1));
   inp.oninput=()=>{c.t=inp.value;cfSave();cfDirty()};
   const sel=document.createElement("select");sel.setAttribute("aria-label","Ilustrasi kartu "+(i+1));CSC.forEach(s=>{const o=document.createElement("option");o.value=s[0];o.textContent=s[1];sel.appendChild(o)});sel.value=c.sc||"none";
   sel.onchange=()=>{c.sc=sel.value;cfSave();cfDirty()};
-  const x=document.createElement("button");x.type="button";x.className="ghost sm";x.innerHTML="&times;";x.setAttribute("aria-label","Hapus kartu");x.onclick=()=>{CF[k].splice(i,1);cfSave();cfRows(k);cfDirty()};
-  const pb=document.createElement("button");pb.type="button";pb.className="ghost sm cfp";pb.textContent="\u25B6";pb.title="Dengarkan suara kartu ini (yang dipakai di video)";pb.setAttribute("aria-label","Dengarkan kartu "+(i+1));pb.hidden=!CF.tts;
-  pb.onclick=()=>{if(tAct===pb){tStop();$("#cfM").textContent="Dihentikan.";return}tPlay(cTxt(c.t)||"",pb)};
-  r.append(inp,sel,pb,x);box.appendChild(r)});
+  const x=document.createElement("button");x.type="button";x.className="ghost sm";x.innerHTML="&times;";x.setAttribute("aria-label","Hapus kartu");x.onclick=()=>{if(recSt&&recSt.c===c)recStop(false);REC.delete(c.id);rDel(c.id);CF[k].splice(i,1);cfSave();cfRows(k);cfDirty()};
+  const pb=document.createElement("button");pb.type="button";pb.className="ghost sm cfp";pb.textContent="\u25B6";pb.title="Dengarkan suara kartu ini (yang dipakai di video)";pb.setAttribute("aria-label","Dengarkan kartu "+(i+1));pb.hidden=!CF.tts&&!REC.has(c.id);
+  pb.onclick=()=>{if(tAct===pb){tStop();$("#cfM").textContent="Dihentikan.";return}tPlay(cTxt(c.t)||"",pb,REC.get(c.id))};
+  const on=recSt&&recSt.c===c,mb=document.createElement("button");mb.type="button";mb.className="ghost sm"+(on?" cfrec":"");mb.textContent=on?"■":"🎤";mb.title=on?"Selesai merekam":"Rekam suara sendiri";mb.setAttribute("aria-label",(on?"Selesai merekam kartu ":"Rekam suara kartu ")+(i+1));
+  mb.onclick=()=>{if(recSt&&recSt.c===c)recStop(true);else if(!cTxt(c.t))$("#cfM").textContent="Isi teks kartu dulu, lalu rekam.";else recStart(c)};
+  const fb=document.createElement("button");fb.type="button";fb.className="ghost sm";fb.textContent="📁";fb.title="Unggah file suara";fb.setAttribute("aria-label","Unggah file suara kartu "+(i+1));
+  fb.onclick=()=>{recStop(false);recF=c;$("#cfF").click()};
+  r.append(inp,sel,pb,mb,fb,x);
+  const b=REC.get(c.id);if(b){const a=document.createElement("div");a.className="cfa";const s=document.createElement("span");s.textContent="✓ Suara sendiri ("+fmt(b.duration)+")"+(c.an&&c.an!=="Rekaman"?": "+c.an:"");
+   const d=document.createElement("button");d.type="button";d.className="ghost sm";d.textContent="Hapus suara";d.onclick=()=>recDel(c);a.append(s,d);r.appendChild(a)}
+  box.appendChild(r)});
  $(k==="in"?"#cfAddIn":"#cfAddOut").hidden=CF[k].length>=4}
 function cfDirty(){if(CTL.length||CIN||COUT){stopP();ready=false;CIN=COUT=0;CTL=[]}}
 function cfUI(){$("#cfOn").checked=CF.on;$("#cfx").hidden=!CF.on;$("#cfTts").checked=CF.tts;$("#cfTx").hidden=!CF.tts;$("#cfLb").value=CF.label||"";$("#cfV").value=CF.voice;$("#cfSt").value=CF.style;$("#cfKey").value=gKey();cfRows("in");cfRows("out")}
@@ -1542,17 +1589,17 @@ $("#cfLb").oninput=e=>{CF.label=e.target.value;cfSave()};
 $("#cfV").onchange=e=>{CF.voice=e.target.value;cfSave();cfDirty()};
 $("#cfSt").oninput=e=>{CF.style=e.target.value;cfSave();cfDirty()};
 $("#cfKey").onchange=e=>{try{const v=e.target.value.trim();if(v)localStorage.setItem("ar-gk",v);else localStorage.removeItem("ar-gk");localStorage.removeItem("ar-gm")}catch(x){}cfDirty();$("#cfM").textContent=e.target.value.trim()?"API key disimpan di browser ini.":"API key dihapus dari browser ini."};
-$("#cfAddIn").onclick=()=>{if(CF.in.length<4){CF.in.push({t:"",sc:"none"});cfSave();cfRows("in")}};
-$("#cfAddOut").onclick=()=>{if(CF.out.length<4){CF.out.push({t:"",sc:"none"});cfSave();cfRows("out")}};
+$("#cfAddIn").onclick=()=>{if(CF.in.length<4){CF.in.push({t:"",sc:"none",id:cid()});cfSave();cfRows("in")}};
+$("#cfAddOut").onclick=()=>{if(CF.out.length<4){CF.out.push({t:"",sc:"none",id:cid()});cfSave();cfRows("out")}};
 let tSrc=null,tGen=0,tAct=null;
 function tStop(){tGen++;if(tSrc){try{tSrc.stop()}catch(e){}tSrc=null}tMark(null)}
 function tMark(b){const tb=$("#cfTest");if(tAct&&tAct!==tb)tAct.textContent="▶";tAct=b;tb.textContent=b===tb?"Hentikan":"Tes suara";if(b&&b!==tb)b.textContent="■"}
-async function tPlay(tx,b){const cm=$("#cfM");tStop();if(playing)stopP();if(!tx){cm.textContent="Kartu ini masih kosong.";return}
+async function tPlay(tx,b,own){const cm=$("#cfM");tStop();recStop(false);if(playing)stopP();if(!tx&&!own){cm.textContent="Kartu ini masih kosong.";return}
  const g=++tGen;tMark(b);const sh=tx.length>60?tx.slice(0,57)+"...":tx;
  cm.textContent=(TTSC.has([tx,CF.voice,CF.style].join("|"))?"Memutar":"Membuat suara")+": “"+sh+"”";
- try{const buf=await ttsBuf(tx);if(g!==tGen)return;const c=ac();await c.resume();if(g!==tGen)return;
+ try{const buf=own||await ttsBuf(tx);if(g!==tGen)return;const c=ac();await c.resume();if(g!==tGen)return;
   const n=c.createBufferSource();n.buffer=buf;n.connect(c.destination);
-  n.onended=()=>{if(tSrc===n){tSrc=null;tMark(null);cm.textContent="Selesai. Suara ini yang dipakai di video (model "+(localStorage.getItem("ar-gm")||"-")+", suara "+CF.voice+")."}};
+  n.onended=()=>{if(tSrc===n){tSrc=null;tMark(null);cm.textContent=own?"Selesai. Suara sendiri ini yang dipakai di video.":"Selesai. Suara ini yang dipakai di video (model "+(localStorage.getItem("ar-gm")||"-")+", suara "+CF.voice+")."}};
   tSrc=n;n.start();cm.textContent="Memutar: “"+sh+"”. Tekan lagi untuk berhenti."}
  catch(err){if(g!==tGen)return;tMark(null);cm.textContent=err.message||"Gagal membuat suara."}}
 $("#cfTest").onclick=()=>{if(tAct===$("#cfTest")){tStop();$("#cfM").textContent="Dihentikan.";return}
