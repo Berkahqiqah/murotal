@@ -768,7 +768,7 @@ body.fvon{overflow:hidden}
 <div><h1>Panel Admin</h1><p class="sub">Pantau pendaftar, pengajuan Pro, dan viewers.</p></div>
 <div class="usr"><button class="ghost sm" id="adRf" type="button">Muat ulang</button><button class="ghost sm" id="adBack" type="button">Buka aplikasi</button><button class="ghost sm" id="adOut" type="button">Keluar</button></div></header>
 <div class="adst" id="adS"></div>
-<section class="panel"><div class="chips" id="adTabs"><button class="chip on" data-t="req" type="button">Pengajuan Pro</button><button class="chip" data-t="usr" type="button">Pengguna</button><button class="chip" data-t="aff" type="button">Affiliate</button><button class="chip" data-t="com" type="button">Komisi</button></div>
+<section class="panel"><div class="chips" id="adTabs"><button class="chip on" data-t="req" type="button">Pengajuan Pro</button><button class="chip" data-t="usr" type="button">Pengguna</button><button class="chip" data-t="aff" type="button">Affiliate</button><button class="chip" data-t="com" type="button">Komisi</button><button class="chip" data-t="gen" type="button">Generate harian</button></div>
 <div class="fld" style="margin:14px 0 0"><input id="adQ" type="search" placeholder="Cari email..." autocomplete="off"></div>
 <label style="display:flex;gap:10px;align-items:center;margin-top:14px;font-size:13.5px;font-weight:600;color:var(--mut)"><input type="checkbox" id="adPromo" style="width:auto;min-height:0;accent-color:var(--gold)"><span id="adPromoT">Tandai sebagai pembeli promo</span></label><label class="adfree"><input type="checkbox" id="adFree"> Gratis / hadiah (tidak ada komisi affiliate)</label>
 <div class="adl" id="adList"></div><p class="msg" id="adM" role="status"></p></section>
@@ -1155,7 +1155,7 @@ const nm="ayat-reels-"+cur().englishName.replace(/[^\w]+/g,"-")+"-"+S.ar.replace
 svUrl=URL.createObjectURL(new Blob([mux.target.buffer],{type:"video/mp4"}));const a=document.createElement("a");a.href=svUrl;a.download=nm;a.click();
 $("#svDl").href=svUrl;$("#svDl").setAttribute("download",nm);
 svStage("done","Video tersimpan","File "+nm+" ada di folder unduhan. Kalau belum terunduh, tekan Unduh lagi. Format MP4 H.264"+(cfg.am==="aac"?" + AAC, siap diunggah ke TikTok, Reels, dan YouTube.":" + Opus. Audio Opus kadang ditolak TikTok. Kalau gagal, coba Chrome atau Edge terbaru di laptop."));
-m("Selesai. Video tersimpan di folder unduhan.");toast("Video berhasil disimpan.");if(isTrial())addUse();expOn=false;return true
+m("Selesai. Video tersimpan di folder unduhan.");toast("Video berhasil disimpan.");logGen();if(isTrial())addUse();expOn=false;return true
 }catch(e){console.warn("expWC",e);try{if(ve&&ve.state!=="closed")ve.close()}catch(x){}try{if(ae&&ae.state!=="closed")ae.close()}catch(x){}return false}
 finally{rnd=false;busy(0);{const vx=VE();if(vx)try{vx.currentTime=0}catch(e){}}}}
 $("#exp").onclick=async()=>{if(expOn)return;if(isTrial()&&FREE_EXPORTS_PER_DAY>0&&exportsLeft()<=0){m("Limit hari ini habis ("+FREE_EXPORTS_PER_DAY+" video). Upgrade ke Pro untuk tanpa batas, atau coba lagi besok.",1);openPro();return}expOn=true;expCancel=false;svUrl="";
@@ -1172,7 +1172,7 @@ r.ondataavailable=e=>e.data.size&&ch.push(e.data);
 r.onerror=()=>{expOn=false;onEnd=null;stopP();busy(0);svStage("err","Perekaman gagal","Terjadi kesalahan saat merekam. Coba lagi dengan Chrome.")};
 r.onstop=()=>{expOn=false;busy(0);if(expCancel){svE.hidden=true;m("Penyimpanan dibatalkan.");return}
 const nm="ayat-reels-"+cur().englishName.replace(/[^\w]+/g,"-")+"-"+S.ar.replace(":","x")+"."+ext;svUrl=URL.createObjectURL(new Blob(ch,{type:(mt||"video/webm").split(";")[0]}));const a=document.createElement("a");a.href=svUrl;a.download=nm;a.click();
-$("#svDl").href=svUrl;$("#svDl").setAttribute("download",nm);svStage("done","Video tersimpan","File "+nm+" ada di folder unduhan. Kalau belum terunduh, tekan Unduh lagi."+(ext==="webm"?" Browser ini belum bisa merekam MP4, jadi file berformat WebM. Pakai Chrome atau Edge terbaru, atau Safari, untuk hasil MP4.":"")+" Catatan: mode rekam cadangan ini kadang menghasilkan file yang ditolak TikTok atau YouTube. Pakai Chrome atau Edge terbaru agar file dibuat dengan format yang kompatibel.");m("Selesai. Video tersimpan di folder unduhan.");toast("Video berhasil disimpan.");if(isTrial())addUse()};
+$("#svDl").href=svUrl;$("#svDl").setAttribute("download",nm);logGen();svStage("done","Video tersimpan","File "+nm+" ada di folder unduhan. Kalau belum terunduh, tekan Unduh lagi."+(ext==="webm"?" Browser ini belum bisa merekam MP4, jadi file berformat WebM. Pakai Chrome atau Edge terbaru, atau Safari, untuk hasil MP4.":"")+" Catatan: mode rekam cadangan ini kadang menghasilkan file yang ditolak TikTok atau YouTube. Pakai Chrome atau Edge terbaru agar file dibuat dengan format yang kompatibel.");m("Selesai. Video tersimpan di folder unduhan.");toast("Video berhasil disimpan.");if(isTrial())addUse()};
 busy(1);m("Merekam format "+S.ar+"... biarkan tab ini terbuka.");svStage("rec","Merekam video "+S.ar+"...","Biarkan tab tetap terbuka.");r.start();
 onEnd=()=>{svStage("fin","Menyusun file video...","Hampir selesai, sedang menyimpan file.");$("#svP").textContent="99%";$("#svBar").classList.remove("ind");$("#svBar").firstElementChild.style.width="99%";setTimeout(()=>r.stop(),400)};play(0)};
 
@@ -1698,6 +1698,9 @@ function isAdmin(){return !!user&&!!user.email&&user.email.toLowerCase()===ADMIN
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 ;(function(){if(!sb)return;try{if(sessionStorage.getItem("ar-vs"))return;sessionStorage.setItem("ar-vs","1");let v=localStorage.getItem("ar-vid");if(!v){v=crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2);localStorage.setItem("ar-vid",v)}
 Promise.resolve(sb.from("visits").insert({vid:v,path:location.pathname,ref:(document.referrer||"").slice(0,200)})).then(()=>{},()=>{})}catch(e){}})();
+/* catat generate video (untuk statistik harian di panel admin) */
+function logGen(){try{if(!sb)return;const v=(localStorage.getItem("ar-vid")||"").slice(0,64)||null;
+Promise.resolve(sb.from("video_gens").insert({user_id:user?user.id:null,vid:v,ar:String(S.ar||"").slice(0,10)})).then(()=>{},()=>{})}catch(e){}}
 /* ajukan Pro */
 $("#payReq").onclick=async()=>{if(!sb||!user)return;const b=$("#payReq");b.disabled=true;$("#payNote").textContent="Mengirim pengajuan...";
 let error=null;try{const r=await sb.from("pro_requests").insert({user_id:user.id,email:user.email,note:"via aplikasi"});error=r.error}catch(e){error=e}
@@ -1709,7 +1712,16 @@ async function adApi(body){let t=tok;try{const r=await sb.auth.getSession();if(r
 const res=await fetch("/api/admin",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+t},body:JSON.stringify(body)});
 let j={};try{j=await res.json()}catch(e){}
 if(!res.ok)throw new Error(j.error||("Server membalas "+res.status));return j}
-let adU=[],adR=[],adA=[],adC=[],adT="req";
+let adU=[],adR=[],adA=[],adC=[],adG=null,adT="req";
+function adGenHtml(){if(adG==null)return '<p class="empty">Data generate belum tersedia. Jalankan migrasi supabase/2026-12-08-generate-harian.sql.</p>';
+const fmt=d=>new Date(d+"T00:00:00").toLocaleDateString("id-ID",{weekday:"short",day:"numeric",month:"short"});
+const days=[];for(let i=0;i<30;i++){const d=new Date(Date.now()+7*36e5-i*864e5).toISOString().slice(0,10);const r=adG.find(x=>x.day===d)||{users:0,videos:0,members:0};days.push({d,u:+r.users,v:+r.videos,m:+r.members})}
+const mx=Math.max(1,...days.map(x=>x.u)),last7=days.slice(0,7),prev7=days.slice(7,14),sm=(a,k)=>a.reduce((t,x)=>t+x[k],0);
+const avg=a=>(sm(a,"u")/a.length).toFixed(1).replace(".",","),tr=sm(prev7,"u")?Math.round((sm(last7,"u")-sm(prev7,"u"))/sm(prev7,"u")*100):null;
+let h='<div class="adst" style="margin:14px 0">'+[["Orang generate hari ini",days[0].u],["Video hari ini",days[0].v],["Rata-rata orang/hari (7 hari)",avg(last7)],["Total video 7 hari",sm(last7,"v")],["Dibanding 7 hari sebelumnya",tr==null?"-":(tr>=0?"+":"")+tr+"%"]].map(i=>'<div class="st"><span>'+i[0]+'</span><b>'+(typeof i[1]==="number"?adF(i[1]):i[1])+'</b></div>').join("")+'</div>';
+h+='<p class="hint" style="margin:0 0 10px">Orang = jumlah akun/perangkat berbeda yang berhasil menyimpan video pada hari itu (WIB). Data mulai tercatat sejak fitur ini aktif.</p>';
+h+=days.map(x=>'<div class="adr"><div class="ti" style="min-width:120px"><b>'+fmt(x.d)+'</b><small>'+adF(x.v)+' video'+(x.m?' | '+adF(x.m)+' member login':'')+'</small></div><div style="flex:1;display:flex;align-items:center;gap:10px"><div style="flex:1;height:10px;border-radius:99px;background:var(--line);overflow:hidden"><i style="display:block;height:100%;width:'+Math.round(x.u/mx*100)+'%;background:linear-gradient(90deg,var(--gold),var(--peach))"></i></div><b style="min-width:64px;text-align:right">'+adF(x.u)+' orang</b></div></div>').join("");
+return h}
 const adF=n=>Number(n||0).toLocaleString("id-ID");
 const adD=s=>s?new Date(s).toLocaleString("id-ID",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}):"-";
 function adStats(s){const it=[["Total viewers",s.views],["Viewers unik",s.unique],["Viewers hari ini",s.today],["Total pendaftar",s.users],["Daftar 7 hari terakhir",s.new7],["Pro aktif",s.pro],["Trial aktif",s.trial],["Berakhir",s.expired],["Pengajuan menunggu",s.pending],[s.quota>0?"Slot promo terpakai":"Pembeli promo",s.promo==null?null:s.quota>0?s.promo+" / "+s.quota:s.promo]];
@@ -1723,7 +1735,7 @@ return '<div class="adr"><div class="ti"><b>'+esc(a.email)+(a.code?' | '+esc(a.c
 function adComHtml(q){const rows=adC.filter(c=>!q||(c.buyer_email||"").toLowerCase().includes(q)||(c.code||"").toLowerCase().includes(q)||(c.affiliate_email||"").toLowerCase().includes(q));
 return '<div class="adr"><div class="ti"><b>Hitung ulang komisi</b><small>Cek semua pembeli Pro yang daftar lewat affiliate, lalu catat komisi yang belum tercatat.</small></div><div class="bt"><button class="ghost" data-a="aff_sync" data-e="" type="button">Sinkron komisi</button></div></div>'+(rows.map(c=>'<div class="adr"><div class="ti"><b>'+esc(c.buyer_email)+'</b><small>Lewat kode '+esc(c.code)+' ('+esc(c.affiliate_email)+') | '+adD(c.created_at)+'</small><small>Harga '+adRp(c.price)+' | Komisi '+adRp(c.amount)+'</small></div>'+(c.status==="paid"?'<span class="bg ok">Dibayar</span>':'<span class="bg">Belum dibayar</span>')+'</div>').join("")||'<p class="empty">Belum ada pembelian lewat affiliate.</p>')}
 function adRender(){const q=$("#adQ").value.trim().toLowerCase(),box=$("#adList");let h="";
-if(adT==="aff"){h=adAffHtml(q)}else if(adT==="com"){h=adComHtml(q)}else if(adT==="req"){const rows=[...adR].filter(r=>!q||(r.email||"").toLowerCase().includes(q)).sort((a,b)=>(a.status==="pending"?0:1)-(b.status==="pending"?0:1));
+if(adT==="gen"){h=adGenHtml()}else if(adT==="aff"){h=adAffHtml(q)}else if(adT==="com"){h=adComHtml(q)}else if(adT==="req"){const rows=[...adR].filter(r=>!q||(r.email||"").toLowerCase().includes(q)).sort((a,b)=>(a.status==="pending"?0:1)-(b.status==="pending"?0:1));
 h=rows.map(r=>{const st=r.status,bd=st==="pending"?'<span class="bg">Menunggu</span>':st==="approved"?'<span class="bg ok">Disetujui</span>':'<span class="bg no">Ditolak</span>';
 const btn=st==="pending"?'<div class="bt"><button class="cta" data-a="approve" data-u="'+esc(r.user_id)+'" data-r="'+esc(r.id)+'" data-e="'+esc(r.email)+'" type="button">Setujui</button><button class="ghost" data-a="reject" data-r="'+esc(r.id)+'" data-e="'+esc(r.email)+'" type="button">Tolak</button></div>':"";
 return '<div class="adr"><div class="ti"><b>'+esc(r.email)+'</b><small>Diajukan '+adD(r.created_at)+'</small></div>'+bd+btn+'</div>'}).join("")||'<p class="empty">Belum ada pengajuan.</p>'}
@@ -1735,7 +1747,7 @@ box.innerHTML=h}
 async function adLoad(){const mm=$("#adM");mm.textContent="Memuat data...";mm.classList.remove("err");
 try{const j=await adApi({action:"overview"});adU=j.users||[];adR=j.requests||[];const s=j.stats||{};adStats(s);{const pc=$("#adPromo"),full=s.quota>0&&s.promo>=s.quota;pc.checked=!full;pc.disabled=full;$("#adPromoT").textContent=full?"Slot promo habis ("+s.promo+" / "+s.quota+")":"Tandai sebagai pembeli promo Rp 25.000"+(s.quota>0?" (sisa "+(s.quota-s.promo)+" slot)":"")}
 document.querySelector('#adTabs [data-t="req"]').textContent="Pengajuan Pro"+(s.pending?" ("+s.pending+")":"");document.querySelector('#adTabs [data-t="usr"]').textContent="Pengguna ("+adU.length+")";
-try{const j2=await adApi({action:"aff_overview"});adA=j2.affiliates||[];adC=j2.commissions||[]}catch(e){adA=[];adC=[]}
+adG=j.gens===undefined?null:j.gens;try{const j2=await adApi({action:"aff_overview"});adA=j2.affiliates||[];adC=j2.commissions||[]}catch(e){adA=[];adC=[]}
 {const pn=adA.filter(a=>a.status==="pending").length;document.querySelector('#adTabs [data-t="aff"]').textContent="Affiliate"+(pn?" ("+pn+")":"");document.querySelector('#adTabs [data-t="com"]').textContent="Komisi ("+adC.length+")"}
 adRender();mm.textContent=(s.views==null?"Catatan: data viewers belum aktif, jalankan file SQL di Supabase. ":"")+"Diperbarui "+new Date().toLocaleTimeString("id-ID")}
 catch(e){mm.textContent=e.message+(/404/.test(e.message)?" (file api/admin.js belum ter-deploy)":"");mm.classList.add("err")}}

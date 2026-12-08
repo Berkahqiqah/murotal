@@ -205,7 +205,8 @@ module.exports = async (req, res) => {
         pending: requests.filter(r => r.status === "pending").length,
         promo: rows.filter(u => u.promo).length, quota: QUOTA
       };
-      return out(200, { stats, users: rows, requests });
+      const gens = await rpc("gen_daily", { days: 30 }); // null = migrasi 2026-12-08 belum dijalankan
+      return out(200, { stats, users: rows, requests, gens });
     }
 
     if (b.action === "approve" || b.action === "grant") {

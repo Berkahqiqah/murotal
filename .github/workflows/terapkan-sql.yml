@@ -1,0 +1,38 @@
+# Terapkan satu file migrasi dari folder supabase/ ke database (manual).
+# Memakai secret SUPABASE_DB_URL yang sama dengan workflow "Rawat Supabase".
+name: Terapkan SQL
+
+on:
+  workflow_dispatch:
+    inputs:
+      file:
+        description: "File di folder supabase/, contoh: 2026-12-08-generate-harian.sql"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rawat-supabase
+  cancel-in-progress: false
+
+jobs:
+  terapkan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      FILE: ${{ inputs.file }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Periksa nama file
+        run: |
+          if ! printf '%s' "$FILE" | grep -Eq '^[A-Za-z0-9._-]+\.sql$' || [ ! -f "supabase/$FILE" ]; then
+            echo "::error::File supabase/$FILE tidak ditemukan"
+            exit 1
+          fi
+      - name: Jalankan SQL
+        run: |
+          docker run --rm -e DB_URL -v "$PWD/supabase:/sql:ro" postgres:17 \
+            psql "$DB_URL" -v ON_ERROR_STOP=1 --single-transaction -f "/sql/$FILE"
