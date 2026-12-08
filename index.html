@@ -563,7 +563,7 @@ details>summary{cursor:pointer;font-weight:700;font-size:14px;margin-top:14px}
 .adjb .ghost{min-height:36px;padding:6px 10px;font-size:12.5px}
 #rfx .rg{grid-template-columns:104px minmax(0,1fr) 92px}#rfx .rg output{white-space:nowrap;font-size:12px}
 .adfree{display:flex;gap:10px;align-items:center;margin-top:10px;font-size:13.5px;font-weight:600;color:var(--mut)}
-.cfr{display:flex;gap:8px;align-items:center;margin:8px 0}.cfr input{flex:1 1 auto;min-width:0}.cfr select{flex:0 0 38%;min-width:0}.cfr button{flex:0 0 auto;min-height:40px;padding:6px 12px}
+.cfr{display:flex;gap:8px;align-items:center;margin:8px 0}.cfr input{flex:1 1 auto;min-width:0}.cfr select{flex:0 0 38%;min-width:0}.cfr button{flex:0 0 auto;min-height:40px;padding:6px 12px}.cfr .cfp{min-width:40px}
 .adfree input{width:auto;min-height:0;accent-color:var(--gold)}
 @media(min-width:920px){
 #vApp .w{max-width:1100px}
@@ -857,8 +857,8 @@ body.fvon{overflow:hidden}
 <div class="fld" style="margin-top:12px"><label for="cfKey">API key Google AI Studio</label><input id="cfKey" type="password" autocomplete="off" spellcheck="false" placeholder="Tempel API key di sini"></div>
 <p class="note" style="margin-top:6px">Buat gratis di <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. Key hanya disimpan di browser ini dan dikirim langsung ke Google, tidak ke server Ayat Reels.</p>
 <div class="fld" style="margin-top:12px"><label for="cfV">Suara</label><select id="cfV"></select></div>
-<div class="fld" style="margin-top:12px"><label for="cfSt">Gaya membaca</label><textarea id="cfSt" rows="3" spellcheck="false"></textarea></div>
-<div class="act" style="margin-top:10px"><button class="ghost sm" id="cfTest" type="button">Tes suara</button></div><p class="note" id="cfM" role="status"></p>
+<div class="fld" style="margin-top:12px"><label for="cfSt">Gaya membaca</label><textarea id="cfSt" rows="3" spellcheck="false" placeholder="Contoh: Bacakan dengan suara lembut, hangat, dan pelan seperti sedang menasihati."></textarea></div>
+<div class="act" style="margin-top:10px"><button class="ghost sm" id="cfTest" type="button">Tes suara</button></div><p class="note" id="cfM" role="status"></p><p class="note">Tombol &#9654; di tiap kartu memutar suara kartu itu. Suara yang sudah didengar langsung dipakai di video, tidak dibuat ulang.</p>
 </div></div></section>
 <section class="panel" id="pLatar"><h2>Latar video</h2><div class="sws" id="ths"></div>
 <div class="mrow" id="mc" hidden><label for="dim">Gelapkan latar</label><input type="range" id="dim" min="0" max="0.8" step="0.05" value="0.35"><button class="ghost" id="chg">Ganti</button><button class="ghost" id="rm">Hapus</button></div>
@@ -1121,7 +1121,7 @@ async function prepQ(){stopP();ready=false;busy(1);try{const n=+$("#sur").value,
 
 /* ---------- pemutaran ---------- */
 function stopP(){srcs.forEach(s=>{try{s.stop()}catch(e){}});srcs=[];playing=false;$("#pp").textContent="Putar";pv()}
-function play(from){if(!ready)return;stopP();const c=ac();c.resume();t0=c.currentTime-from;segs.forEach(s=>sched(c,s.buf,s.start+ci(),from));cardsAudio(c,from);playing=true;$("#pp").textContent="Jeda";{const ve=VE();if(ve){ve.currentTime=vT(from)%(ve.duration||1);ve.play().catch(()=>{})}}}
+function play(from){if(!ready)return;stopP();if(typeof tStop==="function")tStop();const c=ac();c.resume();t0=c.currentTime-from;segs.forEach(s=>sched(c,s.buf,s.start+ci(),from));cardsAudio(c,from);playing=true;$("#pp").textContent="Jeda";{const ve=VE();if(ve){ve.currentTime=vT(from)%(ve.duration||1);ve.play().catch(()=>{})}}}
 $("#prep").onclick=async()=>{await prep();if(ready)play(0)};
 $("#pp").onclick=async()=>{if(!ready){await prep();if(ready)play(0);return}if(playing){off=AC.currentTime-t0;stopP()}else play(off>=TT()-.1?0:off)};
 $("#sk").oninput=e=>{const t=+e.target.value;if(playing)play(t);else{off=t;const ve=VE();if(ve)ve.currentTime=vT(t)%(ve.duration||1)}};
@@ -1480,7 +1480,7 @@ async function ttsBuf(text){const k=gKey();if(!k)throw new Error("Isi API key Go
  let model=await gModel(k),r,j;
  for(let a=0;a<2;a++){
   r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent?key="+encodeURIComponent(k),{method:"POST",headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({contents:[{parts:[{text:(CF.style.trim()?CF.style.trim()+"\n\n":"")+text}]}],generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:CF.voice||"Charon"}}}}})});
+   body:JSON.stringify({contents:[{parts:[{text:(CF.style.trim()?CF.style.trim().replace(/[\s.:]+$/,"")+". Bacakan hanya teks berikut, jangan bacakan instruksi ini:\n":"")+text}]}],generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:CF.voice||"Charon"}}}}})});
   j=await r.json().catch(()=>({}));
   if(r.status===404&&a===0){model=await gModel(k,true);continue}break}
  if(!r.ok)throw new Error(gErr(j,r.status));
@@ -1529,22 +1529,34 @@ function cfRows(k){const box=$(k==="in"?"#cfIn":"#cfOut");box.textContent="";
   const sel=document.createElement("select");sel.setAttribute("aria-label","Ilustrasi kartu "+(i+1));CSC.forEach(s=>{const o=document.createElement("option");o.value=s[0];o.textContent=s[1];sel.appendChild(o)});sel.value=c.sc||"none";
   sel.onchange=()=>{c.sc=sel.value;cfSave();cfDirty()};
   const x=document.createElement("button");x.type="button";x.className="ghost sm";x.innerHTML="&times;";x.setAttribute("aria-label","Hapus kartu");x.onclick=()=>{CF[k].splice(i,1);cfSave();cfRows(k);cfDirty()};
-  r.append(inp,sel,x);box.appendChild(r)});
+  const pb=document.createElement("button");pb.type="button";pb.className="ghost sm cfp";pb.textContent="\u25B6";pb.title="Dengarkan suara kartu ini (yang dipakai di video)";pb.setAttribute("aria-label","Dengarkan kartu "+(i+1));pb.hidden=!CF.tts;
+  pb.onclick=()=>{if(tAct===pb){tStop();$("#cfM").textContent="Dihentikan.";return}tPlay(cTxt(c.t)||"",pb)};
+  r.append(inp,sel,pb,x);box.appendChild(r)});
  $(k==="in"?"#cfAddIn":"#cfAddOut").hidden=CF[k].length>=4}
 function cfDirty(){if(CTL.length||CIN||COUT){stopP();ready=false;CIN=COUT=0;CTL=[]}}
 function cfUI(){$("#cfOn").checked=CF.on;$("#cfx").hidden=!CF.on;$("#cfTts").checked=CF.tts;$("#cfTx").hidden=!CF.tts;$("#cfLb").value=CF.label||"";$("#cfV").value=CF.voice;$("#cfSt").value=CF.style;$("#cfKey").value=gKey();cfRows("in");cfRows("out")}
 GV.forEach(v=>{const o=document.createElement("option");o.value=v[0];o.textContent=v[1]+" ("+v[0]+")";$("#cfV").appendChild(o)});
 $("#cfOn").onchange=e=>{CF.on=e.target.checked;cfSave();cfUI();cfDirty()};
-$("#cfTts").onchange=e=>{CF.tts=e.target.checked;cfSave();cfUI();cfDirty()};
+$("#cfTts").onchange=e=>{CF.tts=e.target.checked;cfSave();if(!CF.tts)tStop();cfUI();cfDirty()};
 $("#cfLb").oninput=e=>{CF.label=e.target.value;cfSave()};
 $("#cfV").onchange=e=>{CF.voice=e.target.value;cfSave();cfDirty()};
 $("#cfSt").oninput=e=>{CF.style=e.target.value;cfSave();cfDirty()};
 $("#cfKey").onchange=e=>{try{const v=e.target.value.trim();if(v)localStorage.setItem("ar-gk",v);else localStorage.removeItem("ar-gk");localStorage.removeItem("ar-gm")}catch(x){}cfDirty();$("#cfM").textContent=e.target.value.trim()?"API key disimpan di browser ini.":"API key dihapus dari browser ini."};
 $("#cfAddIn").onclick=()=>{if(CF.in.length<4){CF.in.push({t:"",sc:"none"});cfSave();cfRows("in")}};
 $("#cfAddOut").onclick=()=>{if(CF.out.length<4){CF.out.push({t:"",sc:"none"});cfSave();cfRows("out")}};
-$("#cfTest").onclick=async()=>{const b=$("#cfTest"),cm=$("#cfM"),tx=cTxt((CF.in.find(c=>cTxt(c.t))||CF.out.find(c=>cTxt(c.t))||{}).t)||"Assalamu'alaikum, ini tes suara Ayat Reels.";
- b.disabled=true;cm.textContent="Membuat suara...";try{const buf=await ttsBuf(tx),c=ac();c.resume();const n=c.createBufferSource();n.buffer=buf;n.connect(c.destination);n.start();cm.textContent="Berhasil. Model: "+(localStorage.getItem("ar-gm")||"-")+", suara "+CF.voice+"."}
- catch(e){cm.textContent=e.message||"Gagal membuat suara."}b.disabled=false};
+let tSrc=null,tGen=0,tAct=null;
+function tStop(){tGen++;if(tSrc){try{tSrc.stop()}catch(e){}tSrc=null}tMark(null)}
+function tMark(b){const tb=$("#cfTest");if(tAct&&tAct!==tb)tAct.textContent="▶";tAct=b;tb.textContent=b===tb?"Hentikan":"Tes suara";if(b&&b!==tb)b.textContent="■"}
+async function tPlay(tx,b){const cm=$("#cfM");tStop();if(playing)stopP();if(!tx){cm.textContent="Kartu ini masih kosong.";return}
+ const g=++tGen;tMark(b);const sh=tx.length>60?tx.slice(0,57)+"...":tx;
+ cm.textContent=(TTSC.has([tx,CF.voice,CF.style].join("|"))?"Memutar":"Membuat suara")+": “"+sh+"”";
+ try{const buf=await ttsBuf(tx);if(g!==tGen)return;const c=ac();await c.resume();if(g!==tGen)return;
+  const n=c.createBufferSource();n.buffer=buf;n.connect(c.destination);
+  n.onended=()=>{if(tSrc===n){tSrc=null;tMark(null);cm.textContent="Selesai. Suara ini yang dipakai di video (model "+(localStorage.getItem("ar-gm")||"-")+", suara "+CF.voice+")."}};
+  tSrc=n;n.start();cm.textContent="Memutar: “"+sh+"”. Tekan lagi untuk berhenti."}
+ catch(err){if(g!==tGen)return;tMark(null);cm.textContent=err.message||"Gagal membuat suara."}}
+$("#cfTest").onclick=()=>{if(tAct===$("#cfTest")){tStop();$("#cfM").textContent="Dihentikan.";return}
+ const tx=cTxt((CF.in.find(c=>cTxt(c.t))||CF.out.find(c=>cTxt(c.t))||{}).t)||"Assalamu'alaikum, ini tes suara Ayat Reels.";tPlay(tx,$("#cfTest"))};
 cfUI();
 /* clipper: potong file yang diunggah */
 const pT=s=>{s=String(s||"").trim().replace(",",".");if(!s)return 0;const q=/^(?:(\d+):)?(\d+(?:\.\d+)?)$/.exec(s);return q?(q[1]?+q[1]*60:0)+ +q[2]:NaN};
