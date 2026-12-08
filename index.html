@@ -1724,7 +1724,7 @@ h+=days.map(x=>'<div class="adr"><div class="ti" style="min-width:120px"><b>'+fm
 return h}
 const adF=n=>Number(n||0).toLocaleString("id-ID");
 const adD=s=>s?new Date(s).toLocaleString("id-ID",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}):"-";
-function adStats(s){const it=[["Total viewers",s.views],["Viewers unik",s.unique],["Viewers hari ini",s.today],["Total pendaftar",s.users],["Daftar 7 hari terakhir",s.new7],["Pro aktif",s.pro],["Trial aktif",s.trial],["Berakhir",s.expired],["Pengajuan menunggu",s.pending],[s.quota>0?"Slot promo terpakai":"Pembeli promo",s.promo==null?null:s.quota>0?s.promo+" / "+s.quota:s.promo]];
+function adStats(s){const it=[["Total viewers",s.views],["Viewers unik",s.unique],["Viewers hari ini",s.today],["Total pendaftar",s.users],["Daftar 7 hari terakhir",s.new7],["Pro aktif",s.pro],["Trial aktif",s.trial],["Berakhir",s.expired],["Pengajuan menunggu",s.pending],["Orang generate hari ini",s.genToday],["Video hari ini",s.genVideos],[s.quota>0?"Slot promo terpakai":"Pembeli promo",s.promo==null?null:s.quota>0?s.promo+" / "+s.quota:s.promo]];
 $("#adS").innerHTML=it.map(i=>'<div class="st"><span>'+i[0]+'</span><b>'+(i[1]==null?"-":typeof i[1]==="string"?i[1]:adF(i[1]))+'</b></div>').join("")}
 const adRp=n=>"Rp"+adF(n);
 function adAffHtml(q){const rows=adA.filter(a=>!q||(a.email||"").toLowerCase().includes(q)||(a.code||"").toLowerCase().includes(q)).sort((a,b)=>(a.status==="pending"?0:1)-(b.status==="pending"?0:1));
@@ -1745,9 +1745,9 @@ const btn=pl==="pro"?'<button class="ghost" data-a="revoke" data-u="'+esc(u.id)+
 return '<div class="adr"><div class="ti"><b>'+esc(u.email)+'</b><small>Daftar '+adD(u.created_at)+' | login terakhir '+adD(u.last_sign_in_at)+'</small></div>'+bd+'<div class="bt">'+btn+'</div></div>'}).join("")||'<p class="empty">Tidak ada pengguna.</p>'}
 box.innerHTML=h}
 async function adLoad(){const mm=$("#adM");mm.textContent="Memuat data...";mm.classList.remove("err");
-try{const j=await adApi({action:"overview"});adU=j.users||[];adR=j.requests||[];const s=j.stats||{};adStats(s);{const pc=$("#adPromo"),full=s.quota>0&&s.promo>=s.quota;pc.checked=!full;pc.disabled=full;$("#adPromoT").textContent=full?"Slot promo habis ("+s.promo+" / "+s.quota+")":"Tandai sebagai pembeli promo Rp 25.000"+(s.quota>0?" (sisa "+(s.quota-s.promo)+" slot)":"")}
-document.querySelector('#adTabs [data-t="req"]').textContent="Pengajuan Pro"+(s.pending?" ("+s.pending+")":"");document.querySelector('#adTabs [data-t="usr"]').textContent="Pengguna ("+adU.length+")";
-adG=j.gens===undefined?null:j.gens;try{const j2=await adApi({action:"aff_overview"});adA=j2.affiliates||[];adC=j2.commissions||[]}catch(e){adA=[];adC=[]}
+try{const j=await adApi({action:"overview"});adU=j.users||[];adR=j.requests||[];const s=j.stats||{};adG=j.gens===undefined?null:j.gens;{const td=new Date(Date.now()+7*36e5).toISOString().slice(0,10),g=(adG||[]).find(x=>x.day===td);s.genToday=adG==null?null:g?+g.users:0;s.genVideos=adG==null?null:g?+g.videos:0}adStats(s);{const pc=$("#adPromo"),full=s.quota>0&&s.promo>=s.quota;pc.checked=!full;pc.disabled=full;$("#adPromoT").textContent=full?"Slot promo habis ("+s.promo+" / "+s.quota+")":"Tandai sebagai pembeli promo Rp 25.000"+(s.quota>0?" (sisa "+(s.quota-s.promo)+" slot)":"")}
+document.querySelector('#adTabs [data-t="req"]').textContent="Pengajuan Pro"+(s.pending?" ("+s.pending+")":"");document.querySelector('#adTabs [data-t="usr"]').textContent="Pengguna ("+adU.length+")";document.querySelector('#adTabs [data-t="gen"]').textContent="Generate harian"+(s.genToday?" ("+s.genToday+" hari ini)":"");
+try{const j2=await adApi({action:"aff_overview"});adA=j2.affiliates||[];adC=j2.commissions||[]}catch(e){adA=[];adC=[]}
 {const pn=adA.filter(a=>a.status==="pending").length;document.querySelector('#adTabs [data-t="aff"]').textContent="Affiliate"+(pn?" ("+pn+")":"");document.querySelector('#adTabs [data-t="com"]').textContent="Komisi ("+adC.length+")"}
 adRender();mm.textContent=(s.views==null?"Catatan: data viewers belum aktif, jalankan file SQL di Supabase. ":"")+"Diperbarui "+new Date().toLocaleTimeString("id-ID")}
 catch(e){mm.textContent=e.message+(/404/.test(e.message)?" (file api/admin.js belum ter-deploy)":"");mm.classList.add("err")}}
