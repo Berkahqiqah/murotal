@@ -4,6 +4,10 @@
 <meta name="theme-color" content="#060f12">
 <title>Ayat Reels</title>
 <script>try{var t=localStorage.getItem("ar-thheme")||"dark";document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="dark"}</script>
+<script>/* Meta Pixel "Murotal One" (Events Manager, akun iklan Racun Shopee) */
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,"script","https://connect.facebook.net/en_US/fbevents.js");
+fbq("init","1192152533160008");fbq("track","PageView");
+function px(ev,d,c){try{if(window.fbq)fbq(c?"trackCustom":"track",ev,d||{})}catch(e){}}</script>
 <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Scheherazade+New:wght@400;700&family=Noto+Naskh+Arabic:wght@400;700&family=Lateef&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Poppins:wght@400;500;600&family=Inter:wght@400;500;600&family=Montserrat:wght@400;500;600&family=Nunito:wght@400;500;600&family=Lora:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#060f12;--ink:#eef4f1;--mut:#8aa097;--line:rgba(255,255,255,.1);--glass:rgba(255,255,255,.055);--gold:#ffd27a;--peach:#ff9d72;--inp:rgba(0,0,0,.28);--sub:rgba(0,0,0,.2);--opt:#0d1a1d;--err:#ffb4a2;--goldtxt:#ffd27a;color-scheme:dark}
@@ -1619,13 +1623,13 @@ $("#hiText").textContent=p.t==="pro"?"Pro aktif: tanpa watermark, bisa unggah la
 $("#hiUp").hidden=p.t!=="trial";$("#hiUp").parentNode.hidden=p.t!=="trial";$("#hiUp").textContent="Upgrade ke Pro, "+PRICE_TEXT.split(" /")[0]}
 $("#hiUp").onclick=e=>{e.stopPropagation();openPro()};
 $("#hiX").onclick=()=>{try{sessionStorage.setItem(hiKey(),"1")}catch(e){}$("#hiBox").hidden=true};
-function setUser(ss){user=ss&&ss.user||null;tok=ss&&ss.access_token||"";const ok=user||devOK,lbl=ok?"Buka aplikasi":"Masuk";$("#navBtn").textContent=lbl;$("#heroBtn").textContent=ok?"Buka aplikasi":"Coba gratis";$("#heroBtn").setAttribute("href",ok?"#app":"#daftar");$("#bandBtn").textContent=ok?"Buka aplikasi":"Coba gratis";$("#bandBtn").setAttribute("href",ok?"#app":"#daftar");renderAcc();if(!ayDirty)fillAyat();else{clampAyat();ayHint()}}
+function setUser(ss){user=ss&&ss.user||null;try{if(user){const k="ar-px-reg-"+user.id;if(!localStorage.getItem(k)&&Date.now()-new Date(user.created_at).getTime()<15*60*1000){px("CompleteRegistration",{content_name:"Daftar akun"});localStorage.setItem(k,"1")}}}catch(e){}tok=ss&&ss.access_token||"";const ok=user||devOK,lbl=ok?"Buka aplikasi":"Masuk";$("#navBtn").textContent=lbl;$("#heroBtn").textContent=ok?"Buka aplikasi":"Coba gratis";$("#heroBtn").setAttribute("href",ok?"#app":"#daftar");$("#bandBtn").textContent=ok?"Buka aplikasi":"Coba gratis";$("#bandBtn").setAttribute("href",ok?"#app":"#daftar");renderAcc();if(!ayDirty)fillAyat();else{clampAyat();ayHint()}}
 function closeMenu(){$("#menu").hidden=true;$("#avBtn").setAttribute("aria-expanded","false")}
 function toggleMenu(){const h=$("#menu").hidden;$("#menu").hidden=!h;$("#avBtn").setAttribute("aria-expanded",String(h))}
 $("#avBtn").onclick=toggleMenu;$("#tag").onclick=toggleMenu;
 document.addEventListener("click",e=>{if(!$("#menu").hidden&&!e.target.closest(".acc")&&e.target!==$("#tag"))closeMenu()});
 /* beli Pro */
-function openPro(){closeMenu();$("#payPrice").innerHTML=PRICE_TEXT.replace(" /","<small> /")+(PRICE_TEXT.includes(" /")?"</small>":"");
+function openPro(){closeMenu();px("InitiateCheckout",{value:+String(PRICE_TEXT.split(" /")[0]).replace(/\D/g,"")||0,currency:"IDR",content_name:"Pro"});$("#payPrice").innerHTML=PRICE_TEXT.replace(" /","<small> /")+(PRICE_TEXT.includes(" /")?"</small>":"");
 const msg="Bismillah Admin, saya mau beli Ayat Reels Pro ("+PRICE_TEXT+"). Mohon kirim detail pembayarannya. Email akun saya: "+(user?user.email:"-");
 $("#payWa").hidden=!WA_NUMBER;if(WA_NUMBER)$("#payWa").setAttribute("href",CONTACT_URL+"?text="+encodeURIComponent(msg));
 $("#payNote").textContent=WA_NUMBER?"":"Nomor WhatsApp admin belum diisi (WA_NUMBER di index.html).";$("#payChk").hidden=!sb||!user;$("#payReq").hidden=!sb||!user;$("#vPay").hidden=false}
@@ -1699,14 +1703,16 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;",
 ;(function(){if(!sb)return;try{if(sessionStorage.getItem("ar-vs"))return;sessionStorage.setItem("ar-vs","1");let v=localStorage.getItem("ar-vid");if(!v){v=crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2);localStorage.setItem("ar-vid",v)}
 Promise.resolve(sb.from("visits").insert({vid:v,path:location.pathname,ref:(document.referrer||"").slice(0,200)})).then(()=>{},()=>{})}catch(e){}})();
 /* catat generate video (untuk statistik harian di panel admin) */
-function logGen(){try{if(!sb)return;const v=(localStorage.getItem("ar-vid")||"").slice(0,64)||null;
+function logGen(){px("GenerateVideo",{ar:String(S.ar||"")},1);try{if(!sb)return;const v=(localStorage.getItem("ar-vid")||"").slice(0,64)||null;
 Promise.resolve(sb.from("video_gens").insert({user_id:user?user.id:null,vid:v,ar:String(S.ar||"").slice(0,10)})).then(()=>{},()=>{})}catch(e){}}
+/* klik WhatsApp admin = Contact */
+document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest('a[href*="wa.me/"]');if(a)px("Contact",{content_name:a.id||"wa"})},true);
 /* ajukan Pro */
 $("#payReq").onclick=async()=>{if(!sb||!user)return;const b=$("#payReq");b.disabled=true;$("#payNote").textContent="Mengirim pengajuan...";
 let error=null;try{const r=await sb.from("pro_requests").insert({user_id:user.id,email:user.email,note:"via aplikasi"});error=r.error}catch(e){error=e}
 b.disabled=false;
 if(error){$("#payNote").textContent=error.code==="23505"?"Pengajuanmu sudah masuk. Tunggu admin memeriksa, lalu tekan Cek status Pro.":"Gagal mengirim pengajuan. Coba lagi, atau chat admin lewat WhatsApp.";return}
-$("#payNote").textContent="Pengajuan terkirim. Kirim bukti bayar ke admin lewat WhatsApp supaya cepat disetujui.";toast("Pengajuan Pro terkirim.")};
+px("Lead",{value:+String(PRICE_TEXT.split(" /")[0]).replace(/\D/g,"")||0,currency:"IDR",content_name:"Pengajuan Pro"});$("#payNote").textContent="Pengajuan terkirim. Kirim bukti bayar ke admin lewat WhatsApp supaya cepat disetujui.";toast("Pengajuan Pro terkirim.")};
 /* panel admin */
 async function adApi(body){let t=tok;try{const r=await sb.auth.getSession();if(r.data.session)t=r.data.session.access_token}catch(e){}
 const res=await fetch("/api/admin",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+t},body:JSON.stringify(body)});
