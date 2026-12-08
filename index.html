@@ -563,6 +563,7 @@ details>summary{cursor:pointer;font-weight:700;font-size:14px;margin-top:14px}
 .adjb .ghost{min-height:36px;padding:6px 10px;font-size:12.5px}
 #rfx .rg{grid-template-columns:104px minmax(0,1fr) 92px}#rfx .rg output{white-space:nowrap;font-size:12px}
 .adfree{display:flex;gap:10px;align-items:center;margin-top:10px;font-size:13.5px;font-weight:600;color:var(--mut)}
+.cvm{display:flex;gap:16px;flex-wrap:wrap;margin:10px 0}.cvm label{display:flex;gap:6px;align-items:center}.cvm input{width:auto;min-height:0;accent-color:var(--gold)}
 .cfr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0;padding-bottom:10px;border-bottom:1px solid var(--line,rgba(255,255,255,.08))}.cfr input{flex:1 1 100%;min-width:0}.cfr select{flex:1 1 120px;min-width:0}.cfr .cfrec{color:#ff6b6b}.cfa{flex:1 1 100%;font-size:12px;opacity:.8;display:flex;gap:10px;align-items:center}.cfa button{min-height:0;padding:2px 8px;font-size:12px}.cfr button{flex:0 0 auto;min-height:40px;padding:6px 12px}.cfr .cfp{min-width:40px}
 .adfree input{width:auto;min-height:0;accent-color:var(--gold)}
 @media(min-width:920px){
@@ -863,6 +864,20 @@ body.fvon{overflow:hidden}
 <div class="fld" style="margin-top:12px"><label for="cfSt">Gaya membaca</label><textarea id="cfSt" rows="3" spellcheck="false" placeholder="Contoh: Bacakan dengan suara lembut, hangat, dan pelan seperti sedang menasihati."></textarea></div>
 <div class="act" style="margin-top:10px"><button class="ghost sm" id="cfTest" type="button">Tes suara</button></div><p class="note">Tombol &#9654; di tiap kartu memutar suara kartu itu. Suara yang sudah didengar langsung dipakai di video, tidak dibuat ulang.</p>
 </div></div></section>
+<section class="panel" id="pCover"><h2>Cover video</h2>
+<label class="adfree" style="margin-top:0"><input type="checkbox" id="cvOn" style="width:auto;min-height:0;accent-color:var(--gold)"> Pasang cover di awal video</label>
+<div id="cvx" hidden>
+<p class="note" style="margin-top:10px">Cover jadi gambar pertama video, jadi TikTok, Instagram, dan Facebook biasanya langsung memakainya sebagai thumbnail tanpa perlu pasang manual.</p>
+<div class="cvm"><label><input type="radio" name="cvM" value="auto"> Dari video + judul</label><label><input type="radio" name="cvM" value="img"> Gambar sendiri</label></div>
+<div id="cvI" hidden><button class="ghost sm" id="cvPick" type="button">Pilih gambar cover</button><input type="file" id="cvF" accept="image/*" hidden><p class="note" style="margin-top:6px">Ukuran ideal 1080x1920 (9:16). Gambar lain dipotong otomatis supaya penuh.</p></div>
+<div class="fld" style="margin-top:12px"><label for="cvT">Judul cover</label><input id="cvT" type="text" maxlength="80" autocomplete="off"></div>
+<div class="fld" style="margin-top:12px"><label for="cvS">Teks kecil di bawah judul</label><input id="cvS" type="text" maxlength="60" autocomplete="off"></div>
+<p class="note" style="margin-top:6px">Beri tanda bintang untuk kata berwarna emas, contoh: Hati yang *tenang*. Untuk gambar sendiri, kosongkan judul kalau tidak ingin ada tulisan.</p>
+<div class="fld" style="margin-top:12px"><label for="cvD">Lama cover tampil</label><select id="cvD"><option value="0.5">Sekilas, 0,5 detik (disarankan)</option><option value="1">1 detik</option><option value="2">2 detik</option><option value="3">3 detik</option></select></div>
+<div class="act" style="margin-top:10px"><button class="ghost sm" id="cvSave" type="button">Simpan cover (JPG)</button></div>
+<p class="note" id="cvM" role="status"></p>
+<p class="note">YouTube Shorts kadang memilih frame lain. Pakai Simpan cover lalu unggah sebagai thumbnail, atau pilih frame pertama saat upload.</p>
+</div></section>
 <section class="panel" id="pLatar"><h2>Latar video</h2><div class="sws" id="ths"></div>
 <div class="mrow" id="mc" hidden><label for="dim">Gelapkan latar</label><input type="range" id="dim" min="0" max="0.8" step="0.05" value="0.35"><button class="ghost" id="chg">Ganti</button><button class="ghost" id="rm">Hapus</button></div>
 <input type="file" id="fm" accept="image/*,video/*" hidden>
@@ -1119,7 +1134,7 @@ async function getBuf(a,n){const q=qari(),k=q[0]+"|"+a.gl;if(bufs[k])return bufs
 try{ab=await fx("https://everyayah.com/data/"+q[3]+"/"+s3+".mp3")}catch(e1){if(!q[5])throw new Error("Audio gagal diunduh dari everyayah.com. "+e1.message);try{ab=await fx("https://cdn.islamic.network/quran/audio/"+q[2]+"/"+q[5]+"/"+a.gl+".mp3")}catch(e2){throw new Error("Audio gagal diunduh. "+e1.message+" | "+e2.message)}}
 try{return bufs[k]=await ac().decodeAudioData(ab)}catch(e){throw new Error("File audio tidak bisa dibaca browser.")}}
 
-async function prep(){await (S.mode==="own"?prepOwn():prepQ());if(ready){try{await cardsPrep()}catch(e){CIN=COUT=0;CTL=[]}}}
+async function prep(){await (S.mode==="own"?prepOwn():prepQ());if(ready){try{await cardsPrep()}catch(e){CIN=COUT=0;CTL=[]}try{cvUI()}catch(e){}if(CVD)m($("#m").textContent+" Cover dipasang di awal video ("+String(CVD).replace(".",",")+" detik).")}}
 async function prepQ(){stopP();ready=false;busy(1);try{const n=+$("#sur").value,T=await getText(n),f=Math.max(1,Math.min(T.length,+$("#fr").value||1)),t=Math.min(T.length,Math.max(f,+$("#to").value||f),isTrial()&&TRIAL_MAX_AYAT>0?f+TRIAL_MAX_AYAT-1:1e9);$("#fr").value=f;$("#to").value=t;const list=T.slice(f-1,t);m("Mengunduh audio "+list.length+" ayat...");const bs=await Promise.all(list.map(a=>getBuf(a,n)));let c=1;segs=list.map((a,i)=>{const s={a,buf:bs[i],tm:TMB[qari()[0]+"|"+a.gl]||null,start:c,dur:bs[i].duration};c+=s.dur+.7;return s});total=c+.5;$("#sk").max=TT();off=0;ready=true;m("Siap: ayat "+f+" sampai "+t+", durasi "+fmt(total)+"."+" Teks Arab: "+(TS[n]||"")+". Terjemahan: "+trInfo().n+"."+(segs.every(x=>x.tm)?" Waktu kata: mengikuti audio qari.":" Waktu kata: perkiraan (qari ini belum punya data waktu).")+(isTrial()?(TRIAL_MAX_AYAT>0?" Trial: maksimal "+TRIAL_MAX_AYAT+" ayat dan ada watermark.":" Trial: ada watermark."):""))}catch(e){m(e.message||"Gagal menyiapkan audio.",1)}busy(0)}
 
 /* ---------- pemutaran ---------- */
@@ -1459,8 +1474,8 @@ const GV=[["Charon","Laki-laki, tenang"],["Algieba","Laki-laki, lembut"],["Iapet
 let CF={on:false,label:"RENUNGAN",in:[{t:"Merasa sendirian dan *ditinggalkan*?",sc:"renung"},{t:"Allah tidak *pernah* meninggalkanmu.",sc:"doa"}],out:[{t:"Bagikan ke temanmu yang *sedang sendirian*.",sc:"jalan"}],tts:false,voice:"Charon",style:"Bacakan dengan suara yang lembut, hangat, dan menyentuh hati, seperti narator renungan islami. Tempo pelan dan tenang."};
 try{const o=JSON.parse(localStorage.getItem("ar-cards")||"null");if(o&&Array.isArray(o.in)&&Array.isArray(o.out))CF=Object.assign(CF,o)}catch(e){}
 const cfSave=()=>{try{localStorage.setItem("ar-cards",JSON.stringify(CF))}catch(e){}};
-let CIN=0,COUT=0,CTL=[];
-const ci=()=>syncing?0:CIN,co=()=>syncing?0:COUT,TT=()=>ci()+total+co();
+let CIN=0,COUT=0,CTL=[],CVD=0;
+const ci=()=>syncing?0:CVD+CIN,co=()=>syncing?0:COUT,TT=()=>ci()+total+co();
 const vT=t=>S.mode==="own"&&O.el&&!S.oAo?(O.cs||0)+Math.max(0,t-ci()):t;
 const cTxt=s=>String(s||"").replace(/\*/g,"").replace(/\s+/g," ").trim();
 const TTSC=new Map();
@@ -1530,7 +1545,7 @@ function cfRowsAll(){cfRows("in");cfRows("out")}
 (async()=>{const L=[...CF.in,...CF.out].filter(c=>c.au);if(!L.length)return;
  for(const c of L){try{const bl=await rGet(c.id);if(bl)REC.set(c.id,await recDecode(bl));else{delete c.au;delete c.an}}catch(e){}}
  cfSave();cfRowsAll()})();
-async function cardsPrep(){CIN=0;COUT=0;CTL=[];if(!CF.on)return;
+async function cardsPrep(){CIN=0;COUT=0;CTL=[];CVD=CV.on?CV.dur:0;if(!CF.on){$("#sk").max=TT();return}
  const L=[...CF.in.filter(c=>cTxt(c.t)).map(c=>({cd:c,out:false})),...CF.out.filter(c=>cTxt(c.t)).map(c=>({cd:c,out:true}))];if(!L.length)return;
  const msg=$("#m").textContent;let err="";
  L.forEach(x=>{const b=REC.get(x.cd.id);if(b){x.buf=b;x.own=1}});const na=L.filter(x=>!x.buf);
@@ -1540,7 +1555,7 @@ async function cardsPrep(){CIN=0;COUT=0;CTL=[];if(!CF.on)return;
  CIN=lay(L.filter(x=>!x.out));COUT=lay(L.filter(x=>x.out));CTL=L;$("#sk").max=TT();
  m(err?err+" Kartu tetap dipakai tanpa suara.":msg+" Ditambah "+L.length+" kartu pembuka/penutup ("+fmt(CIN+COUT)+")"+(L.some(x=>x.own)?", "+L.filter(x=>x.own).length+" dengan suara sendiri":"")+(CF.tts&&na.length&&!err?", "+na.length+" dengan suara AI":"")+".",!!err)}
 function sched(c,buf,st,from){if(st+buf.duration<=from)return;const n=c.createBufferSource();n.buffer=buf;n.connect(c.destination);n.connect(dest);n.start(c.currentTime+Math.max(0,st-from),Math.max(0,from-st));srcs.push(n)}
-const cAbs=x=>(x.out?ci()+total:0)+x.start;
+const cAbs=x=>(x.out?ci()+total:CVD)+x.start;
 function cardsAudio(c,from){if(syncing)return;CTL.forEach(x=>{if(x.buf)sched(c,x.buf,cAbs(x)+x.lead,from)})}
 function cardTok(s){const o=[];let pv="";String(s||"").split(/(\*[^*]+\*)/).forEach(p=>{if(!p)return;const gd=/^\*[^*]+\*$/.test(p),glue=o.length&&!/\s$/.test(pv)&&!/^\s/.test(p);pv=p;p.replace(/\*/g,"").split(/\s+/).filter(Boolean).forEach((w,i)=>o.push({w,gd,glue:glue&&i===0}))});return o}
 function cardDraw(x,lt,t){const cd=x.cd,Ld=W>H,th=TH[S.th]||TH[0],sc=cd.sc&&cd.sc!=="none"?cd.sc:null;
@@ -1557,10 +1572,56 @@ function cardDraw(x,lt,t){const cd=x.cd,Ld=W>H,th=TH[S.th]||TH[0],sc=cd.sc&&cd.s
  g.restore();drawLogo();
  if(isTrial()){g.save();g.globalAlpha=.6;g.fillStyle="#fff";g.font="700 "+(Ld?18:22)+"px "+SF;g.textAlign=Ld?"right":"center";g.direction="ltr";g.fillText("Ayat Reels - Trial",Ld?W-28:W/2,Ld?H-20:H-64);g.restore()}
  g.textAlign="center"}
-function drawAll(t){if(ready&&CTL.length&&!syncing){const I=ci();
-  if(t<I){const x=CTL.find(y=>!y.out&&t>=y.start&&t<y.start+y.dur)||CTL.find(y=>!y.out);if(x){cardDraw(x,t-x.start,t);return}}
+function drawAll(t){if(ready&&!syncing&&CVD&&t<CVD){coverDraw();return}
+ if(ready&&CTL.length&&!syncing){const I=ci(),u0=t-CVD;
+  if(t<I){const x=CTL.find(y=>!y.out&&u0>=y.start&&u0<y.start+y.dur)||CTL.find(y=>!y.out);if(x){cardDraw(x,u0-x.start,t);return}}
   const e=I+total;if(COUT&&t>=e){const u=t-e,x=CTL.find(y=>y.out&&u>=y.start&&u<y.start+y.dur)||[...CTL].reverse().find(y=>y.out);if(x){cardDraw(x,u-x.start,t);return}}}
  draw(t-(ready?ci():0))}
+/* cover: frame pertama video + simpan JPG */
+let CV={on:false,mode:"auto",title:"",sub:"",dur:.5};
+try{const o=JSON.parse(localStorage.getItem("ar-cover")||"null");if(o)CV=Object.assign(CV,o)}catch(e){}
+const cvSave=()=>{try{localStorage.setItem("ar-cover",JSON.stringify(CV))}catch(e){}};
+let CVI=null;
+function cvDef(){const s=cur&&cur();if(S.mode==="own"&&!s)return["",""];
+ const a=+$("#fr").value||1,b=+$("#to").value||a;return[s?"Surah *"+s.englishName+"*":"",s?"Ayat "+(a===b?a:a+"–"+b):""]}
+function coverDraw(){const Ld=W>H;g.save();g.globalAlpha=1;g.shadowBlur=0;
+ if(CV.mode==="img"&&CVI){const iw=CVI.naturalWidth||CVI.width,ih=CVI.naturalHeight||CVI.height,k=Math.max(W/iw,H/ih);g.drawImage(CVI,(W-iw*k)/2,(H-ih*k)/2,iw*k,ih*k);g.restore();
+  if(!cTxt(CV.title)){drawLogo();return}g.save()}
+ else{bg(0)}
+ const d=cvDef(),tt=cTxt(CV.title)?CV.title:d[0],sb=CV.title||CV.sub?CV.sub:d[1];
+ const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,"rgba(0,0,0,.1)");gr.addColorStop(.5,"rgba(0,0,0,.4)");gr.addColorStop(1,"rgba(0,0,0,.1)");g.fillStyle=gr;g.fillRect(0,0,W,H);
+ g.textBaseline="alphabetic";g.direction="ltr";
+ const sn=CV.mode!=="img"&&!cTxt(CV.title)&&cur&&cur();if(sn){g.textAlign="center";g.direction="rtl";g.font="400 "+(Ld?54:74)+"px Amiri,serif";g.fillStyle="#e2b552";g.shadowColor="rgba(226,181,82,.45)";g.shadowBlur=22;g.fillText(sn.name,W/2,H*.5-(Ld?110:190));g.direction="ltr";g.shadowBlur=0}
+ const fs=Ld?64:84,mw=W*(Ld?.7:.86),tk=cardTok(tt);let f2=fs;g.font="900 "+f2+"px "+SF;
+ const wrap=()=>{const sp=g.measureText(" ").width,L=[];let c=[],cw=0;tk.forEach(k=>{k.wd=g.measureText(k.w).width;const add=(c.length&&!k.glue?sp:0)+k.wd;if(k.glue&&c.length){c.push(k);cw+=add;return}if(cw+add>mw&&c.length){L.push({t:c,w:cw});c=[k];cw=k.wd}else{c.push(k);cw+=add}});if(c.length)L.push({t:c,w:cw});return{L,sp}};
+ let r=wrap();while(r.L.length>4&&f2>36){f2-=6;g.font="900 "+f2+"px "+SF;r=wrap()}
+ const lh=f2*1.18,y0=H*.5-(r.L.length-1)*lh/2+f2*.33-(sb?f2*.35:0);g.textAlign="left";
+ r.L.forEach((l,li)=>{let xx=W/2-l.w/2;l.t.forEach((k,ki)=>{if(k.glue&&ki)xx-=r.sp;g.fillStyle=k.gd?(S.cH||"#ffc94d"):"#ffffff";g.shadowColor=k.gd?"rgba(255,201,77,.6)":"rgba(0,0,0,.7)";g.shadowBlur=k.gd?26:16;g.fillText(k.w,xx,y0+li*lh);xx+=k.wd+r.sp})});
+ if(sb){g.textAlign="center";g.shadowBlur=10;g.shadowColor="rgba(0,0,0,.7)";g.fillStyle="#f3e6c4";g.font="700 "+Math.round(f2*.42)+"px "+SF;g.fillText(cTxt(sb),W/2,y0+(r.L.length-1)*lh+f2*.95)}
+ g.restore();drawLogo();g.textAlign="center"}
+function cvDirty(){if(ready){stopP();ready=false;CIN=COUT=CVD=0;CTL=[]}}
+function cvShow(){if(ready&&!playing&&CVD){coverDraw()}}
+function cvUI(){$("#cvOn").checked=CV.on;$("#cvx").hidden=!CV.on;$("#cvT").value=CV.title;$("#cvS").value=CV.sub;$("#cvD").value=String(CV.dur);
+ document.querySelectorAll('input[name="cvM"]').forEach(x=>x.checked=x.value===CV.mode);$("#cvI").hidden=CV.mode!=="img";
+ const d=cvDef();$("#cvT").placeholder=d[0]?"Kosongkan untuk otomatis: "+cTxt(d[0]):"Contoh: Hati yang *tenang*";$("#cvS").placeholder=d[1]?"Otomatis: "+d[1]:"Contoh: QS Ar-Ra'd: 28"}
+$("#cvOn").onchange=e=>{CV.on=e.target.checked;cvSave();cvUI();cvDirty();$("#cvM").textContent=CV.on?"Tekan Buat video untuk melihat cover di awal video.":""};
+document.querySelectorAll('input[name="cvM"]').forEach(x=>x.onchange=()=>{CV.mode=x.value;cvSave();cvUI();cvShow()});
+$("#cvT").oninput=e=>{CV.title=e.target.value;cvSave();cvShow()};
+$("#cvS").oninput=e=>{CV.sub=e.target.value;cvSave();cvShow()};
+$("#cvD").onchange=e=>{CV.dur=+e.target.value||.5;cvSave();cvDirty();$("#cvM").textContent="Tekan Buat video lagi supaya lama cover ikut berubah."};
+function cvLoad(bl){return new Promise((ok,no)=>{const u=URL.createObjectURL(bl),im=new Image();im.onload=()=>ok(im);im.onerror=()=>{URL.revokeObjectURL(u);no(new Error("img"))};im.src=u})}
+$("#cvF").onchange=async e=>{const fl=e.target.files&&e.target.files[0];e.target.value="";if(!fl)return;
+ if(fl.size>15e6){$("#cvM").textContent="Gambar terlalu besar (maks 15 MB).";return}
+ try{CVI=await cvLoad(fl);rPut("cover",fl).catch(()=>{});CV.mode="img";cvSave();cvUI();cvShow();$("#cvM").textContent="Gambar cover dipasang."+(ready&&CVD?"":" Tekan Buat video untuk melihatnya.")}
+ catch(x){$("#cvM").textContent="Gambar tidak bisa dibaca. Pakai JPG atau PNG."}};
+$("#cvPick").onclick=()=>$("#cvF").click();
+$("#cvSave").onclick=()=>{if(!ready){$("#cvM").textContent="Tekan Buat video dulu, lalu simpan cover.";return}
+ if(playing)stopP();coverDraw();
+ cv.toBlob(b=>{if(!b){$("#cvM").textContent="Cover gagal disimpan.";return}const a=document.createElement("a"),s=cur&&cur();a.href=URL.createObjectURL(b);
+  a.download="cover-"+(s?s.englishName.replace(/[^\w]+/g,"-"):"video")+"-"+S.ar.replace(":","x")+".jpg";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  $("#cvM").textContent="Cover disimpan ("+W+"x"+H+"). Unggah sebagai thumbnail di YouTube atau sebagai cover di Instagram.";if(!CVD)drawAll(0)},"image/jpeg",.92)};
+(async()=>{try{const bl=await rGet("cover");if(bl)CVI=await cvLoad(bl)}catch(e){}cvUI()})();
+cvUI();
 /* panel pengaturan */
 function cfRows(k){const box=$(k==="in"?"#cfIn":"#cfOut");box.textContent="";
  CF[k].forEach((c,i)=>{if(!c.id)c.id=cid();const r=document.createElement("div");r.className="cfr";
@@ -2075,7 +2136,7 @@ var I=function(d){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg
 var T=[
 {k:"ayat",t:"Ayat",ids:["pSrc","pSur","pTr","pPick","pOwn"],i:I('<path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M9 7h7M9 11h5"/>')},
 {k:"qari",t:"Qari",ids:["pQari"],i:I('<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="7" rx="1.5"/><rect x="17" y="14" width="4" height="7" rx="1.5"/>')},
-{k:"gaya",t:"Gaya",ids:["pFmt","pReel","pCard"],i:I('<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/>')},
+{k:"gaya",t:"Gaya",ids:["pFmt","pReel","pCard","pCover"],i:I('<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/>')},
 {k:"latar",t:"Latar",ids:["pLatar"],i:I('<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/>')},
 {k:"teks",t:"Teks",ids:["pTeks"],i:I('<path d="M5 7V4h14v3M12 4v16M9 20h6"/>')},
 {k:"logo",t:"Logo",ids:["pLogo"],i:I('<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>')}
