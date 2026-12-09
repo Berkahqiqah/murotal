@@ -1,0 +1,14 @@
+{
+  "name": "Ayat Reels",
+  "short_name": "Ayat Reels",
+  "description": "Buat video murotal reels otomatis dari HP.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#060f12",
+  "theme_color": "#060f12",
+  "lang": "id",
+  "icons": [
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

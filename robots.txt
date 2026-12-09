@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /iklan.html
+
+Sitemap: https://ayatreels.biz.id/sitemap.xml
