@@ -15,6 +15,12 @@ const PROMO_TAG = "early4"; // gelombang promo yang sedang berjalan
 const priceOf = pm => pm === PROMO_TAG ? PRICE_PROMO : pm === "early3" ? PRICE_PROMO_3 : pm === "early2" ? PRICE_PROMO_2 : pm === "early" ? PRICE_PROMO_OLD : PRICE_NORMAL;
 const AFF_PERCENT = Number(process.env.AFF_PERCENT || 40);
 const DAY = 864e5;
+// Meta Marketing API + Conversions API (opsional). Token diisi sendiri di Vercel: META_TOKEN.
+const META_TOKEN = process.env.META_TOKEN || "";
+const META_ACT = String(process.env.META_AD_ACCOUNT || "947462507656810").replace(/^act_/, "");
+const META_PIXEL = process.env.META_PIXEL || "1192152533160008";
+const META_VER = process.env.META_API_VERSION || "v24.0";
+const SITE = "https://ayatreels.biz.id/";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const sh = (extra) => {
@@ -139,6 +145,52 @@ async function createCommission(uid, priceArg) {
   } catch (e) { return "error: " + (e.message || e); }
 }
 
+// ---------- META ----------
+// Satu jenis event dihitung sekali: utamakan versi pixel (offsite_conversion.fb_pixel_x), lalu omni_x, lalu x.
+const EVT = { lpv: "landing_page_view", reg: "complete_registration", lead: "lead", checkout: "initiate_checkout", contact: "contact", purchase: "purchase", custom: "custom" };
+function pickAct(list, key) {
+  const m = {}; (list || []).forEach(a => { m[a.action_type] = Number(a.value) || 0; });
+  for (const k of ["offsite_conversion.fb_pixel_" + key, "omni_" + key, key]) if (k in m) return m[k];
+  return 0;
+}
+async function metaInsights(since, until, level) {
+  if (!META_TOKEN) return { error: "META_TOKEN belum diisi di Vercel." };
+  const lv = ["campaign", "adset", "ad"].includes(level) ? level : "ad";
+  const p = new URLSearchParams({
+    level: lv, time_increment: "1", limit: "500",
+    fields: "date_start,campaign_name,adset_name,ad_name,spend,impressions,reach,inline_link_clicks,actions",
+    time_range: JSON.stringify({ since, until }), access_token: META_TOKEN
+  });
+  let url = "https://graph.facebook.com/" + META_VER + "/act_" + META_ACT + "/insights?" + p, rows = [];
+  for (let i = 0; i < 40 && url; i++) {
+    const r = await fetch(url); const j = await r.json().catch(() => ({}));
+    if (!r.ok || j.error) return { error: "Meta: " + ((j.error && j.error.message) || r.status) };
+    (j.data || []).forEach(d => {
+      const o = { date: d.date_start, campaign: d.campaign_name || "-", adset: d.adset_name || "-", ad: d.ad_name || "-",
+        spend: Number(d.spend) || 0, imp: Number(d.impressions) || 0, reach: Number(d.reach) || 0, clicks: Number(d.inline_link_clicks) || 0 };
+      for (const k in EVT) o[k] = pickAct(d.actions, EVT[k]);
+      o.res = o.lpv; rows.push(o);
+    });
+    url = j.paging && j.paging.next || "";
+  }
+  return { rows };
+}
+// Kirim event Purchase ke pixel lewat Conversions API saat Pro disetujui, supaya Meta tahu iklan mana yang menghasilkan pembeli.
+// Email dikirim dalam bentuk hash SHA-256 (aturan Meta), tidak pernah teks asli.
+async function metaPurchase(u, value) {
+  if (!META_TOKEN || !u || !value) return "";
+  try {
+    const crypto = require("crypto");
+    const em = crypto.createHash("sha256").update(String(u.email || "").trim().toLowerCase()).digest("hex");
+    const ev = { event_name: "Purchase", event_time: Math.floor(Date.now() / 1000), event_id: "pro-" + u.id,
+      action_source: "website", event_source_url: SITE, user_data: { em: [em], external_id: [crypto.createHash("sha256").update(u.id).digest("hex")] },
+      custom_data: { currency: "IDR", value, content_name: "Ayat Reels Pro" } };
+    const r = await fetch("https://graph.facebook.com/" + META_VER + "/" + META_PIXEL + "/events?access_token=" + encodeURIComponent(META_TOKEN),
+      { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ data: [ev] }) });
+    return r.ok ? "Purchase terkirim ke Meta Pixel" : "Purchase gagal dikirim ke Meta (" + r.status + ")";
+  } catch (e) { return ""; }
+}
+
 function makeCode(email) {
   let base = String(email || "").split("@")[0].replace(/[^a-z0-9]/gi, "").toUpperCase().slice(0, 6);
   if (base.length < 3) base = "AYAT";
@@ -215,14 +267,16 @@ module.exports = async (req, res) => {
         const sold = await promoSold();
         if (sold >= QUOTA) return out(409, { error: "Slot promo sudah habis. Hilangkan centang promo lalu coba lagi." });
       }
-      await setPlan(uid, { plan: "pro", pro_until: null, promo: b.promo ? PROMO_TAG : null, no_komisi: b.gratis ? true : null });
+      await setPlan(uid, { plan: "pro", pro_until: null, promo: b.promo ? PROMO_TAG : null, no_komisi: b.gratis ? true : null, pro_at: new Date().toISOString() });
       await markRequests("user_id=eq." + uid + "&status=eq.pending", "approved");
       const km = await createCommission(uid, b.promo ? PRICE_PROMO : PRICE_NORMAL);
-      return out(200, { ok: true, komisi: km });
+      let mp = "";
+      if (!b.gratis) { try { const ur = await fetch(SB_URL + "/auth/v1/admin/users/" + uid, { headers: sh() }); if (ur.ok) mp = await metaPurchase(await ur.json(), b.promo ? PRICE_PROMO : PRICE_NORMAL); } catch (e) {} }
+      return out(200, { ok: true, komisi: km, meta: mp });
     }
     if (b.action === "revoke") {
       if (!UUID.test(uid || "")) return out(400, { error: "user_id tidak valid." });
-      await setPlan(uid, { plan: "free", pro_until: null, promo: null });
+      await setPlan(uid, { plan: "free", pro_until: null, promo: null, pro_at: null });
       return out(200, { ok: true });
     }
     if (b.action === "reject") {
@@ -256,9 +310,22 @@ const comOf = {}; coms.forEach(c => { comOf[c.buyer_id] = (comOf[c.buyer_id] || 
 const sales = users.filter(u => planOf(u) === "pro").map(u => {
 const am = u.app_metadata || {}, gratis = !!am.no_komisi;
 const price = gratis ? 0 : priceOf(am.promo);
-return { email: u.email, date: handled[u.id] || u.created_at, price, gratis, promo: am.promo || null, ref: (u.user_metadata || {}).ref || null, komisi: comOf[u.id] || 0 };
+const date = am.pro_at || handled[u.id] || u.created_at;
+return { id: u.id, email: u.email, date, signup: u.created_at, est: !am.pro_at && !handled[u.id], price, gratis, promo: am.promo || null, ref: (u.user_metadata || {}).ref || null, komisi: comOf[u.id] || 0 };
 }).sort((a, c) => new Date(c.date) - new Date(a.date));
-return out(200, { sales, signups: users.map(u => u.created_at) });
+return out(200, { sales, signups: users.map(u => u.created_at), meta: !!META_TOKEN });
+}
+if (b.action === "set_pro_at") {
+  if (!UUID.test(uid || "")) return out(400, { error: "user_id tidak valid." });
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(b.date || "")) return out(400, { error: "Tanggal tidak valid." });
+  await setPlan(uid, { pro_at: b.date + "T12:00:00+07:00" });
+  return out(200, { ok: true });
+}
+if (b.action === "meta_insights") {
+  const ok = s => /^\d{4}-\d{2}-\d{2}$/.test(s || "");
+  if (!ok(b.since) || !ok(b.until)) return out(400, { error: "Rentang tanggal tidak valid." });
+  const r = await metaInsights(b.since, b.until, b.level);
+  return out(r.error ? 502 : 200, r);
 }
 if (b.action === "aff_overview") return out(200, await affOverview());
     if (b.action === "aff_approve" || b.action === "aff_reject" || b.action === "aff_pay") {

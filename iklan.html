@@ -3,48 +3,130 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Analisis Iklan | Ayat Reels</title>
+<link rel="icon" href="/favicon.png">
 <style>
-:root{--bg:#060f12;--card:#0e1c21;--ink:#eef4f1;--mut:#8aa097;--line:rgba(255,255,255,.1);--gold:#ffd27a;--ok:#3ddc9a;--bad:#ff6b6b;--acc:#2fd0c0}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
-.w{max-width:1040px;margin:0 auto;padding:18px 16px 60px}h1{font-size:22px;margin:6px 0 2px}h2{font-size:16px;margin:26px 0 10px;color:var(--gold)}
-.sub{color:var(--mut);font-size:13px;margin:0 0 14px}a{color:var(--acc)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.row label{display:flex;flex-direction:column;font-size:12px;color:var(--mut);gap:4px}
-input,select,button{font:inherit;color:var(--ink);background:#13262c;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
-button{cursor:pointer;background:var(--gold);color:#1a1300;font-weight:700;border:0}button.g{background:#13262c;color:var(--ink);border:1px solid var(--line);font-weight:500}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.k{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
-.k b{display:block;font-size:20px;margin-top:2px}.k span{font-size:12px;color:var(--mut)}.pos{color:var(--ok)}.neg{color:var(--bad)}
-table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left;white-space:normal;max-width:260px}
-th{color:var(--mut);font-weight:600;font-size:12px}.sc{overflow-x:auto}
-.ins{margin:0;padding:0;list-style:none}.ins li{padding:9px 12px;border-left:3px solid var(--gold);background:var(--card);border-radius:8px;margin-bottom:8px;font-size:14px}
-.ins li.b{border-color:var(--bad)}.ins li.o{border-color:var(--ok)}.note{font-size:12px;color:var(--mut)}#msg{padding:14px;border-radius:12px;background:#2a1a1a;border:1px solid #5a2a2a;display:none;margin:12px 0}
+:root{--bg:#f4f6f5;--card:#fff;--ink:#14201c;--mut:#5f6f69;--line:#e1e7e4;--acc:#0f8f7f;--accs:#e3f4f1;--gold:#c98a12;--golds:#fdf3de;--ok:#13895a;--oks:#e2f5ec;--bad:#c93c3c;--bads:#fbe8e8;--sp:#f08a3c;--rv:#14a38f}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.w{max-width:1100px;margin:0 auto;padding:20px 16px 70px}
+a{color:var(--acc)}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px}
+h1{font-size:24px;margin:0;letter-spacing:-.01em}.sub{color:var(--mut);font-size:13.5px;margin:2px 0 0}
+h2{font-size:17px;margin:30px 0 4px}.h2s{color:var(--mut);font-size:13px;margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+input,select,button{font:inherit;color:var(--ink)}
+input,select{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:40px}
+button{cursor:pointer;border:0;border-radius:10px;padding:9px 14px;font-weight:650;min-height:40px;background:var(--acc);color:#fff}
+button.g{background:#fff;color:var(--ink);border:1px solid var(--line);font-weight:550}
+button:disabled{opacity:.55;cursor:default}
+.ctl{display:grid;grid-template-columns:1fr;gap:14px}
+.fr{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.fr label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--mut);font-weight:550}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:6px 13px;min-height:34px;font-weight:550;font-size:13.5px}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.src{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px;border-radius:12px;background:var(--bg);font-size:13.5px}
+.dot{width:9px;height:9px;border-radius:50%;background:#aab5b1;display:inline-block;margin-right:6px}.dot.on{background:var(--ok)}
+.big{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.k{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.k span{font-size:13px;color:var(--mut);font-weight:550}.k b{display:block;font-size:26px;line-height:1.2;margin:4px 0 2px;letter-spacing:-.01em}
+.k small{display:block;font-size:12px;color:var(--mut)}
+.k.pos{background:var(--oks);border-color:#bfe6d3}.k.neg{background:var(--bads);border-color:#f0c4c4}
+.k.pos b{color:var(--ok)}.k.neg b{color:var(--bad)}
+.sm{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:10px}.sm .k{padding:11px 13px;border-radius:13px}.sm .k b{font-size:18px}
+.fun{display:flex;flex-direction:column;gap:8px}
+.fs{display:grid;grid-template-columns:170px 1fr 150px;gap:12px;align-items:center;font-size:14px}
+.fs .bar{height:26px;border-radius:7px;background:var(--bg);overflow:hidden}.fs .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),#38c2ad);border-radius:7px;min-width:2px}
+.fs .nm b{display:block}.fs .nm small{color:var(--mut);font-size:12px}
+.fs .vl{text-align:right}.fs .vl b{display:block;font-size:15px}.fs .vl small{color:var(--mut);font-size:12px}
+.fs.na{opacity:.5}
+.ins{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.ins li{display:grid;grid-template-columns:28px 1fr;gap:10px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:13px;font-size:14.5px}
+.ins li i{font-style:normal;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;background:var(--golds);color:var(--gold)}
+.ins li.o i{background:var(--oks);color:var(--ok)}.ins li.b i{background:var(--bads);color:var(--bad)}
+.ins li b{font-weight:650}.ins li p{margin:2px 0 0;color:var(--mut);font-size:13.5px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal;min-width:150px}
+th{color:var(--mut);font-weight:600;font-size:12.5px;background:#fafbfb;position:sticky;top:0}
+tr:last-child td{border-bottom:0}.tot td{font-weight:700;background:#fafbfb}
+.sc{overflow-x:auto;padding:0}
+.pos{color:var(--ok)}.neg{color:var(--bad)}.mut{color:var(--mut)}
+.tag{display:inline-block;font-size:11.5px;padding:1px 8px;border-radius:999px;background:var(--bg);color:var(--mut);font-weight:600}
+.tag.w{background:var(--golds);color:var(--gold)}
+td input[type=date]{min-height:32px;padding:3px 6px;font-size:13px}
+.note{font-size:12.5px;color:var(--mut)}
+#msg{padding:14px;border-radius:12px;background:var(--bads);border:1px solid #f0c4c4;color:var(--bad);display:none;margin:12px 0}
+.lg{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:var(--mut);margin-top:6px}.lg span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.how{font-size:13.5px}.how ol{margin:8px 0 0;padding-left:20px}.how li{margin:3px 0}
+.prh,.po{display:none}
+@media(max-width:820px){.big{grid-template-columns:repeat(2,1fr)}.sm{grid-template-columns:repeat(3,1fr)}.fs{grid-template-columns:110px 1fr 104px;gap:8px;font-size:13px}.k b{font-size:21px}}
+@media(max-width:480px){.sm{grid-template-columns:repeat(2,1fr)}}
+@media print{
+ @page{size:A4;margin:12mm}
+ body{background:#fff;font-size:11.5px}.w{max-width:none;padding:0}
+ .noprint,#ctl,.top .bt,td input{display:none!important}.prh{display:block}.po{display:inline}
+ .card,.k,.ins li{box-shadow:none;break-inside:avoid}h2{break-after:avoid;margin-top:18px}
+ .big{grid-template-columns:repeat(4,1fr)}.sm{grid-template-columns:repeat(6,1fr)}.k b{font-size:18px}.sm .k b{font-size:14px}
+ th{position:static}.sc{overflow:visible}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
 </style></head><body><div class="w">
-<h1>Analisis Iklan Meta Ads</h1>
-<p class="sub">Biaya iklan dari file CSV Ads Manager, closing dan omzet dari data pembeli Pro Ayat Reels. <a href="/">Kembali ke web</a></p>
+<div class="top"><div><h1>Analisis Iklan Ayat Reels</h1><p class="sub" id="per">Biaya iklan Meta dibandingkan dengan pembeli Pro.</p></div>
+<div class="bt fr"><button id="pdf" type="button">Unduh laporan PDF</button><a class="noprint" href="/" style="align-self:center;font-size:14px">Kembali ke web</a></div></div>
 <div id="msg"></div>
 <div id="app" hidden>
-<div class="card"><div class="row">
-<label>File CSV Ads Manager<input type="file" id="csv" accept=".csv,text/csv"></label>
-<label>Dari<input type="date" id="d1"></label><label>Sampai<input type="date" id="d2"></label>
-<label>Biaya lain per closing (Rp)<input type="number" id="ex" value="0" min="0" style="width:150px"></label>
-<label>Tampilkan per<select id="lv"><option value="campaign">Kampanye</option><option value="adset">Set iklan</option><option value="ad">Iklan</option></select></label>
-<button class="g" id="clr">Hapus data CSV</button></div>
-<p class="note" style="margin:10px 0 0">Cara ekspor: Ads Manager → pilih kampanye → Breakdown "Menurut waktu: Hari" → Ekspor → CSV. Kolom yang dibaca: hari, jumlah dibelanjakan, impresi, jangkauan, klik tautan, hasil, nama kampanye/set iklan/iklan.</p></div>
-<h2>Ringkasan</h2><div class="grid" id="sum"></div>
-<h2>Analisis otomatis</h2><ul class="ins" id="ins"></ul>
-<p class="note">Patokan umum, bukan kepastian. Closing dihitung dari semua pembeli Pro di periode itu (iklan, organik, dan affiliate), karena belum ada pelacakan sumber per pembeli.</p>
-<h2>Per hari</h2><div class="card"><svg id="ch" viewBox="0 0 900 220" width="100%"></svg><div class="note" id="lg"></div></div>
+
+<div class="card ctl" id="ctl">
+ <div class="fr">
+  <div><div class="note" style="font-weight:550;margin-bottom:5px">Periode</div><div class="chips" id="qp">
+   <button class="chip" data-q="0" type="button">Hari ini</button><button class="chip" data-q="7" type="button">7 hari</button><button class="chip" data-q="14" type="button">14 hari</button><button class="chip" data-q="30" type="button">30 hari</button><button class="chip" data-q="m" type="button">Bulan ini</button><button class="chip" data-q="all" type="button">Semua</button></div></div>
+  <label>Dari<input type="date" id="d1"></label><label>Sampai<input type="date" id="d2"></label>
+ </div>
+ <div class="fr">
+  <label>Kampanye yang dihitung (nama mengandung)<input id="cf" placeholder="kosong = semua kampanye" style="width:240px"></label>
+  <label>Tabel per<select id="lv"><option value="campaign">Kampanye</option><option value="adset">Set iklan</option><option value="ad">Iklan</option></select></label>
+  <label>Biaya lain per closing (Rp)<input type="number" id="ex" value="0" min="0" style="width:140px"></label>
+ </div>
+ <div class="src" id="src"></div>
+</div>
+
+<p class="prh note" id="prh"></p>
+<h2>Ringkasan</h2><p class="h2s">Closing dihitung dari tanggal akun disetujui jadi Pro, bukan tanggal daftar.</p>
+<div class="big" id="big"></div><div class="sm" id="sm"></div>
+
+<h2>Perjalanan pembeli</h2><p class="h2s" id="funS">Dari orang yang melihat iklan sampai membeli. Persentase = berapa yang lanjut dari langkah sebelumnya.</p>
+<div class="card fun" id="fun"></div>
+
+<h2>Analisis dan saran</h2><p class="h2s">Dibuat otomatis dari angka di atas. Patokan umum, bukan kepastian.</p>
+<ul class="ins" id="ins"></ul>
+
+<h2>Per hari</h2>
+<div class="card"><svg id="ch" viewBox="0 0 960 260" width="100%" role="img" aria-label="Grafik biaya iklan dan omzet per hari"></svg>
+<div class="lg"><span style="--c:var(--sp)">Biaya iklan</span><span style="--c:var(--rv)">Omzet</span><span style="--c:#14201c">Jumlah closing (angka di atas batang)</span></div></div>
 <div class="card sc" style="margin-top:10px"><table id="tday"></table></div>
-<h2>Per kampanye / iklan</h2><div class="card sc"><table id="tad"></table></div>
-<h2>Daftar closing</h2><div class="card sc"><table id="tsl"></table></div>
+
+<h2>Per kampanye / iklan</h2><p class="h2s" id="tadS"></p><div class="card sc"><table id="tad"></table></div>
+
+<h2>Daftar closing</h2><p class="h2s">Tanggal bertanda <span class="tag w">perkiraan</span> belum tercatat dari tombol Setujui (data lama), jadi memakai tanggal daftar. Ubah tanggalnya jika salah, otomatis tersimpan.</p>
+<div class="card sc"><table id="tsl"></table></div>
+<p class="note" style="margin-top:14px">Closing mencakup semua pembeli Pro di periode itu (iklan, organik, affiliate). Kolom "Pembelian (Pixel)" dari Meta menunjukkan pembelian yang Meta kaitkan ke iklan.</p>
 </div></div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SB_URL="https://amktgzdvkuiachxwrcsi.supabase.co",SB_KEY="sb_publishable_dzsT6aE7JIY3-C9nR71Ldw_sbhjhnMD";
-const $=s=>document.querySelector(s),rp=n=>"Rp"+Math.round(n||0).toLocaleString("id-ID"),pc=n=>(isFinite(n)?(n*100).toFixed(2).replace(".",","):"0")+"%";
+const $=s=>document.querySelector(s),rp=n=>(n<0?"-":"")+"Rp"+Math.round(Math.abs(n||0)).toLocaleString("id-ID"),nf=n=>Math.round(n||0).toLocaleString("id-ID");
+const pc=(a,b)=>b?((a/b*100).toFixed(a/b<.1?2:1)).replace(".",",")+"%":"-";
 const wib=d=>new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jakarta"}).format(new Date(d));
-let SALES=[],ADS=[],SIGN=[];
-function msg(t){const m=$("#msg");m.textContent=t;m.style.display="block"}
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const TODAY=wib(Date.now()),addD=(d,n)=>{const t=new Date(d+"T00:00:00Z");t.setUTCDate(t.getUTCDate()+n);return t.toISOString().slice(0,10)};
+const fmtD=d=>new Intl.DateTimeFormat("id-ID",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}).format(new Date(d+"T00:00:00Z"));
+let SALES=[],ADS=[],SIGN=[],SRC="",META=false,TOK="";
+function msg(t){const m=$("#msg");m.textContent=t;m.style.display=t?"block":"none"}
+const api=async(body)=>{const r=await fetch("/api/admin",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+TOK},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||"Gagal ("+r.status+")");return j};
+
+/* ---------- CSV Ads Manager ---------- */
 function num(s){s=String(s==null?"":s).replace(/[^\d.,-]/g,"");if(!s)return 0;const c=s.lastIndexOf(","),d=s.lastIndexOf(".");
  if(c>=0&&d>=0)s=c>d?s.replace(/\./g,"").replace(",","."):s.replace(/,/g,"");
  else if(c>=0)s=/,\d{1,2}$/.test(s)&&(s.match(/,/g)||[]).length==1?s.replace(",","."):s.replace(/,/g,"");
@@ -56,77 +138,153 @@ function parseCSV(t){t=t.replace(/^﻿/,"");const first=t.split(/\r?\n/,1)[0];co
   else if(ch=='"')q=true;else if(ch==sep){r.push(f);f=""}else if(ch=="\n"||ch=="\r"){if(ch=="\r"&&t[i+1]=="\n")i++;r.push(f);f="";if(r.some(x=>x!==""))rows.push(r);r=[]}else f+=ch}
  if(f!==""||r.length){r.push(f);rows.push(r)}return rows}
 const MAP={date:["day","hari","date","tanggal","reporting starts","mulai pelaporan"],spend:["amount spent","jumlah yang dibelanjakan"],imp:["impressions","impresi"],reach:["reach","jangkauan"],
- clicks:["link clicks","klik tautan"],clicksAll:["clicks (all)","klik (semua)"],res:["results","hasil"],campaign:["campaign name","nama kampanye"],adset:["ad set name","nama set iklan"],ad:["ad name","nama iklan"]};
+ clicks:["link clicks","klik tautan"],res:["results","hasil"],resInd:["result indicator","indikator hasil"],lpv:["landing page views","tayangan halaman landas","tampilan halaman landas"],
+ campaign:["campaign name","nama kampanye"],adset:["ad set name","nama set iklan"],ad:["ad name","nama iklan"]};
 function readAds(text){const rows=parseCSV(text);if(rows.length<2)throw new Error("File CSV kosong.");
  const h=rows[0].map(x=>x.trim().toLowerCase()),idx={};
- for(const k in MAP){idx[k]=h.findIndex(x=>MAP[k].some(m=>x===m||x.startsWith(m+" ")||x.startsWith(m+" (")))}
- if(idx.spend<0)throw new Error("Kolom 'Jumlah yang dibelanjakan' (Amount spent) tidak ditemukan di CSV.");
- const out=[];for(const r of rows.slice(1)){if(idx.campaign>=0&&/^(total|results from)/i.test(r[idx.campaign]||""))continue;
-  const sp=num(r[idx.spend]);const date=idx.date>=0?(r[idx.date]||"").slice(0,10):"";if(idx.date>=0&&!/^\d{4}-\d{2}-\d{2}$/.test(date))continue;
-  out.push({date,spend:sp,imp:idx.imp>=0?num(r[idx.imp]):0,reach:idx.reach>=0?num(r[idx.reach]):0,clicks:idx.clicks>=0?num(r[idx.clicks]):(idx.clicksAll>=0?num(r[idx.clicksAll]):0),
-   res:idx.res>=0?num(r[idx.res]):0,campaign:idx.campaign>=0?r[idx.campaign]:"-",adset:idx.adset>=0?r[idx.adset]:"-",ad:idx.ad>=0?r[idx.ad]:"-"})}
- if(!out.length)throw new Error("Tidak ada baris data yang bisa dibaca.");return out}
-const sum=(a,f)=>a.reduce((t,x)=>t+f(x),0);
+ for(const k in MAP){idx[k]=h.findIndex(x=>MAP[k].some(m=>x===m||x.startsWith(m+" (")))}
+ if(idx.spend<0)throw new Error("Kolom 'Amount spent / Jumlah yang dibelanjakan' tidak ditemukan di CSV.");
+ const g=(r,k)=>idx[k]>=0?num(r[idx[k]]):0,out=[];
+ for(const r of rows.slice(1)){if(idx.campaign>=0&&/^(total|results from)/i.test(r[idx.campaign]||""))continue;
+  const date=idx.date>=0?(r[idx.date]||"").slice(0,10):"";if(idx.date>=0&&!/^\d{4}-\d{2}-\d{2}$/.test(date))continue;
+  const ind=idx.resInd>=0?String(r[idx.resInd]||""):"",res=g(r,"res");
+  out.push({date,spend:g(r,"spend"),imp:g(r,"imp"),reach:g(r,"reach"),clicks:g(r,"clicks"),lpv:idx.lpv>=0?g(r,"lpv"):(/landing_page_view/.test(ind)?res:0),
+   reg:/complete_registration/.test(ind)?res:0,lead:/lead/.test(ind)?res:0,checkout:0,contact:0,purchase:/purchase/.test(ind)?res:0,res,
+   campaign:idx.campaign>=0?r[idx.campaign]:"-",adset:idx.adset>=0?r[idx.adset]:"-",ad:idx.ad>=0?r[idx.ad]:"-"})}
+ if(!out.length)throw new Error("Tidak ada baris data yang bisa dibaca.");
+ return{rows:out,noClicks:idx.clicks<0}}
+
+/* ---------- sumber data ---------- */
+function srcUI(){
+ const has=ADS.length,dr=has?ADS.map(a=>a.date).filter(Boolean).sort():[];
+ const now=has?`<span><span class="dot on"></span><b>${SRC==="meta"?"Data dari Meta (otomatis)":"Data dari file CSV"}</b> · ${nf(ADS.length)} baris${dr.length?" · "+fmtD(dr[0])+" s/d "+fmtD(dr[dr.length-1]):""}</span>`:`<span><span class="dot"></span><b>Belum ada data biaya iklan</b></span>`;
+ const meta=META?`<button id="mLoad" type="button">${SRC==="meta"?"Muat ulang dari Meta":"Ambil data dari Meta"}</button>`:`<button class="g" id="mHow" type="button">Hubungkan ke Meta</button>`;
+ $("#src").innerHTML=now+meta+`<label class="g" style="display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:7px 12px;background:#fff;cursor:pointer;font-weight:550">Unggah CSV<input type="file" id="csv" accept=".csv,text/csv" hidden></label>`+(has?`<button class="g" id="clr" type="button">Hapus data iklan</button>`:"")
+  +(META?"":`<div class="how" id="howBox" hidden style="flex-basis:100%"><b>Cara menghubungkan (sekali saja, ±10 menit):</b><ol>
+<li>Buka <a href="https://business.facebook.com/latest/settings/system_users" target="_blank" rel="noopener">Business Settings → System users</a>, buat system user (peran Admin).</li>
+<li>Klik <b>Assign assets</b>: pilih akun iklan <b>947462507656810</b> dan pixel/dataset <b>Ayat Reels</b> (1192152533160008), beri akses penuh.</li>
+<li>Klik <b>Generate token</b>, pilih izin <b>ads_read</b> dan <b>ads_management</b>, masa berlaku "Never". Salin tokennya.</li>
+<li>Di Vercel → project <b>murotal</b> → Settings → Environment Variables, tambahkan <b>META_TOKEN</b> = token tadi, lalu Redeploy.</li></ol>
+<p class="note">Setelah itu biaya, klik, kunjungan, dan event Pixel (daftar, klik beli) terisi otomatis tanpa CSV, dan setiap kali Anda menyetujui Pro, event <b>Purchase</b> dikirim ke Pixel sehingga Meta bisa mencari pembeli yang mirip.</p></div>`);
+ const f=$("#csv");f.onchange=async e=>{const x=e.target.files[0];if(!x)return;try{const r=readAds(await x.text());ADS=r.rows;SRC="csv";save();fitRange();msg("");render()}catch(err){msg(err.message)}};
+ if($("#clr"))$("#clr").onclick=()=>{ADS=[];SRC="";save();render()};
+ if($("#mHow"))$("#mHow").onclick=()=>{$("#howBox").hidden=!$("#howBox").hidden};
+ if($("#mLoad"))$("#mLoad").onclick=()=>loadMeta(true);
+}
+function save(){try{localStorage.setItem("ar-ads",JSON.stringify({src:SRC,rows:ADS,at:Date.now()}))}catch(e){}}
+async function loadMeta(manual){const b=$("#mLoad");if(b){b.disabled=true;b.textContent="Mengambil data Meta..."}
+ try{const j=await api({action:"meta_insights",since:addD(TODAY,-89),until:TODAY,level:"ad"});ADS=j.rows||[];SRC="meta";save();msg("");if(manual)fitRange()}
+ catch(e){msg("Gagal mengambil data dari Meta: "+e.message+(ADS.length?" Menampilkan data terakhir yang tersimpan.":""))}
+ render()}
+function fitRange(){const ds=ADS.map(a=>a.date).filter(Boolean).sort();if(ds.length){$("#d1").value=ds[0];$("#d2").value=ds[ds.length-1]>TODAY?TODAY:ds[ds.length-1];markQ(null)}}
+function markQ(q){document.querySelectorAll("#qp .chip").forEach(c=>c.classList.toggle("on",c.dataset.q===q));try{localStorage.setItem("ar-ads-q",q||"")}catch(e){}}
+function quick(q){let a,b=TODAY;if(q==="0")a=TODAY;else if(q==="m")a=TODAY.slice(0,8)+"01";else if(q==="all"){const ds=[...SALES.map(s=>s.d),...ADS.map(x=>x.date)].filter(Boolean).sort();a=ds[0]||TODAY}else a=addD(TODAY,-(+q-1));
+ $("#d1").value=a;$("#d2").value=b;markQ(q);render()}
+
+/* ---------- hitung ---------- */
+const sum=(a,f)=>a.reduce((t,x)=>t+(f(x)||0),0);
+const PROMO={early4:"promo 25rb",early3:"promo 35rb",early2:"promo 25rb",early:"promo awal"};
 function render(){
- const d1=$("#d1").value,d2=$("#d2").value,ex=+$("#ex").value||0;
+ srcUI();
+ const d1=$("#d1").value,d2=$("#d2").value,ex=+$("#ex").value||0,cf=$("#cf").value.trim().toLowerCase();
  const inR=d=>(!d1||d>=d1)&&(!d2||d<=d2);
- const ads=ADS.filter(a=>!a.date||inR(a.date)),sales=SALES.filter(s=>inR(s.d)&&s.price>0||inR(s.d)&&s.gratis);
- const paid=sales.filter(s=>!s.gratis);
- const spend=sum(ads,a=>a.spend),imp=sum(ads,a=>a.imp),clk=sum(ads,a=>a.clicks),res=sum(ads,a=>a.res);
+ const ads=ADS.filter(a=>(!a.date||inR(a.date))&&(!cf||String(a.campaign).toLowerCase().includes(cf)));
+ const sales=SALES.filter(s=>inR(s.d)),paid=sales.filter(s=>!s.gratis),signs=SIGN.filter(inR).length;
+ const T=k=>sum(ads,a=>a[k]);
+ const spend=T("spend"),imp=T("imp"),clk=T("clicks"),lpv=T("lpv"),reg=T("reg"),buyI=T("lead")+T("checkout")+T("contact"),pxBuy=T("purchase");
  const n=paid.length,rev=sum(paid,s=>s.price),kom=sum(paid,s=>s.komisi),other=n*ex,profit=rev-kom-other-spend;
  const roas=spend?rev/spend:0,cpa=n?spend/n:0,net=n?(rev-kom-other)/n:0;
- const K=(l,v,c)=>`<div class="k"><span>${l}</span><b class="${c||""}">${v}</b></div>`;
- $("#sum").innerHTML=K("Biaya iklan",rp(spend))+K("Closing (Pro berbayar)",n)+K("Omzet",rp(rev))+K("Komisi affiliate",rp(kom))+(ex?K("Biaya lain",rp(other)):"")
-  +K("Laba bersih",rp(profit),profit>=0?"pos":"neg")+K("ROAS",roas.toFixed(2)+"x",roas>=1?"pos":"neg")+K("Biaya per closing",n?rp(cpa):"-")+K("Laba kotor per closing",n?rp(net):"-")
-  +K("CTR",pc(imp?clk/imp:0))+K("CPC",clk?rp(spend/clk):"-")+K("Klik ke closing",pc(clk?n/clk:0))+K("CPM",imp?rp(spend/imp*1000):"-");
- // insights
- const I=[];const add=(c,t)=>I.push(`<li class="${c}">${t}</li>`);
- if(!ads.length)add("","Unggah CSV Ads Manager untuk melihat analisis biaya iklan.");
- else{
-  if(profit<0)add("b",`Rugi ${rp(-profit)} di periode ini. Biaya per closing ${n?rp(cpa):"belum ada closing"}, sedangkan laba kotor per closing ${n?rp(net):"-"}. Iklan baru balik modal kalau biaya per closing di bawah laba kotor per closing.`);
-  else add("o",`Laba ${rp(profit)} dengan ROAS ${roas.toFixed(2)}x. Setiap Rp1 iklan menghasilkan ${rp(roas)} omzet.`);
-  if(spend>0&&n==0)add("b",`Sudah habis ${rp(spend)} tapi belum ada closing. Cek halaman tujuan dan penawarannya, atau tunggu data lebih banyak (pembelian biasanya terjadi 1-3 hari setelah klik).`);
-  if(imp>1000&&imp&&clk/imp<0.01)add("",`CTR ${pc(clk/imp)} di bawah 1%. Gambar atau video iklan kurang menarik perhatian; coba hook 3 detik pertama yang baru.`);
-  if(clk>=100&&n/clk<0.01)add("",`Dari ${Math.round(clk)} klik hanya ${n} closing (${pc(n/clk)}). Orang tertarik tapi tidak membeli: perbaiki halaman web, kejelasan harga/promo, atau cara order lewat WhatsApp.`);
-  if(clk>0&&spend/clk>1500)add("",`CPC ${rp(spend/clk)} cukup mahal. Coba perluas target, ganti kreatif, atau uji beberapa iklan sekaligus.`);
-  const lv=$("#lv").value,g={};ads.forEach(a=>{const k=a[lv]||"-";(g[k]=g[k]||{n:k,spend:0,imp:0,clicks:0,res:0});const o=g[k];o.spend+=a.spend;o.imp+=a.imp;o.clicks+=a.clicks;o.res+=a.res});
-  const L=Object.values(g),withRes=L.filter(x=>x.res>0).sort((a,b)=>a.spend/a.res-b.spend/b.res);
-  if(withRes.length>1)add("o",`Terbaik: "${withRes[0].n}" dengan biaya per hasil ${rp(withRes[0].spend/withRes[0].res)}. Terburuk: "${withRes[withRes.length-1].n}" (${rp(withRes[withRes.length-1].spend/withRes[withRes.length-1].res)}). Pertimbangkan memindahkan anggaran ke yang terbaik.`);
-  const noRes=L.filter(x=>x.res==0&&x.spend>0&&x.spend>=spend/Math.max(L.length,1)).sort((a,b)=>b.spend-a.spend);
-  if(noRes.length)add("b",`"${noRes[0].n}" sudah menghabiskan ${rp(noRes[0].spend)} tanpa hasil. Kandidat untuk dihentikan.`);
-  const byD={};ads.filter(a=>a.date).forEach(a=>{byD[a.date]=(byD[a.date]||0)+a.spend});
+ $("#per").textContent=(d1&&d2?fmtD(d1)+" s/d "+fmtD(d2):"Semua tanggal")+(cf?" · kampanye berisi \""+$("#cf").value.trim()+"\"":" · semua kampanye");
+ $("#prh").textContent="Laporan dibuat "+new Intl.DateTimeFormat("id-ID",{dateStyle:"long",timeStyle:"short",timeZone:"Asia/Jakarta"}).format(new Date())+" WIB · sumber biaya: "+(SRC==="meta"?"Meta Ads (otomatis)":SRC==="csv"?"CSV Ads Manager":"tidak ada");
+ document.title="Laporan Iklan Ayat Reels "+(d1||"")+(d2&&d2!==d1?" sd "+d2:"");
+ const K=(l,v,s,c)=>`<div class="k ${c||""}"><span>${l}</span><b>${v}</b>${s?`<small>${s}</small>`:""}</div>`;
+ $("#big").innerHTML=K("Laba bersih",rp(profit),"omzet − iklan − komisi"+(ex?" − biaya lain":""),spend||n?(profit>=0?"pos":"neg"):"")
+  +K("ROAS",spend?roas.toFixed(2).replace(".",",")+"x":"-",spend?"tiap Rp1 iklan jadi "+rp(roas)+" omzet":"belum ada biaya iklan",spend?(roas>=1?"pos":"neg"):"")
+  +K("Biaya per closing",n&&spend?rp(cpa):"-",n?"batas aman "+rp(net):"belum ada closing",n&&spend?(cpa<=net?"pos":"neg"):"")
+  +K("Closing",nf(n),(sales.length-n?(sales.length-n)+" Pro gratis tidak dihitung · ":"")+"dari "+nf(signs)+" pendaftar");
+ $("#sm").innerHTML=K("Biaya iklan",rp(spend))+K("Omzet",rp(rev))+K("Komisi affiliate",rp(kom))+K("CPM",imp?rp(spend/imp*1000):"-","biaya per 1.000 tayang")
+  +(clk?K("CTR tautan",pc(clk,imp),"CPC "+rp(spend/clk)):K("Biaya per kunjungan",lpv?rp(spend/lpv):"-",lpv?nf(lpv)+" kunjungan":""))
+  +K("Biaya per daftar",signs&&spend?rp(spend/signs):"-",nf(signs)+" akun baru");
+ // funnel
+ const F=[["Tayang di layar",imp,"impresi iklan",imp?1:0],["Klik tautan",clk,"orang mengklik iklan",clk],["Buka halaman web",lpv,"halaman selesai dimuat",lpv],
+  ["Daftar akun",signs,"akun baru (data web)",1],["Klik beli / WA",buyI,"event Pixel Lead/Checkout/Contact",buyI],["Closing (Pro)",n,"pembeli berbayar (data web)",1]];
+ const mx=Math.max(1,...F.map(f=>f[1]));let prev=0;
+ $("#fun").innerHTML=F.map((f,i)=>{const ok=f[3]>0,v=f[1],w=ok?Math.max(1.5,Math.sqrt(v/mx)*100):0,cv=ok&&prev?pc(v,prev):"";const cost=ok&&v&&spend&&i?rp(spend/v)+" / orang":"";const out=`<div class="fs ${ok?"":"na"}"><div class="nm"><b>${f[0]}</b><small>${f[2]}</small></div><div class="bar"><i style="width:${w}%"></i></div><div class="vl"><b>${ok?nf(v):"tidak ada data"}</b><small>${cv?cv+" lanjut":""}${cv&&cost?" · ":""}${cost}</small></div></div>`;if(ok)prev=v;return out}).join("");
+ $("#funS").textContent=SRC==="meta"?"Dari orang yang melihat iklan sampai membeli. Persentase = berapa yang lanjut dari langkah sebelumnya.":"Dari orang yang melihat iklan sampai membeli. Klik dan event Pixel baru lengkap jika terhubung ke Meta (CSV standar tidak memuatnya).";
+ // analisis
+ const I=[];const add=(c,t,p)=>I.push(`<li class="${c}"><i>${c==="o"?"✓":c==="b"?"!":"i"}</i><div><b>${t}</b>${p?`<p>${p}</p>`:""}</div></li>`);
+ if(!ads.length&&!ADS.length)add("","Belum ada data biaya iklan.","Hubungkan ke Meta (sekali saja) atau unggah CSV dari Ads Manager.");
+ else if(!ads.length)add("","Tidak ada data iklan di periode/kampanye ini.","Cek filter nama kampanye atau rentang tanggal.");
+ if(spend){
+  if(profit>=0)add("o",`Untung ${rp(profit)}, ROAS ${roas.toFixed(2).replace(".",",")}x.`,`Setiap Rp1.000 iklan kembali jadi ${rp(roas*1000)} omzet.`);
+  else add("b",`Rugi ${rp(-profit)} di periode ini.`,n?`Biaya per closing ${rp(cpa)}, padahal maksimal yang masih untung ${rp(net)} per closing.`:"Belum ada closing sama sekali.");
+  if(n&&cpa>net)add("b",`Biaya per closing ${rp(cpa)} melewati batas aman ${rp(net)}.`,`Untuk balik modal perlu ${Math.ceil(spend/Math.max(net,1))} closing dengan biaya iklan yang sama, atau turunkan biaya per closing ${rp(cpa-net)}.`);
+  else if(n)add("o",`Biaya per closing ${rp(cpa)}, masih di bawah batas aman ${rp(net)}.`,`Masih ada ruang ${rp(net-cpa)} per closing. Anggaran bisa dinaikkan pelan-pelan (maks. 20% per hari) sambil memantau angka ini.`);
+  if(spend>0&&!n)add("b",`Sudah keluar ${rp(spend)} tapi belum ada closing.`,"Pembelian biasanya terjadi 1-3 hari setelah klik. Jika lewat 3 hari tetap nol, cek penawaran dan proses bayar.");
+  if(clk&&imp>1000&&clk/imp<.01)add("",`CTR tautan ${pc(clk,imp)}, di bawah 1%.`,"Iklan kurang menghentikan scroll. Uji hook 3 detik pertama yang baru, misalnya hasil video jadi langsung di awal.");
+  if(clk>50&&lpv&&lpv/clk<.6)add("",`Hanya ${pc(lpv,clk)} yang klik sampai halaman terbuka.`,"Banyak yang keluar sebelum halaman selesai dimuat. Cek kecepatan web di HP dan sinyal lemah.");
+  const top=lpv||clk;
+  if(top>=50&&signs/top<.05)add("",`Dari ${nf(top)} kunjungan, yang daftar ${nf(signs)} (${pc(signs,top)}).`,"Halaman depan belum cukup meyakinkan. Perjelas manfaat di layar pertama, tampilkan contoh video, dan tombol daftar yang besar.");
+  if(spend&&signs)add("",`Biaya per pendaftar ${rp(spend/signs)}.`,`Agar untung, minimal ${pc(spend/signs,net||1)} pendaftar harus jadi pembeli. Saat ini ${pc(n,signs)}.`);
  }
+ if(signs>=10&&n/signs<.1)add("",`Baru ${pc(n,signs)} pendaftar yang membeli Pro.`,"Pendaftar sudah ada, closing kurang. Follow up via WhatsApp 1-2 hari setelah daftar, ingatkan masa trial habis, dan beri batas waktu promo.");
+ if(ads.length){
+  const lv=$("#lv").value,g={};ads.forEach(a=>{const k=a[lv]||"-";const o=g[k]||(g[k]={n:k,spend:0,res:0});o.spend+=a.spend;o.res+=(a.lpv||a.clicks||a.res)});
+  const L=Object.values(g).filter(x=>x.spend>0),w=L.filter(x=>x.res>0).sort((a,b)=>a.spend/a.res-b.spend/b.res);
+  if(w.length>1)add("o",`Paling efisien: "${esc(w[0].n)}" (${rp(w[0].spend/w[0].res)} per kunjungan).`,`Paling mahal: "${esc(w[w.length-1].n)}" (${rp(w[w.length-1].spend/w[w.length-1].res)}). Pindahkan anggaran ke yang paling efisien.`);
+  const z=L.filter(x=>!x.res&&x.spend>=Math.max(10000,spend*.1)).sort((a,b)=>b.spend-a.spend);
+  if(z.length)add("b",`"${esc(z[0].n)}" menghabiskan ${rp(z[0].spend)} tanpa kunjungan.`,"Kandidat untuk dimatikan.");
+ }
+ if(SRC==="meta"&&n&&!pxBuy)add("","Meta belum mencatat event Purchase.","Mulai sekarang setiap kali Anda menekan Setujui Pro, event Purchase dikirim ke Pixel. Setelah ±50 pembelian, ubah tujuan kampanye ke Penjualan agar Meta mencari pembeli, bukan sekadar pengunjung.");
+ if(SRC==="csv")add("","Data biaya dari CSV, jadi klik dan event Pixel tidak lengkap.","Hubungkan ke Meta agar data terisi otomatis dan lebih akurat.");
  $("#ins").innerHTML=I.join("");
  // per hari
- const days={};const D=d=>days[d]||(days[d]={d,spend:0,clicks:0,n:0,rev:0,kom:0,imp:0});
- ads.filter(a=>a.date).forEach(a=>{const o=D(a.date);o.spend+=a.spend;o.clicks+=a.clicks;o.imp+=a.imp});
- paid.forEach(s=>{const o=D(s.d);o.n++;o.rev+=s.price;o.kom+=s.komisi});
- const dl=Object.values(days).sort((a,b)=>a.d<b.d?-1:1);
- $("#tday").innerHTML="<tr><th>Tanggal</th><th>Biaya</th><th>Klik</th><th>Closing</th><th>Omzet</th><th>Laba</th></tr>"+dl.slice().reverse().map(o=>{const p=o.rev-o.kom-o.n*ex-o.spend;return`<tr><td>${o.d}</td><td>${rp(o.spend)}</td><td>${Math.round(o.clicks)}</td><td>${o.n}</td><td>${rp(o.rev)}</td><td class="${p>=0?"pos":"neg"}">${rp(p)}</td></tr>`}).join("");
- const W=900,H=220,pad=34,mx=Math.max(1,...dl.map(o=>Math.max(o.spend,o.rev))),bw=dl.length?Math.min(30,(W-pad*2)/dl.length/2.4):10;
- $("#ch").innerHTML=dl.map((o,i)=>{const x=pad+i*((W-pad*2)/Math.max(dl.length,1));const h1=(H-40)*o.spend/mx,h2=(H-40)*o.rev/mx;
-  return`<rect x="${x}" y="${H-24-h1}" width="${bw}" height="${h1}" fill="#ff9a4d"/><rect x="${x+bw+2}" y="${H-24-h2}" width="${bw}" height="${h2}" fill="#2fd0c0"/>`+(dl.length<=16?`<text x="${x}" y="${H-8}" font-size="10" fill="#8aa097">${o.d.slice(5)}</text>`:"")}).join("");
- $("#lg").innerHTML="Oranye: biaya iklan. Hijau: omzet. Per hari, tanggal WIB.";
+ const days=[];if(d1&&d2&&d1<=d2){for(let d=d1,i=0;d<=d2&&i<400;d=addD(d,1),i++)days.push(d)}
+ const D={};days.forEach(d=>D[d]={d,spend:0,clk:0,lpv:0,sg:0,n:0,rev:0,kom:0});
+ ads.forEach(a=>{const o=D[a.date];if(o){o.spend+=a.spend;o.clk+=a.clicks;o.lpv+=a.lpv}});
+ paid.forEach(s=>{const o=D[s.d];if(o){o.n++;o.rev+=s.price;o.kom+=s.komisi}});SIGN.forEach(d=>{if(D[d])D[d].sg++});
+ const dl=days.map(d=>D[d]);
+ const W=960,H=260,pl=58,pb=28,pt=18,mxv=Math.max(1,...dl.map(o=>Math.max(o.spend,o.rev))),step=(W-pl-10)/Math.max(dl.length,1),bw=Math.max(2,Math.min(22,step/2.6));
+ const y=v=>H-pb-(H-pb-pt)*v/mxv;let svg="";
+ for(let i=0;i<=4;i++){const v=mxv*i/4,yy=y(v);svg+=`<line x1="${pl}" x2="${W-6}" y1="${yy}" y2="${yy}" stroke="#e1e7e4"/><text x="${pl-6}" y="${yy+4}" font-size="11" fill="#5f6f69" text-anchor="end">${v>=1e6?(v/1e6).toFixed(1).replace(".",",")+"jt":Math.round(v/1000)+"rb"}</text>`}
+ const every=Math.ceil(dl.length/16);
+ dl.forEach((o,i)=>{const x=pl+i*step+step/2;svg+=`<rect x="${x-bw-1}" y="${y(o.spend)}" width="${bw}" height="${H-pb-y(o.spend)}" rx="2" fill="#f08a3c"><title>${o.d}: biaya ${rp(o.spend)}</title></rect><rect x="${x+1}" y="${y(o.rev)}" width="${bw}" height="${H-pb-y(o.rev)}" rx="2" fill="#14a38f"><title>${o.d}: omzet ${rp(o.rev)}, ${o.n} closing</title></rect>`;
+  if(o.n&&dl.length<=45)svg+=`<text x="${x+1+bw/2}" y="${y(o.rev)-4}" font-size="10.5" font-weight="700" fill="#14201c" text-anchor="middle">${o.n}</text>`;
+  if(i%every===0)svg+=`<text x="${x}" y="${H-9}" font-size="10.5" fill="#5f6f69" text-anchor="middle">${+o.d.slice(8)}/${+o.d.slice(5,7)}</text>`});
+ $("#ch").innerHTML=dl.length?svg:`<text x="480" y="130" text-anchor="middle" fill="#5f6f69" font-size="14">Pilih periode</text>`;
+ const tw=clk?"Klik":"Kunjungan";
+ const rows=dl.slice().reverse().map(o=>{const p=o.rev-o.kom-o.n*ex-o.spend;return`<tr><td>${fmtD(o.d)}</td><td>${rp(o.spend)}</td><td>${nf(clk?o.clk:o.lpv)}</td><td>${nf(o.sg)}</td><td>${o.n}</td><td>${rp(o.rev)}</td><td>${o.n&&o.spend?rp(o.spend/o.n):"-"}</td><td class="${p>=0?"pos":"neg"}">${rp(p)}</td></tr>`}).join("");
+ $("#tday").innerHTML=`<tr><th>Tanggal</th><th>Biaya iklan</th><th>${tw}</th><th>Daftar</th><th>Closing</th><th>Omzet</th><th>Biaya/closing</th><th>Laba</th></tr>`+rows
+  +`<tr class="tot"><td>Total</td><td>${rp(spend)}</td><td>${nf(clk||lpv)}</td><td>${nf(signs)}</td><td>${n}</td><td>${rp(rev)}</td><td>${n&&spend?rp(cpa):"-"}</td><td class="${profit>=0?"pos":"neg"}">${rp(profit)}</td></tr>`;
  // per kampanye
- const lv=$("#lv").value,g={};ads.forEach(a=>{const k=a[lv]||"-";(g[k]=g[k]||{n:k,spend:0,imp:0,clicks:0,res:0});const o=g[k];o.spend+=a.spend;o.imp+=a.imp;o.clicks+=a.clicks;o.res+=a.res});
- $("#tad").innerHTML="<tr><th>Nama</th><th>Biaya</th><th>Impresi</th><th>Klik</th><th>CTR</th><th>CPC</th><th>Hasil</th><th>Biaya/hasil</th></tr>"+Object.values(g).sort((a,b)=>b.spend-a.spend).map(o=>`<tr><td>${esc(o.n)}</td><td>${rp(o.spend)}</td><td>${Math.round(o.imp).toLocaleString("id-ID")}</td><td>${Math.round(o.clicks)}</td><td>${pc(o.imp?o.clicks/o.imp:0)}</td><td>${o.clicks?rp(o.spend/o.clicks):"-"}</td><td>${Math.round(o.res)}</td><td>${o.res?rp(o.spend/o.res):"-"}</td></tr>`).join("")||"<tr><td>Belum ada data CSV</td></tr>";
- $("#tsl").innerHTML="<tr><th>Tanggal</th><th>Email</th><th>Harga</th><th>Komisi</th><th>Jenis</th></tr>"+sales.map(s=>`<tr><td>${s.d}</td><td>${esc(s.email)}</td><td>${s.gratis?"gratis":rp(s.price)}</td><td>${rp(s.komisi)}</td><td>${s.gratis?"hadiah":s.promo=="early4"?"promo 25rb":s.promo=="early3"?"promo 35rb":s.promo=="early2"?"promo 25rb":s.promo=="early"?"promo awal":"normal"}${s.ref?" (affiliate "+esc(s.ref)+")":""}</td></tr>`).join("");
+ const lv=$("#lv").value,g={};ads.forEach(a=>{const k=a[lv]||"-";const o=g[k]||(g[k]={n:k,spend:0,imp:0,clk:0,lpv:0,reg:0,buy:0,pur:0});o.spend+=a.spend;o.imp+=a.imp;o.clk+=a.clicks;o.lpv+=a.lpv;o.reg+=a.reg;o.buy+=(a.lead||0)+(a.checkout||0)+(a.contact||0);o.pur+=a.purchase});
+ const meta=SRC==="meta";
+ $("#tadS").textContent=meta?"Daftar, klik beli, dan pembelian di sini adalah event Pixel yang Meta kaitkan ke tiap iklan.":"";
+ $("#tad").innerHTML=`<tr><th>Nama</th><th>Biaya</th><th>Impresi</th><th>CPM</th>${clk?"<th>Klik</th><th>CTR</th>":""}<th>Kunjungan</th><th>Biaya/kunjungan</th>${meta?"<th>Daftar (Pixel)</th><th>Klik beli (Pixel)</th><th>Pembelian (Pixel)</th>":""}</tr>`
+  +(Object.values(g).filter(o=>o.spend>0||o.imp>0).sort((a,b)=>b.spend-a.spend).map(o=>`<tr><td>${esc(o.n)}</td><td>${rp(o.spend)}</td><td>${nf(o.imp)}</td><td>${o.imp?rp(o.spend/o.imp*1000):"-"}</td>${clk?`<td>${nf(o.clk)}</td><td>${pc(o.clk,o.imp)}</td>`:""}<td>${nf(o.lpv)}</td><td>${o.lpv?rp(o.spend/o.lpv):"-"}</td>${meta?`<td>${nf(o.reg)}</td><td>${nf(o.buy)}</td><td>${nf(o.pur)}</td>`:""}</tr>`).join("")||`<tr><td colspan="9" class="mut">Belum ada data iklan di periode ini.</td></tr>`);
+ // closing
+ $("#tsl").innerHTML="<tr><th>Email</th><th>Tanggal closing</th><th>Daftar</th><th>Harga</th><th>Komisi</th><th>Jenis</th></tr>"+(sales.map(s=>`<tr><td>${esc(s.email)}</td><td><span class="po">${fmtD(s.d)}</span><input type="date" data-id="${esc(s.id)}" value="${s.d}" max="${TODAY}" aria-label="Ubah tanggal closing"> ${s.est?'<span class="tag w">perkiraan</span>':""}</td><td class="mut">${fmtD(s.su)}</td><td>${s.gratis?"gratis":rp(s.price)}</td><td>${s.komisi?rp(s.komisi):"-"}</td><td style="text-align:left">${s.gratis?"hadiah":PROMO[s.promo]||"normal"}${s.ref?' <span class="tag">affiliate '+esc(s.ref)+"</span>":""}</td></tr>`).join("")||`<tr><td colspan="6" class="mut">Belum ada closing di periode ini.</td></tr>`);
 }
-const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-function setRange(){const ds=ADS.map(a=>a.date).filter(Boolean).sort();if(ds.length){$("#d1").value=ds[0];$("#d2").value=ds[ds.length-1]}}
+
 async function start(){
  if(!window.supabase){msg("Gagal memuat Supabase. Cek koneksi internet.");return}
- const sb=supabase.createClient(SB_URL,SB_KEY);const{data}=await sb.auth.getSession();const tok=data&&data.session&&data.session.access_token;
- if(!tok){msg("Belum masuk. Buka halaman utama, masuk dengan akun admin, lalu buka halaman ini lagi.");return}
- let res;try{res=await fetch("/api/admin",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tok},body:JSON.stringify({action:"ads_overview"})})}catch(e){msg("Gagal menghubungi server.");return}
- const j=await res.json().catch(()=>({}));if(!res.ok){msg(j.error||"Gagal memuat data ("+res.status+").");return}
- SALES=(j.sales||[]).map(s=>Object.assign(s,{d:wib(s.date)}));SIGN=(j.signups||[]).map(wib);
- try{const sv=localStorage.getItem("ar-ads");if(sv){ADS=JSON.parse(sv)}}catch(e){}
- const ds=SALES.map(s=>s.d).sort();if(!ADS.length&&ds.length){$("#d1").value=ds[0];$("#d2").value=ds[ds.length-1]}else setRange();
- $("#app").hidden=false;render();
- ["d1","d2","ex","lv"].forEach(i=>$("#"+i).addEventListener("input",render));
- $("#csv").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{ADS=readAds(await f.text());try{localStorage.setItem("ar-ads",JSON.stringify(ADS))}catch(x){}setRange();$("#msg").style.display="none";render()}catch(x){msg(x.message)}});
- $("#clr").addEventListener("click",()=>{ADS=[];try{localStorage.removeItem("ar-ads")}catch(e){}$("#csv").value="";render()});
+ const sb=supabase.createClient(SB_URL,SB_KEY);const{data}=await sb.auth.getSession();TOK=data&&data.session&&data.session.access_token;
+ if(!TOK){msg("Belum masuk. Buka halaman utama, masuk dengan akun admin, lalu buka halaman ini lagi.");return}
+ let j;try{j=await api({action:"ads_overview"})}catch(e){msg(e.message);return}
+ msg("");META=!!j.meta;SALES=(j.sales||[]).map(s=>Object.assign(s,{d:wib(s.date),su:wib(s.signup||s.date)}));SIGN=(j.signups||[]).map(wib);
+ try{const sv=JSON.parse(localStorage.getItem("ar-ads")||"null");if(Array.isArray(sv)){ADS=sv;SRC="csv"}else if(sv&&sv.rows){ADS=sv.rows;SRC=sv.src||"csv"}}catch(e){}
+ if(ADS.length&&SRC==="csv"&&!ADS.some(a=>"lpv" in a))ADS=[];
+ let cf=localStorage.getItem("ar-ads-cf");$("#cf").value=cf==null?"Ayat Reels":cf;
+ const q=localStorage.getItem("ar-ads-q")||"30";$("#app").hidden=false;quick(q==="null"||!q?"30":q);
+ if(META&&(SRC!=="csv"||!ADS.length))loadMeta(false);
+ ["d1","d2"].forEach(i=>$("#"+i).addEventListener("change",()=>{markQ(null);render()}));
+ ["ex","lv"].forEach(i=>$("#"+i).addEventListener("input",render));
+ $("#cf").addEventListener("input",()=>{try{localStorage.setItem("ar-ads-cf",$("#cf").value)}catch(e){}render()});
+ $("#qp").addEventListener("click",e=>{const b=e.target.closest(".chip");if(b)quick(b.dataset.q)});
+ $("#pdf").addEventListener("click",()=>window.print());
+ $("#tsl").addEventListener("change",async e=>{const i=e.target.closest("input[data-id]");if(!i||!i.value)return;i.disabled=true;
+  try{await api({action:"set_pro_at",user_id:i.dataset.id,date:i.value});const s=SALES.find(x=>x.id===i.dataset.id);if(s){s.d=i.value;s.est=false}render()}
+  catch(err){msg("Gagal menyimpan tanggal: "+err.message);i.disabled=false}});
 }
 start();
 </script></body></html>
