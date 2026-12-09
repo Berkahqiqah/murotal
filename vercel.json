@@ -1,0 +1,10 @@
+{
+  "redirects": [
+    {
+      "source": "/:path((?!api/).*)",
+      "has": [{ "type": "host", "value": "murotal-one.vercel.app" }],
+      "destination": "https://ayatreels.biz.id/:path",
+      "permanent": true
+    }
+  ]
+}
