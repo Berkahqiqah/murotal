@@ -627,6 +627,24 @@ details>summary{cursor:pointer;font-weight:700;font-size:14px;margin-top:14px}
 #vApp .col>*,#vApp .col>#pAct>*{flex-shrink:0}
 #vApp .col>#pAct .msg{min-height:1.4em}
 }
+/* ===== HP: panel tandai waktu tidak menimpa pratinjau dan tombol ===== */
+@media(max-width:919px){
+#vApp .side{overflow:hidden}
+#vApp .stage{min-height:150px}
+#vApp .syn{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:6px;margin:0 0 6px;padding:8px}
+#vApp .syn>*{flex-shrink:0;margin:0}
+#vApp .syn .syw{order:0}
+#vApp .syn .tapb{order:1;min-height:46px;margin:0}
+#vApp .syn .act{order:2;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px}
+#vApp .syn .act::-webkit-scrollbar{display:none}
+#vApp .syn .act .ghost{flex:0 0 auto;min-height:34px;padding:4px 10px;font-size:12px}
+#vApp .syn #oUnit{order:3;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px}
+#vApp .syn #oUnit::-webkit-scrollbar{display:none}
+#vApp .syn #oUnit .chip{flex:0 0 auto;min-height:34px;padding:4px 12px;font-size:12.5px}
+#vApp .syn label[for=tapSel]{order:4;margin:2px 0 0!important}
+#vApp .syn #tapSel{order:5;min-height:38px;font-size:13px;padding:4px 10px}
+#vApp .syn #syS{order:6;font-size:11.5px}
+}
 /* ===== layar penuh (demo) ===== */
 .fvb{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .fvb svg{flex:none}
