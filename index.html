@@ -1053,7 +1053,7 @@ const LOGO_PRO_ONLY=true,TRIAL_DAYS=2,TRIAL_MAX_AYAT=0,FREE_EXPORTS_PER_DAY=0,PR
 let PRICE_TEXT=PRICE_BASE;
 const CONTACT_URL=WA_NUMBER?"https://wa.me/"+WA_NUMBER:"",GROUP_URL="https://chat.whatsapp.com/IsSmZNaY1nU7s9S2sZkwKw";/* WA_NUMBER contoh: "6281234567890". PAY_INFO contoh: "Transfer BCA 123456 a.n. Nama, atau QRIS" *//* contoh CONTACT_URL: "https://wa.me/628xxxxxxxxxx" */
 const sb=SUPABASE_URL&&SUPABASE_ANON_KEY&&window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
-const hashAuth=/access_token=/.test(location.hash),isRecovery=/type=recovery/.test(location.hash),isSignup=/type=signup/.test(location.hash),authErr=(/error_description=([^&]+)/.exec(location.search+location.hash)||[])[1];
+const hashAuth=/access_token=/.test(location.hash)||/[?&]code=/.test(location.search),isRecovery=/type=recovery/.test(location.hash),isSignup=/type=signup/.test(location.hash),authErr=(/error_description=([^&]+)/.exec(location.search+location.hash)||[])[1];
 let user=null,tok="",devOK=false,view="",pendErr="";
 /* ---------- affiliate: tangkap kode ?ref= ---------- */
 const REF_KEY="ar-ref",AFF_PCT=40;
@@ -2207,7 +2207,7 @@ if(up&&!data.session){mode(false);lm("");$("#pw").value="";mlOpen(em);return}
 $("#pw").value="";lm("");setUser(data.session);location.hash="#app"};
 (async()=>{if(sb){try{const{data}=await sb.auth.getSession();setUser(data.session)}catch(e){}
 if(authErr){pendErr="Tautan sudah kedaluwarsa atau tidak valid. Coba Masuk untuk mengirim ulang email verifikasi, atau minta tautan baru lewat Lupa kata sandi.";history.replaceState(null,"",location.pathname);location.hash="#masuk"}else if(user&&isRecovery)location.hash="#reset";else if(user&&hashAuth){location.hash="#app";if(isSignup)verOpen()}
-sb.auth.onAuthStateChange((ev,ss)=>{setUser(ss);if(ev==="PASSWORD_RECOVERY"){location.hash="#reset";toast("Tautan valid. Silakan buat kata sandi baru.")}if(!ss&&(view==="app"||view==="admin"))location.hash="#masuk"})}
+sb.auth.onAuthStateChange((ev,ss)=>{setUser(ss);if(ev==="SIGNED_IN"&&ss&&/[?&]code=/.test(location.search)){history.replaceState(null,"",location.pathname+"#app");route()}if(ev==="PASSWORD_RECOVERY"){location.hash="#reset";toast("Tautan valid. Silakan buat kata sandi baru.")}if(!ss&&(view==="app"||view==="admin"))location.hash="#masuk"})}
 route()})();
 
 /* layar penuh untuk demo */
