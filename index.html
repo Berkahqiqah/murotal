@@ -648,6 +648,19 @@ details>summary{cursor:pointer;font-weight:700;font-size:14px;margin-top:14px}
 #vApp .syn #tapSel{order:5;min-height:38px;font-size:13px;padding:4px 10px}
 #vApp .syn #syS{order:6;font-size:11.5px}
 }
+/* ===== panel cocokkan: ringkas, pengaturan bisa dilipat ===== */
+.synx{margin-top:8px}.synx>summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--mut);padding:6px 0;list-style:none}
+.synx>summary::-webkit-details-marker{display:none}.synx>summary:before{content:"▸ ";}.synx[open]>summary:before{content:"▾ "}
+@media(max-width:919px){
+#vApp .stage{min-height:96px}
+#vApp .syn{flex:0 1 auto;min-height:150px;max-height:52dvh;overflow-y:auto}
+#vApp .syn .synx{order:3;margin:0}
+#vApp .syn .synx>summary{padding:2px 0}
+#vApp .syn .synx #oUnit{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px}
+#vApp .syn .synx #tapSel{width:100%;min-height:38px;font-size:13px;padding:4px 10px}
+#vApp .syn .synx #syS{font-size:11.5px;margin:6px 0 0}
+#vApp .grid:has(#sync:not([hidden])) .col:not(.shut){height:34vh;height:34dvh}
+}
 /* ===== layar penuh (demo) ===== */
 .fvb{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .fvb svg{flex:none}
@@ -958,10 +971,12 @@ body.fvon{overflow:hidden}
 <aside class="side"><div class="stage"><div class="phone"><canvas id="cv" width="720" height="1280" aria-label="Pratinjau video"></canvas></div></div>
 <div class="pl"><button class="ghost" id="pp">Putar</button><input type="range" id="sk" min="0" max="0" step="0.01" value="0" aria-label="Posisi"><span class="tm" id="tm">0:00</span><button class="ghost fvb" id="fvB" type="button" aria-label="Layar penuh" title="Layar penuh"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Layar penuh</span></button></div>
 <div class="syn" id="sync" hidden>
-<div class="chips" id="oUnit"></div><label class="note" for="tapSel" style="display:block;margin:8px 0 4px">Mulai dari</label><select id="tapSel"></select>
-<p class="note" id="syS"></p><p class="syw" id="syW" dir="rtl" lang="ar"></p>
+<p class="syw" id="syW" dir="rtl" lang="ar"></p>
 <button class="cta tapb" id="tapB" type="button">Mulai tandai ayat</button>
 <div class="act"><button class="ghost" id="tapU" type="button">Urungkan</button><button class="ghost" id="tapS" type="button">Lewati</button><button class="ghost" id="tapR" type="button">Ulang</button><button class="ghost" id="tapG" type="button">Teks kosong</button><button class="ghost" id="tapD" type="button">Selesai</button></div>
+<details class="synx" id="synx" open><summary>Cara menandai &amp; mulai dari</summary>
+<div class="chips" id="oUnit"></div><label class="note" for="tapSel" style="display:block;margin:8px 0 4px">Mulai dari</label><select id="tapSel"></select>
+<p class="note" id="syS"></p></details>
 </div>
 <p class="note">Teks Arab dan terjemahan Kemenag RI (bawaan), audio qari dari everyayah.com. Video direkam real-time ke MP4, biarkan tab terbuka. Pakai Chrome, Edge, atau Safari terbaru.</p></aside>
 </div></div>
@@ -1896,7 +1911,8 @@ function tapRep(){if(!syncing||!ready)return;const it=oItems();let k=Math.min(pt
  OM.push(mkOf(it[k],tapNow()));ownRender();toast("Diulang: "+itLab(it[k]))}
 const tb=$("#tapB");
 tb.addEventListener("pointerdown",e=>{if(syncing&&e.button===0){e.preventDefault();tb._f=true;setTimeout(()=>{tb._f=false},400);tap()}});
-tb.onclick=()=>{if(tb._f){tb._f=false;return}if(syncing)tap();else startSync()};
+tb.onclick=()=>{if(tb._f){tb._f=false;return}if(syncing)tap();else{if(matchMedia("(max-width:919px)").matches){const c=document.querySelector("#vApp .col");if(c)c.classList.add("shut");$("#synx").open=false}startSync()}};
+if(matchMedia("(max-width:919px)").matches)$("#synx").open=false;
 $("#tapU").onclick=()=>{if(!OM.length)return;OM.sort((a,b)=>a.t-b.t);const x=OM.pop();if(syncing&&x.n>0){const it=oItems();const q=it.findIndex(y=>y.n===x.n&&y.p===x.p&&(y.w||0)===(x.w||0));if(ptrH.length&&x.n>0){const l=ptr;ptr=ptrH.pop();if(q>=0&&ptr>l)ptr=l}}ownRender()};
 $("#tapS").onclick=tapSkip;$("#tapR").onclick=tapRep;
 $("#tapSel").onchange=e=>{ptr=+e.target.value;tapUI()};
@@ -2279,7 +2295,7 @@ f.allow="autoplay; encrypted-media; picture-in-picture; fullscreen";f.allowFulls
 b.appendChild(f);b.classList.add("on")});
 g.addEventListener("keydown",function(e){if((e.key==="Enter"||e.key===" ")&&e.target.classList.contains("yv")&&!e.target.classList.contains("on")){e.preventDefault();e.target.click()}})})();
 </script>
-<script>(function(){var U=[["2026-12-09-domain","9 Des 2026","Alamat baru: ayatreels.biz.id","Web sekarang di ayatreels.biz.id. Link lama otomatis pindah ke sini. Kalau diminta login lagi, cukup login sekali."],["2026-12-09-qsync","9 Des 2026","Cocokkan qari per kata atau per frasa","Ada ayat yang teksnya tidak pas dengan bacaan qari? Di tab Qari tekan Cocokkan manual per kata / frasa, lalu tandai ulang bagian yang meleset."],["2026-12-09-cardbg","9 Des 2026","Latar kartu pembuka dan penutup","Tiap kartu bisa memakai latar tema, latar yang sama dengan video, atau gambar dan video sendiri."],["2026-12-09-tts","9 Des 2026","Suara AI lebih rapi","Instruksi gaya membaca tidak lagi ikut terbaca oleh suara Google AI."],["2026-12-08-cover","8 Des 2026","Cover video otomatis","Pasang cover di awal video supaya langsung jadi thumbnail di TikTok, Instagram, dan Facebook. Bisa juga disimpan sebagai JPG."],["2026-12-08-rec","8 Des 2026","Suara sendiri untuk kata pembuka","Rekam langsung dari mikrofon atau unggah file suara untuk tiap kartu."],["2026-12-08-cards","8 Des 2026","Kata pembuka dan penutup + suara AI","Tambahkan kalimat sebelum dan sesudah ayat, lengkap dengan ilustrasi dan suara AI dari Google AI Studio (pakai API key sendiri)."],["2026-12-08-clip","8 Des 2026","Potong video dan ambil audionya saja","Di mode video sendiri, tentukan detik mulai dan selesai, atau pakai suaranya saja."]];
+<script>(function(){var U=[["2026-12-11-google","11 Des 2026","Masuk dengan Google","Sekarang bisa masuk atau daftar cukup dengan tombol Lanjutkan dengan Google, tanpa kata sandi. Akun lama dengan email yang sama tetap tersambung."],["2026-12-11-tandai","11 Des 2026","Panel cocokkan lebih lega di HP","Di mode video murotal sendiri, tombol Tandai sekarang selalu terlihat. Pengaturan per frasa/kata ada di Cara menandai. Saat mulai menandai, lembar alat menutup otomatis supaya pratinjau lebih besar."],["2026-12-09-domain","9 Des 2026","Alamat baru: ayatreels.biz.id","Web sekarang di ayatreels.biz.id. Link lama otomatis pindah ke sini. Kalau diminta login lagi, cukup login sekali."],["2026-12-09-qsync","9 Des 2026","Cocokkan qari per kata atau per frasa","Ada ayat yang teksnya tidak pas dengan bacaan qari? Di tab Qari tekan Cocokkan manual per kata / frasa, lalu tandai ulang bagian yang meleset."],["2026-12-09-cardbg","9 Des 2026","Latar kartu pembuka dan penutup","Tiap kartu bisa memakai latar tema, latar yang sama dengan video, atau gambar dan video sendiri."],["2026-12-09-tts","9 Des 2026","Suara AI lebih rapi","Instruksi gaya membaca tidak lagi ikut terbaca oleh suara Google AI."],["2026-12-08-cover","8 Des 2026","Cover video otomatis","Pasang cover di awal video supaya langsung jadi thumbnail di TikTok, Instagram, dan Facebook. Bisa juga disimpan sebagai JPG."],["2026-12-08-rec","8 Des 2026","Suara sendiri untuk kata pembuka","Rekam langsung dari mikrofon atau unggah file suara untuk tiap kartu."],["2026-12-08-cards","8 Des 2026","Kata pembuka dan penutup + suara AI","Tambahkan kalimat sebelum dan sesudah ayat, lengkap dengan ilustrasi dan suara AI dari Google AI Studio (pakai API key sendiri)."],["2026-12-08-clip","8 Des 2026","Potong video dan ambil audionya saja","Di mode video sendiri, tentukan detik mulai dan selesai, atau pakai suaranya saja."]];
 var b=document.getElementById("nfB"),p=document.getElementById("nfP"),l=document.getElementById("nfL"),d=document.getElementById("nfD");if(!b)return;
 function seen(){try{return localStorage.getItem("ar-upd")||""}catch(e){return""}}
 function render(){var s=seen(),ix=U.findIndex(function(u){return u[0]===s});l.textContent="";U.forEach(function(u,i){var it=document.createElement("div");it.className="nfi"+(ix<0||i<ix?" new":"");var sm=document.createElement("small");sm.textContent=u[1];var t=document.createElement("b");t.textContent=u[2];var q=document.createElement("p");q.textContent=u[3];it.append(sm,t,q);l.appendChild(it)});d.hidden=s===U[0][0]}
