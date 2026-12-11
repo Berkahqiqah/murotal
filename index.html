@@ -1229,6 +1229,18 @@ let rnd=false;
 const WC=()=>!!(window.VideoEncoder&&window.AudioEncoder&&window.VideoFrame&&window.AudioData&&window.OfflineAudioContext);
 const yl=()=>new Promise(r=>{const c=new MessageChannel();c.port1.onmessage=()=>{c.port1.close();r()};c.port2.postMessage(0)});
 function seekV(el,t){return new Promise(res=>{const d=el.duration||1,tt=Math.min(t%d,d-.001);if(Math.abs(el.currentTime-tt)<.004){res();return}let dn=false,to=0;const fin=()=>{if(dn)return;dn=true;clearTimeout(to);el.removeEventListener("seeked",sk);res()};const sk=()=>{if(el.requestVideoFrameCallback){el.requestVideoFrameCallback(()=>fin());to=setTimeout(fin,90)}else{requestAnimationFrame(()=>requestAnimationFrame(fin))}};el.addEventListener("seeked",sk);to=setTimeout(fin,3000);el.currentTime=tt})} function seekV_lama(el,t){return new Promise(res=>{const d=el.duration||1,tt=t%d;if(Math.abs(el.currentTime-tt)<.01){res();return}let dn=false;const f=()=>{if(dn)return;dn=true;el.removeEventListener("seeked",f);res()};el.addEventListener("seeked",f);setTimeout(f,500);el.currentTime=tt})}
+/* Ekspor: video diputar cepat dan frame diambil saat tampil. Mencari (seek) per frame lambat
+   karena browser harus mengurai ulang dari keyframe setiap kali. Cadangan: seekV per frame. */
+function vPlay(el){const d=el.duration||1,FT=1/30;let A=-1,lp=0,last=-1,live=true,wake=null,rg=false,ok=!!el.requestVideoFrameCallback;
+ const cb=(now,md)=>{if(!live)return;const m=md.mediaTime;if(last>=0&&m<last-d/2)lp++;last=m;A=lp*d+m;if(wake){const w=wake;wake=null;w()}el.requestVideoFrameCallback(cb)};
+ const nxt=ms=>new Promise(r=>{const to=setTimeout(()=>{wake=null;r(false)},ms);wake=()=>{clearTimeout(to);r(true)}});
+ return{ok,async at(T,fps){if(!ok)return seekV(el,T);
+   if(A<0||T<A-1||T>A+3){el.pause();await seekV(el,T);lp=Math.floor(T/d);last=el.currentTime;A=lp*d+last;el.playbackRate=2;if(!rg){rg=true;el.requestVideoFrameCallback(cb)}return}
+   if(A>=T-FT/2){if(A>T+2/fps&&!el.paused)el.pause();return}
+   if(el.paused)el.play().catch(()=>{});
+   while(A<T-FT/2){if(!(await nxt(1500))){ok=false;el.pause();return seekV(el,T)}}
+   if(A>T+3/fps)el.playbackRate=Math.max(1,el.playbackRate-.25)},
+  stop(){live=false;try{el.pause();el.playbackRate=1}catch(e){}}}}
 async function loadMux(){if(window.Mp4Muxer)return true;for(const v of ["5.1.3","5.1.2","5.2.1","5.1.0"]){const ok=await new Promise(r=>{const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/mp4-muxer@"+v+"/build/mp4-muxer.js";sc.onload=()=>r(!!window.Mp4Muxer);sc.onerror=()=>{sc.remove();r(false)};document.head.appendChild(sc)});if(ok)return true}return false}
 async function pickEnc(){const SR=48000;let vc=null;
 for(const c of ["avc1.640028","avc1.4D0028","avc1.42E01F"]){try{const r=await VideoEncoder.isConfigSupported({codec:c,width:W,height:H,bitrate:6e6,framerate:30,avc:{format:"avc"}});if(r.supported){vc=c;break}}catch(e){}}
@@ -1254,11 +1266,13 @@ ve.configure({codec:cfg.vc,width:EW,height:EH,bitrate:Q.br,framerate:FPS,avc:{fo
 ae=new AudioEncoder({output:(c,mt)=>mux.addAudioChunk(c,mt),error:e=>{err=e}});
 ae.configure({codec:cfg.ac,sampleRate:SR,numberOfChannels:2,bitrate:128e3});
 let ap=0;const CH=4800,pushA=upto=>{while(ap<AL&&ap/SR<upto){const n=Math.min(CH,AL-ap),d=new Float32Array(n*2);d.set(c0.subarray(ap,ap+n),0);d.set(c1.subarray(ap,ap+n),n);const ad=new AudioData({format:"f32-planar",sampleRate:SR,numberOfFrames:n,numberOfChannels:2,timestamp:Math.round(ap/SR*1e6),data:d});ae.encode(ad);ad.close();ap+=n}};
-const vEl=VE();if(vEl)vEl.pause();
-for(let i=0;i<N;i++){if(expCancel||err)break;const t=i/FPS;if(vEl)await seekV(vEl,vT(t));{const cvv=cardVid(Math.min(t,TT()));if(cvv)await seekV(cvv.el,cvv.lt)}drawAll(Math.min(t,TT()));
+const vEl=VE();if(vEl)vEl.pause();const VP=vEl?vPlay(vEl):null;
+try{
+for(let i=0;i<N;i++){if(expCancel||err)break;const t=i/FPS;if(vEl)await VP.at(vT(t),FPS);{const cvv=cardVid(Math.min(t,TT()));if(cvv)await seekV(cvv.el,cvv.lt)}drawAll(Math.min(t,TT()));
 if(sx)sx.drawImage(cv,0,0,EW,EH);const fr=new VideoFrame(sc||cv,{timestamp:Math.round(i*1e6/FPS),duration:Math.round(1e6/FPS)});ve.encode(fr,{keyFrame:i%(FPS*2)===0});fr.close();pushA(t+.5);
 while(!err&&!expCancel&&(ve.encodeQueueSize>8||ae.encodeQueueSize>30))await yl();
 if(i%5===0){const p=Math.min(99,Math.floor(i/N*100));$("#svBar").firstElementChild.style.width=p+"%";$("#svP").textContent=p+"%";$("#svS").textContent="Memproses video, sisa "+fmt(Math.max(0,TT()-t))+". Biarkan tab tetap terbuka.";await yl()}}
+}finally{if(VP)VP.stop()}
 if(err)throw err;
 if(expCancel){try{ve.close();ae.close()}catch(e){}svE.hidden=true;m("Penyimpanan dibatalkan.");expOn=false;return true}
 pushA(1e9);svStage("fin","Menyusun file video...","Hampir selesai, sedang menyimpan file.");$("#svP").textContent="99%";
@@ -1367,7 +1381,7 @@ function wrap(s,font,dir,maxW){g.font=font;g.direction=dir;const L=[];let c="";s
 function rr(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
 const DEMO={a:{gl:0,num:1,ar:"\u0628\u0650\u0633\u0652\u0645\u0650 \u0671\u0644\u0644\u0651\u064e\u0647\u0650 \u0671\u0644\u0631\u0651\u064e\u062d\u0652\u0645\u064e\u0670\u0646\u0650 \u0671\u0644\u0631\u0651\u064e\u062d\u0650\u064a\u0645\u0650",id:"Dengan nama Allah Yang Maha Pengasih, Maha Penyayang."},start:0,dur:1};
 function layout(c,Ld){const key=[c.a.gl,c.a.num,c.a.vp==null?"":c.a.vp,c.a.ar.length,W,H,S.fA,S.fT,S.sA,S.sT,fv].join("|");if(key===LK&&LV)return LV;
-const ar=c.a.ar+" \ufd3f"+AR(c.a.num)+"\ufd3e",n=ar.length,fa='"'+S.fA+'"',ft='"'+S.fT+'"',top0=Ld?170:300,bot=H-(Ld?130:230),mw=W-(Ld?260:110);
+const ar=c.a.ar+"\u00a0\ufd3f"+AR(c.a.num)+"\ufd3e",n=ar.length,fa='"'+S.fA+'"',ft='"'+S.fT+'"',top0=Ld?170:300,bot=H-(Ld?130:230),mw=W-(Ld?260:110);
 let sz=(Ld?(n>300?34:n>180?40:n>100?46:54):(n>300?38:n>180?46:n>100?54:64))*S.sA,ts=(c.a.id.length>220?(Ld?20:22):(Ld?24:26))*S.sT,lh,L,T,tl,bh;
 for(let k=0;k<90;k++){lh=sz*1.9;L=wrap(ar,sz+"px "+fa,"rtl",mw);T=wrap(c.a.id,"500 "+ts+"px "+ft,"ltr",mw);tl=ts*1.5;bh=L.length*lh+50+T.length*tl;if(bh<=bot-top0||sz<=18)break;sz-=2;ts=Math.max(13,ts-.5)}
 LK=key;return LV={L,T,sz,ts,lh,tl,bh,fa,ft,top0}}
@@ -1471,13 +1485,16 @@ function reelLead(x){const R=segR(x);return R?Math.max(0,R.sp+S.rfo)+.05:0}
 /* waktu di dalam ayat setelah digeser dan dipercepat/diperlambat */
 const relT=(c,R,t)=>(t-c.start-S.rfo-R.sp)*S.rfs+R.sp;
 function rWrapU(us,font,mw){g.font=font;g.direction="rtl";const sp=g.measureText(" ").width,L=[];let cur=null;
- us.forEach(u=>{const w=g.measureText(u.t).width;if(cur&&cur.tw+sp+w>mw){L.push(cur);cur=null}if(!cur)cur={it:[],tw:0,sp};else cur.tw+=sp;cur.it.push({u,w});cur.tw+=w});if(cur)L.push(cur);return L}
+ us.forEach(u=>{const w=g.measureText(u.t).width;if(cur&&cur.tw+sp+w>mw){L.push(cur);cur=null}if(!cur)cur={it:[],tw:0,sp};else cur.tw+=sp;cur.it.push({u,w});cur.tw+=w});if(cur)L.push(cur);
+ if(L.length>1){const a=L[L.length-1],b=L[L.length-2];if(a.it.every(x=>x.u.mk)&&b.it.length>1){a.it.unshift(b.it.pop());const tw=l=>l.it.reduce((s,x)=>s+x.w,0)+sp*(l.it.length-1);a.tw=tw(a);b.tw=tw(b)}}return L}
 function rLay(R,Ld){const key=[W,H,S.fA,S.fT,S.sA,S.sT,fv].join("|");if(R.lay&&R.lay.key===key)return R.lay;
  const fa='"'+S.fA+'"',ft='"'+S.fT+'"',top0=Ld?170:300,bot=H-(Ld?130:230),mw=W-(Ld?260:110),box=bot-top0;
  let sz=(Ld?60:80)*S.sA,ts=(Ld?26:30)*S.sT,lh,tl,out;
  for(let k=0;k<90;k++){lh=sz*1.9;tl=ts*1.5;out=R.ph.map(p=>{const L=rWrapU(p.ws,sz+"px "+fa,mw),T=wrap(p.tr,"500 "+ts+"px "+ft,"ltr",mw);return{L,T,bh:L.length*lh+50+T.length*tl+ts*1.5}});
   if(Math.max.apply(null,out.map(o=>o.bh))<=box||sz<=18)break;sz-=2;ts=Math.max(13,ts-.5)}
  return R.lay={key,out,sz,ts,lh,tl,fa,ft,top0}}
+/* posisi terjemahan: ikuti geseran member, tapi jangan sampai menimpa teks Arab */
+function trY(top,n,lh,sz,ts,tl,nT,y){let ty=y+44+S.yT*H;const ab=top+(n-1)*lh+sz*1.7,bt=ty+(nT-1)*tl+ts*.35;if(ty-ts<ab&&bt>top){ty=ab+ts*1.1;return{ty,moved:true}}return{ty,moved:false}}
 const hx=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)),mixC=(a,b,k)=>{const p=hx(a),q=hx(b);return"rgb("+p.map((v,i)=>Math.round(v+(q[i]-v)*k)).join(",")+")"};
 function reelDraw(c,t,Ld){const R=c.own?reelInfo(c):segR(c);if(!R)return;
  const rel=relT(c,R,t);let j=0;R.ph.forEach((p,i)=>{if(rel>=p.t0-LEAD)j=i});
@@ -1486,9 +1503,9 @@ function reelDraw(c,t,Ld){const R=c.own?reelInfo(c):segR(c);if(!R)return;
  g.save();g.textBaseline="alphabetic";g.textAlign="right";g.direction="rtl";g.font=Y.sz+"px "+Y.fa;g.fillStyle=S.cA;g.shadowColor="rgba(255,225,160,.4)";g.shadowBlur=26;
  const wl=R.ph[j].ws.filter(u=>!u.mk);
  o.L.forEach((ln,i)=>{let x=W/2+ln.tw/2;const y=top+i*Y.lh+Y.sz;ln.it.forEach(it=>{const u=it.u,aw=S.rfk?cl((rel-(u.at-.04))/.18,0,1):1;if(aw>0){let col=S.cA;if(S.rfk&&!u.mk){const nx=wl[wl.indexOf(u)+1],ed=nx?cl((rel-(nx.at-.04))/.22,0,1):0;col=ed>=1?S.cA:mixC(S.cH,S.cA,ed)}g.fillStyle=col;g.globalAlpha=ap*aw;g.fillText(u.t,x,y)}x-=it.w+ln.sp})});
- g.shadowBlur=0;g.globalAlpha=ap;const y=top+o.L.length*Y.lh+6;g.fillStyle="rgba(255,210,122,.7)";rr(W/2-36,y,72,4,2);g.fill();
- g.textAlign="center";g.direction="ltr";g.font="500 "+Y.ts+"px "+Y.ft;g.fillStyle=S.cT;o.T.forEach((l,i)=>g.fillText(l,W/2,y+44+S.yT*H+i*Y.tl));
- {const sr=cur();if(sr&&c.a&&c.a.num){g.globalAlpha=ap*.7;g.font="500 "+Math.round(Y.ts*.72)+"px "+Y.ft;g.fillText("["+sr.englishName+" "+sr.number+": "+c.a.num+"]",W/2,y+44+S.yT*H+o.T.length*Y.tl+Math.round(Y.ts*.5))}}
+ g.shadowBlur=0;g.globalAlpha=ap;const y=top+o.L.length*Y.lh+6,P=trY(top,o.L.length,Y.lh,Y.sz,Y.ts,Y.tl,o.T.length,y),ty=P.ty,ry=ty+(o.T.length-1)*Y.tl+Math.round(Y.ts*1.2);g.fillStyle="rgba(255,210,122,.7)";rr(W/2-36,P.moved&&S.yT<0?ry+Math.round(Y.ts*.6):y,72,4,2);g.fill();
+ g.textAlign="center";g.direction="ltr";g.font="500 "+Y.ts+"px "+Y.ft;g.fillStyle=S.cT;o.T.forEach((l,i)=>g.fillText(l,W/2,ty+i*Y.tl));
+ {const sr=cur();if(sr&&c.a&&c.a.num){g.globalAlpha=ap*.7;g.font="500 "+Math.round(Y.ts*.72)+"px "+Y.ft;g.fillText("["+sr.englishName+" "+sr.number+": "+c.a.num+"]",W/2,ry)}}
  g.restore();g.direction="ltr";g.textAlign="center"}
 mkb("#rfm","chip","Ayat penuh",()=>{S.rf="full";svStyle();rfUI()},{v:"full"});
 mkb("#rfm","chip","Per frasa",()=>{S.rf="frasa";svStyle();rfUI()},{v:"frasa"});
@@ -1529,8 +1546,8 @@ if(!c)return;
 const RV=reelOn()&&c!==DEMO&&c.a;if(RV){reelDraw(c,t,Ld)}else{let a=c===DEMO?1:c.own?cl((t-c.start)/.3,0,1):cl((t-(c.start-.2))/.6,0,1);if(c.own){if(c.last)a*=cl((c.end-t)/.3,0,1)}else if(c!==DEMO&&c===segs[segs.length-1])a*=cl(total-t,0,1);g.globalAlpha=a;
 const Y=layout(c,Ld),L=Y.L,T=Y.T,sz=Y.sz,ts=Y.ts,lh=Y.lh,tl=Y.tl,bh=Y.bh,top=Math.max(Y.top0,(Ld?H*.53:H*.48)-bh/2)+S.yA*H;
 g.fillStyle=S.cA;g.font=sz+"px "+Y.fa;g.direction="rtl";g.shadowColor="rgba(255,225,160,.4)";g.shadowBlur=26;L.forEach((l,i)=>g.fillText(l,W/2,top+i*lh+sz));g.shadowBlur=0;
-const y=top+L.length*lh+6;g.fillStyle="rgba(255,210,122,.7)";rr(W/2-36,y,72,4,2);g.fill();
-g.direction="ltr";g.font="500 "+ts+"px "+Y.ft;g.fillStyle=S.cT;T.forEach((l,i)=>g.fillText(l,W/2,y+44+S.yT*H+i*tl));
+const y=top+L.length*lh+6,P=trY(top,L.length,lh,sz,ts,tl,T.length,y);g.fillStyle="rgba(255,210,122,.7)";rr(W/2-36,P.moved&&S.yT<0?P.ty+(T.length-1)*tl+Math.round(ts*.8):y,72,4,2);g.fill();
+g.direction="ltr";g.font="500 "+ts+"px "+Y.ft;g.fillStyle=S.cT;T.forEach((l,i)=>g.fillText(l,W/2,P.ty+i*tl));
 }const mx=Ld?200:100,by=H-(Ld?48:128);g.globalAlpha=1;g.font="600 "+(Ld?20:22)+"px "+SF;g.fillStyle="rgba(255,255,255,.65)";{const qn=S.mode==="own"?S.oQ:qari()[1];if(qn)g.fillText(qn,W/2,H-(Ld?72:168))}
 if(ready&&trInfo().cap){g.direction="ltr";g.font="500 "+(Ld?15:18)+"px "+SF;g.fillStyle="rgba(255,255,255,.5)";g.fillText(trInfo().cap,W/2,H-(Ld?98:206))}
 g.fillStyle="rgba(255,255,255,.18)";rr(mx,by,W-2*mx,6,3);g.fill();g.fillStyle="#ffd27a";rr(mx,by,Math.max(6,(W-2*mx)*cl(t/(total||1),0,1)),6,3);g.fill()}
@@ -2296,7 +2313,7 @@ f.allow="autoplay; encrypted-media; picture-in-picture; fullscreen";f.allowFulls
 b.appendChild(f);b.classList.add("on")});
 g.addEventListener("keydown",function(e){if((e.key==="Enter"||e.key===" ")&&e.target.classList.contains("yv")&&!e.target.classList.contains("on")){e.preventDefault();e.target.click()}})})();
 </script>
-<script>(function(){var U=[["2026-12-11-google","11 Des 2026","Masuk dengan Google","Sekarang bisa masuk atau daftar cukup dengan tombol Lanjutkan dengan Google, tanpa kata sandi. Akun lama dengan email yang sama tetap tersambung."],["2026-12-11-tandai","11 Des 2026","Panel cocokkan lebih lega di HP","Di mode video murotal sendiri, tombol Tandai sekarang selalu terlihat. Pengaturan per frasa/kata ada di Cara menandai. Saat mulai menandai, lembar alat menutup otomatis supaya pratinjau lebih besar."],["2026-12-09-domain","9 Des 2026","Alamat baru: ayatreels.biz.id","Web sekarang di ayatreels.biz.id. Link lama otomatis pindah ke sini. Kalau diminta login lagi, cukup login sekali."],["2026-12-09-qsync","9 Des 2026","Cocokkan qari per kata atau per frasa","Ada ayat yang teksnya tidak pas dengan bacaan qari? Di tab Qari tekan Cocokkan manual per kata / frasa, lalu tandai ulang bagian yang meleset."],["2026-12-09-cardbg","9 Des 2026","Latar kartu pembuka dan penutup","Tiap kartu bisa memakai latar tema, latar yang sama dengan video, atau gambar dan video sendiri."],["2026-12-09-tts","9 Des 2026","Suara AI lebih rapi","Instruksi gaya membaca tidak lagi ikut terbaca oleh suara Google AI."],["2026-12-08-cover","8 Des 2026","Cover video otomatis","Pasang cover di awal video supaya langsung jadi thumbnail di TikTok, Instagram, dan Facebook. Bisa juga disimpan sebagai JPG."],["2026-12-08-rec","8 Des 2026","Suara sendiri untuk kata pembuka","Rekam langsung dari mikrofon atau unggah file suara untuk tiap kartu."],["2026-12-08-cards","8 Des 2026","Kata pembuka dan penutup + suara AI","Tambahkan kalimat sebelum dan sesudah ayat, lengkap dengan ilustrasi dan suara AI dari Google AI Studio (pakai API key sendiri)."],["2026-12-08-clip","8 Des 2026","Potong video dan ambil audionya saja","Di mode video sendiri, tentukan detik mulai dan selesai, atau pakai suaranya saja."]];
+<script>(function(){var U=[["2026-12-11-ekspor","11 Des 2026","Simpan video lebih cepat","Video dengan latar video atau video murotal sendiri sekarang disimpan sekitar 5 kali lebih cepat. Posisi terjemahan juga dijaga agar tidak menimpa teks Arab saat disimpan."],["2026-12-11-google","11 Des 2026","Masuk dengan Google","Sekarang bisa masuk atau daftar cukup dengan tombol Lanjutkan dengan Google, tanpa kata sandi. Akun lama dengan email yang sama tetap tersambung."],["2026-12-11-tandai","11 Des 2026","Panel cocokkan lebih lega di HP","Di mode video murotal sendiri, tombol Tandai sekarang selalu terlihat. Pengaturan per frasa/kata ada di Cara menandai. Saat mulai menandai, lembar alat menutup otomatis supaya pratinjau lebih besar."],["2026-12-09-domain","9 Des 2026","Alamat baru: ayatreels.biz.id","Web sekarang di ayatreels.biz.id. Link lama otomatis pindah ke sini. Kalau diminta login lagi, cukup login sekali."],["2026-12-09-qsync","9 Des 2026","Cocokkan qari per kata atau per frasa","Ada ayat yang teksnya tidak pas dengan bacaan qari? Di tab Qari tekan Cocokkan manual per kata / frasa, lalu tandai ulang bagian yang meleset."],["2026-12-09-cardbg","9 Des 2026","Latar kartu pembuka dan penutup","Tiap kartu bisa memakai latar tema, latar yang sama dengan video, atau gambar dan video sendiri."],["2026-12-09-tts","9 Des 2026","Suara AI lebih rapi","Instruksi gaya membaca tidak lagi ikut terbaca oleh suara Google AI."],["2026-12-08-cover","8 Des 2026","Cover video otomatis","Pasang cover di awal video supaya langsung jadi thumbnail di TikTok, Instagram, dan Facebook. Bisa juga disimpan sebagai JPG."],["2026-12-08-rec","8 Des 2026","Suara sendiri untuk kata pembuka","Rekam langsung dari mikrofon atau unggah file suara untuk tiap kartu."],["2026-12-08-cards","8 Des 2026","Kata pembuka dan penutup + suara AI","Tambahkan kalimat sebelum dan sesudah ayat, lengkap dengan ilustrasi dan suara AI dari Google AI Studio (pakai API key sendiri)."],["2026-12-08-clip","8 Des 2026","Potong video dan ambil audionya saja","Di mode video sendiri, tentukan detik mulai dan selesai, atau pakai suaranya saja."]];
 var b=document.getElementById("nfB"),p=document.getElementById("nfP"),l=document.getElementById("nfL"),d=document.getElementById("nfD");if(!b)return;
 function seen(){try{return localStorage.getItem("ar-upd")||""}catch(e){return""}}
 function render(){var s=seen(),ix=U.findIndex(function(u){return u[0]===s});l.textContent="";U.forEach(function(u,i){var it=document.createElement("div");it.className="nfi"+(ix<0||i<ix?" new":"");var sm=document.createElement("small");sm.textContent=u[1];var t=document.createElement("b");t.textContent=u[2];var q=document.createElement("p");q.textContent=u[3];it.append(sm,t,q);l.appendChild(it)});d.hidden=s===U[0][0]}
