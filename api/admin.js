@@ -183,7 +183,7 @@ async function metaPurchase(u, value, at) {
     const crypto = require("crypto");
     const em = crypto.createHash("sha256").update(String(u.email || "").trim().toLowerCase()).digest("hex");
     const ev = { event_name: "Purchase", event_time: Math.floor((at ? Date.parse(at) : Date.now()) / 1000), event_id: "pro-" + u.id,
-      action_source: "website", event_source_url: SITE, user_data: { em: [em], external_id: [crypto.createHash("sha256").update(u.id).digest("hex")] },
+      action_source: "website", event_source_url: SITE, user_data: Object.assign({ em: [em], external_id: [crypto.createHash("sha256").update(u.id).digest("hex")], country: [crypto.createHash("sha256").update("id").digest("hex")] }, (() => { const x = (u.app_metadata || {}).mx || {}, o = {}; if (x.fbp) o.fbp = x.fbp; if (x.fbc) o.fbc = x.fbc; if (x.ip) o.client_ip_address = x.ip; if (x.ua) o.client_user_agent = x.ua; return o; })()),
       custom_data: { currency: "IDR", value, content_name: "Ayat Reels Pro" } };
     const r = await fetch("https://graph.facebook.com/" + META_VER + "/" + META_PIXEL + "/events?access_token=" + encodeURIComponent(META_TOKEN),
       { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ data: [ev] }) });
@@ -283,7 +283,20 @@ module.exports = async (req, res) => {
       const us = (await listUsers()).filter(u => { const am = u.app_metadata || {}; return planOf(u) === "pro" && am.pro_at && !am.no_komisi && Date.parse(am.pro_at) > lim; });
       let sent = 0, fail = 0, err = "";
       for (const u of us) { const m = await metaPurchase(u, priceOf((u.app_metadata || {}).promo), u.app_metadata.pro_at); if (/terkirim/.test(m)) sent++; else { fail++; err = err || m; } }
-      return out(200, { ok: true, total: us.length, sent, fail, err });
+      const crypto = require("crypto"), H = s => crypto.createHash("sha256").update(String(s)).digest("hex");
+      const regs = (await listUsers()).filter(u => !(u.app_metadata || {}).reg_sent && Date.parse(u.created_at) > lim);
+      let rs = 0;
+      for (let i = 0; i < regs.length; i += 50) {
+        const part = regs.slice(i, i + 50);
+        const data = part.map(u => ({ event_name: "CompleteRegistration", event_time: Math.floor(Date.parse(u.created_at) / 1000), event_id: "reg-" + u.id,
+          action_source: "website", event_source_url: SITE, user_data: { em: [H(String(u.email || "").trim().toLowerCase())], external_id: [H(u.id)], country: [H("id")] },
+          custom_data: { content_name: "Daftar akun", status: "trial" } }));
+        const r = await fetch("https://graph.facebook.com/" + META_VER + "/" + META_PIXEL + "/events?access_token=" + encodeURIComponent(META_TOKEN),
+          { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ data }) });
+        if (r.ok) { rs += part.length; await Promise.all(part.map(u => setPlan(u.id, { reg_sent: true }).catch(() => {}))); }
+        else { let m = ""; try { const j = await r.json(); m = (j.error && (j.error.error_user_msg || j.error.message)) || ""; } catch (e) {} err = err || ("Daftar: Meta " + r.status + ": " + m); }
+      }
+      return out(200, { ok: true, total: us.length, sent, fail, err, reg_total: regs.length, reg_sent: rs });
     }
     if (b.action === "revoke") {
       if (!UUID.test(uid || "")) return out(400, { error: "user_id tidak valid." });
