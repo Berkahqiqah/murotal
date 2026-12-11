@@ -236,9 +236,26 @@ button.tag{background:var(--glass);font:inherit;font-size:12px;font-weight:800}
 .mb .ctr{text-align:center;font-size:14px;margin:0 0 16px;overflow-wrap:anywhere}
 .mb .ctr small{display:block;color:var(--mut);font-size:12.5px;margin-top:8px}
 .pbig{font-size:46px;font-weight:800;letter-spacing:-.04em;text-align:center;line-height:1.1;margin:10px 0 12px;min-height:51px}
-.d12{position:relative;overflow:hidden;margin:-28px -24px 18px;padding:26px 24px 20px;border-radius:25px 25px 0 0;text-align:center;color:#2a1405;background:radial-gradient(circle at 12% 0,rgba(255,255,255,.5),transparent 45%),linear-gradient(120deg,#ffd27a,#ff9d72)}
-.d12 b{display:block;font-size:72px;line-height:.95;font-weight:800;letter-spacing:-.05em}.d12 span{display:block;font-size:13px;font-weight:800;letter-spacing:.04em;margin-bottom:6px}.d12 i{display:inline-block;font-style:normal;margin-top:12px;padding:5px 14px;border-radius:99px;background:#2a1405;color:#ffd27a;font-size:13px;font-weight:800}
-#vPromo.on12 #prX{z-index:1;background:rgba(42,20,5,.14);border-color:transparent;color:#2a1405}#vPromo.on12 .badge,#vPromo.on12 .pr small{display:none}
+.d12{position:relative;overflow:hidden;margin:-28px -24px 18px;padding:28px 24px 24px;border-radius:24px 24px 0 0;text-align:center;color:#fff;background:radial-gradient(circle at 50% 45%,#ff4d5e,transparent 62%),linear-gradient(135deg,#c4003a,#e8113f 55%,#a3004f)}
+.d12>*{position:relative}.d12 b{display:flex;justify-content:center;font-size:80px;line-height:.95;font-weight:800;letter-spacing:-.05em;color:#ffe14d;text-shadow:0 4px 0 #7d0030,0 12px 26px rgba(90,0,30,.55)}.d12 b span{display:inline-block}
+.d12 em{display:block;font-style:normal;font-size:14px;font-weight:800;margin-bottom:6px}.d12>i{display:inline-block;font-style:normal;margin-top:16px;padding:7px 17px;border-radius:99px;background:#ffe14d;color:#8a0030;font-size:15px;font-weight:800}
+.d12 u{position:absolute;top:-14px;width:7px;height:12px;border-radius:2px;background:#ffe14d;opacity:.9;text-decoration:none}.d12 u:nth-of-type(3n){background:#fff}.d12 u:nth-of-type(3n+1){background:#ff9d72;width:9px;height:9px;border-radius:50%}
+#vPromo.on12{background:rgba(0,0,0,.72)}#vPromo.on12 .mb{border-color:#ff4d5e;box-shadow:0 0 0 1px #ff4d5e,0 0 60px rgba(255,50,90,.42)}
+#vPromo.on12 #prGo{color:#fff;background:linear-gradient(120deg,#e8113f,#c4003a);box-shadow:0 10px 30px rgba(232,17,63,.4);position:relative;overflow:hidden}
+#vPromo.on12 #prX{z-index:1;background:rgba(80,0,30,.4);border-color:transparent;color:#fff}#vPromo.on12 .badge,#vPromo.on12 .pr small{display:none}
+@media(prefers-reduced-motion:no-preference){
+#vPromo.on12 .mb{animation:p12in .5s cubic-bezier(.2,1.3,.4,1) both}
+.d12 b span{animation:p12drop .6s cubic-bezier(.2,1.5,.4,1) both,p12hop 2.6s ease-in-out 1.2s infinite}
+.d12 b span:nth-child(2){animation-delay:.08s,1.28s}.d12 b span:nth-child(3){animation-delay:.16s,1.36s}.d12 b span:nth-child(4){animation-delay:.24s,1.44s}.d12 b span:nth-child(5){animation-delay:.32s,1.52s}
+.d12>i{animation:p12pop .45s cubic-bezier(.2,1.6,.4,1) .6s both}
+.d12 u{animation:p12fall 4s linear infinite}
+#vPromo.on12 #prGo:after{content:"";position:absolute;top:0;bottom:0;left:0;width:34%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:translateX(-120%);animation:p12shine 2.8s ease-in-out 1.2s infinite}}
+@keyframes p12in{from{opacity:0;transform:translateY(26px) scale(.9)}to{opacity:1;transform:none}}
+@keyframes p12drop{from{opacity:0;transform:translateY(-50px) scale(.6)}to{opacity:1;transform:none}}
+@keyframes p12hop{0%,24%,100%{transform:none}12%{transform:translateY(-8px)}}
+@keyframes p12pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+@keyframes p12fall{from{transform:translateY(0) rotate(0)}to{transform:translateY(250px) rotate(420deg)}}
+@keyframes p12shine{0%{transform:translateX(-120%)}45%,100%{transform:translateX(330%)}}
 .pbar{height:12px;border-radius:99px;background:var(--line);overflow:hidden;margin-bottom:12px}
 .pbar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--gold),var(--peach));transition:width .25s linear}
 .pbar.ind i{width:35%;animation:ind 1.1s ease-in-out infinite}
@@ -1026,7 +1043,7 @@ body.fvon{overflow:hidden}
 </div></div>
 <div class="ov" id="vPromo" hidden role="dialog" aria-modal="true" aria-labelledby="prT"><div class="mb">
 <button class="ghost pclose" id="prX" type="button" aria-label="Tutup">&times;</button>
-<div class="d12" id="pr12" hidden><span>Promo spesial</span><b>12.12</b><i id="pr12H"></i></div>
+<div class="d12" id="pr12" hidden><u style="left:6%;animation-delay:-0s"></u><u style="left:17%;animation-delay:-2.1s"></u><u style="left:27%;animation-delay:-1.1s"></u><u style="left:38%;animation-delay:-3.2s"></u><u style="left:62%;animation-delay:-0.6s"></u><u style="left:72%;animation-delay:-2.7s"></u><u style="left:82%;animation-delay:-1.6s"></u><u style="left:93%;animation-delay:-3.5s"></u><em>Promo spesial</em><b role="img" aria-label="12.12"><span>1</span><span>2</span><span>.</span><span>1</span><span>2</span></b><i id="pr12H"></i></div>
 <span class="badge">Promo terbatas</span><h2 id="prT">Promo pembeli pertama</h2>
 <div class="pr"><s id="prOld" style="font-size:18px;color:var(--mut);font-weight:600"></s> <span id="prNow"></span> <small>/ sekali bayar</small></div>
 <ul><li class="ck">Pro seumur hidup, bayar sekali (selama website ini tersedia)</li><li class="ck">Video dan ayat tanpa batas</li><li class="ck">Tanpa watermark</li><li class="ck">Unggah latar, logo, dan video murotal sendiri</li><li class="ck">Bisa gabung grup WhatsApp khusus Pro</li></ul>
