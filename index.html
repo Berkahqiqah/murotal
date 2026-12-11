@@ -1036,7 +1036,7 @@ body.fvon{overflow:hidden}
 <p class="hint">Sebagai member Pro, kamu bisa bergabung ke grup WhatsApp khusus Pro. Kamu juga bisa membukanya lagi kapan saja lewat menu akun.</p>
 <a class="cta" id="gGo" href="#" target="_blank" rel="noopener">Gabung grup WhatsApp</a>
 <button class="ghost" id="gLater" type="button">Nanti saja</button></div></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.1/dist/umd/supabase.js"></script>
+<script src="/js/supabase.js"></script><script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.105.1/dist/umd/supabase.js"><\/script>')</script>
 <script>
 (()=>{
 const $=q=>document.querySelector(q),cv=$("#cv"),g=cv.getContext("2d");let W=720,H=1280;
@@ -1054,7 +1054,7 @@ let PRICE_TEXT=PRICE_BASE;
 const CONTACT_URL=WA_NUMBER?"https://wa.me/"+WA_NUMBER:"",GROUP_URL="https://chat.whatsapp.com/IsSmZNaY1nU7s9S2sZkwKw";/* WA_NUMBER contoh: "6281234567890". PAY_INFO contoh: "Transfer BCA 123456 a.n. Nama, atau QRIS" *//* contoh CONTACT_URL: "https://wa.me/628xxxxxxxxxx" */
 const sb=SUPABASE_URL&&SUPABASE_ANON_KEY&&window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
 const hashAuth=/access_token=/.test(location.hash)||/[?&]code=/.test(location.search),isRecovery=/type=recovery/.test(location.hash),isSignup=/type=signup/.test(location.hash),authErr=(/error_description=([^&]+)/.exec(location.search+location.hash)||[])[1];
-let user=null,tok="",devOK=false,view="",pendErr="";
+const LOCAL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname),NOSB=LOCAL?"Login belum dikonfigurasi.":"Sistem login gagal dimuat. Periksa koneksi internet, lalu muat ulang halaman ini.";let user=null,tok="",devOK=false,view="",pendErr="";
 /* ---------- affiliate: tangkap kode ?ref= ---------- */
 const REF_KEY="ar-ref",AFF_PCT=40;
 const refAt=()=>{try{return+localStorage.getItem(REF_KEY+"-at")||0}catch(e){return 0}};
@@ -2017,13 +2017,13 @@ if(v==="admin"&&!isAdmin()){location.hash=ok?"#app":"#masuk";return}
 if(v==="login"&&ok){location.hash="#app";return}
 if(v==="app"&&plan().t==="expired"){const p=plan();$("#xt").textContent=p.why+" sudah berakhir";$("#xp").textContent="Beli paket Pro untuk melanjutkan membuat video tanpa batas.";v="exp"}
 if(view==="app"&&v!=="app"){stopP();off=0}
-view=v;$("#vLand").hidden=v!=="land";$("#vLogin").hidden=v!=="login";$("#vApp").hidden=v!=="app";$("#vExp").hidden=v!=="exp";$("#vReset").hidden=v!=="reset";$("#vAdmin").hidden=v!=="admin";$("#affPill").hidden=v!=="app"||!sb;$("#dev").hidden=!!sb;if(v==="admin")adLoad();if(v==="app")setTimeout(grupMaybe,900);
+view=v;$("#vLand").hidden=v!=="land";$("#vLogin").hidden=v!=="login";$("#vApp").hidden=v!=="app";$("#vExp").hidden=v!=="exp";$("#vReset").hidden=v!=="reset";$("#vAdmin").hidden=v!=="admin";$("#affPill").hidden=v!=="app"||!sb;$("#dev").hidden=!!sb||!LOCAL;if(!sb&&!LOCAL&&v==="login")lm(NOSB,1);if(v==="admin")adLoad();if(v==="app")setTimeout(grupMaybe,900);
 if(v==="login")mode(h==="#daftar");if(v==="login"&&pendErr){lm(pendErr,1);pendErr=""}
 if(h==="#fitur"||h==="#harga"||h==="#solusi"||h==="#testimoni"||h==="#baru"||h==="#sosmed"){$("#vLand").hidden=false;$(h).scrollIntoView();return}
 window.scrollTo(0,0);if(v==="login")setTimeout(()=>$("#em").focus(),50)}
 window.addEventListener("hashchange",route);
 $("#lback").onclick=()=>{location.hash=""};
-$("#devgo").onclick=()=>{devOK=true;setUser(null);location.hash="#app"};
+$("#devgo").onclick=()=>{if(!LOCAL)return;devOK=true;setUser(null);location.hash="#app"};
 $("#xout").onclick=$("#out").onclick=async()=>{stopP();if(sb)await sb.auth.signOut();devOK=false;setUser(null);location.hash=""};
 let toastT=0;function toast(t,er){const e=$("#toast");e.textContent=t;e.classList.toggle("er",!!er);e.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove("on"),4200)}
 const fg=$("#vForgot");let fgTimer=0,fgEmail="";
@@ -2033,7 +2033,7 @@ function fgOpen(){fg.hidden=false;$("#fgForm").hidden=false;$("#fgOk").hidden=tr
 function fgClose(){fg.hidden=true;clearInterval(fgTimer)}
 function fgCool(n){clearInterval(fgTimer);const b=$("#fgRe");b.disabled=true;const tick=()=>{if(n<=0){clearInterval(fgTimer);b.disabled=false;b.textContent="Kirim ulang tautan";return}b.textContent="Kirim ulang dalam "+n+" detik";n--};tick();fgTimer=setInterval(tick,1000)}
 async function fgSend(em,btn,idle){
-if(!sb){fgMsg("Login belum dikonfigurasi.",1);return}
+if(!sb){fgMsg(NOSB,1);return}
 if(!/^\S+@\S+\.\S+$/.test(em)){fgMsg("Isi email yang valid dulu.",1);return}
 btn.disabled=true;btn.innerHTML='<span class="spin"></span>Mengirim tautan...';fgMsg("Menghubungi server, mohon tunggu...");
 let error=null;try{const r=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});error=r.error}catch(e){error=e}
@@ -2194,7 +2194,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!vv.hidden)vv.hidde
 $("#gIn").onclick=async()=>{if(!sb)return;const b=$("#gIn");b.disabled=true;$("#gTx").textContent="Membuka Google...";
 const{error}=await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname,queryParams:{prompt:"select_account"}}});
 if(error){b.disabled=false;$("#gTx").textContent="Lanjutkan dengan Google";lm("Gagal membuka Google: "+(error.message||"coba lagi."),1)}};
-$("#lf").onsubmit=async e=>{e.preventDefault();if(!sb){lm("Login belum dikonfigurasi.",1);return}
+$("#lf").onsubmit=async e=>{e.preventDefault();if(!sb){lm(NOSB,1);return}
 const em=$("#em").value.trim(),pw=$("#pw").value;if(!em||!pw){lm("Isi email dan kata sandi.",1);return}
 if(up&&pw.length<6){lm("Kata sandi minimal 6 karakter.",1);return}
 $("#lb").disabled=true;lm("Memeriksa...");
