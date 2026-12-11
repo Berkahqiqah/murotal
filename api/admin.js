@@ -194,6 +194,15 @@ async function metaPurchase(u, value, at) {
   } catch (e) { console.error("metaPurchase", e); return "Purchase GAGAL dikirim ke Meta: " + e.message; }
 }
 
+// Tandai pembelian yang sudah diterima Meta. Nilainya pro_at, jadi pembelian baru di akun yang sama tetap terkirim.
+async function markPurchase(u) {
+  const at = (u.app_metadata || {}).pro_at;
+  if (at) await setPlan(u.id, { pur_sent: at }).catch(() => {});
+}
+// Pembelian sebelum waktu ini sudah dikirim lewat tombol lama / saat approve, sebelum tanda pur_sent ada.
+const PUR_SINCE = Date.parse("2026-12-11T23:15:00Z");
+const purchaseSent = am => am.pur_sent === am.pro_at || Date.parse(am.pro_at) < PUR_SINCE;
+
 function makeCode(email) {
   let base = String(email || "").split("@")[0].replace(/[^a-z0-9]/gi, "").toUpperCase().slice(0, 6);
   if (base.length < 3) base = "AYAT";
@@ -274,15 +283,16 @@ module.exports = async (req, res) => {
       await markRequests("user_id=eq." + uid + "&status=eq.pending", "approved");
       const km = await createCommission(uid, b.promo ? PRICE_PROMO : PRICE_NORMAL);
       let mp = "";
-      if (!b.gratis) { try { const ur = await fetch(SB_URL + "/auth/v1/admin/users/" + uid, { headers: sh() }); if (ur.ok) mp = await metaPurchase(await ur.json(), b.promo ? PRICE_PROMO : PRICE_NORMAL); } catch (e) {} }
+      if (!b.gratis) { try { const ur = await fetch(SB_URL + "/auth/v1/admin/users/" + uid, { headers: sh() }); if (ur.ok) { const bu = await ur.json(); mp = await metaPurchase(bu, b.promo ? PRICE_PROMO : PRICE_NORMAL); if (/terkirim/.test(mp)) await markPurchase(bu); } } catch (e) {} }
       return out(200, { ok: true, komisi: km, meta: mp });
     }
     if (b.action === "meta_backfill") {
       if (!META_TOKEN) return out(400, { error: "META_TOKEN belum diisi." });
       const lim = Date.now() - 7 * 864e5 + 36e5;
-      const us = (await listUsers()).filter(u => { const am = u.app_metadata || {}; return planOf(u) === "pro" && am.pro_at && !am.no_komisi && Date.parse(am.pro_at) > lim; });
+      const buyers = (await listUsers()).filter(u => { const am = u.app_metadata || {}; return planOf(u) === "pro" && am.pro_at && !am.no_komisi && Date.parse(am.pro_at) > lim; });
+      const us = buyers.filter(u => !purchaseSent(u.app_metadata));
       let sent = 0, fail = 0, err = "";
-      for (const u of us) { const m = await metaPurchase(u, priceOf((u.app_metadata || {}).promo), u.app_metadata.pro_at); if (/terkirim/.test(m)) sent++; else { fail++; err = err || m; } }
+      for (const u of us) { const m = await metaPurchase(u, priceOf((u.app_metadata || {}).promo), u.app_metadata.pro_at); if (/terkirim/.test(m)) { sent++; await markPurchase(u); } else { fail++; err = err || m; } }
       const crypto = require("crypto"), H = s => crypto.createHash("sha256").update(String(s)).digest("hex");
       const regs = (await listUsers()).filter(u => !(u.app_metadata || {}).reg_sent && Date.parse(u.created_at) > lim);
       let rs = 0;
@@ -296,7 +306,7 @@ module.exports = async (req, res) => {
         if (r.ok) { rs += part.length; await Promise.all(part.map(u => setPlan(u.id, { reg_sent: true }).catch(() => {}))); }
         else { let m = ""; try { const j = await r.json(); m = (j.error && (j.error.error_user_msg || j.error.message)) || ""; } catch (e) {} err = err || ("Daftar: Meta " + r.status + ": " + m); }
       }
-      return out(200, { ok: true, total: us.length, sent, fail, err, reg_total: regs.length, reg_sent: rs });
+      return out(200, { ok: true, total: us.length, skip: buyers.length - us.length, sent, fail, err, reg_total: regs.length, reg_sent: rs });
     }
     if (b.action === "revoke") {
       if (!UUID.test(uid || "")) return out(400, { error: "user_id tidak valid." });
