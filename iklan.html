@@ -170,6 +170,8 @@ function srcUI(){
  if($("#clr"))$("#clr").onclick=()=>{ADS=[];SRC="";save();render()};
  if($("#mHow"))$("#mHow").onclick=()=>{$("#howBox").hidden=!$("#howBox").hidden};
  if($("#mLoad"))$("#mLoad").onclick=()=>loadMeta(true);
+ if(META&&!$("#mBf")){const bf=document.createElement("button");bf.id="mBf";bf.type="button";bf.className="g";bf.textContent="Kirim ulang Purchase ke Pixel (7 hari)";$("#src").appendChild(bf)}
+ if($("#mBf"))$("#mBf").onclick=async()=>{const b=$("#mBf");b.disabled=true;b.textContent="Mengirim...";try{const j=await api({action:"meta_backfill"});msg(j.fail?"Purchase: "+j.sent+" dari "+j.total+" terkirim. "+j.err:"Berhasil: "+j.sent+" Purchase (7 hari terakhir) terkirim ke Meta Pixel. Cek di Events Manager dalam ±20 menit.")}catch(e){msg(e.message)}b.disabled=false;b.textContent="Kirim ulang Purchase ke Pixel (7 hari)"};
 }
 function save(){try{localStorage.setItem("ar-ads",JSON.stringify({src:SRC,rows:ADS,at:Date.now()}))}catch(e){}}
 async function loadMeta(manual){const b=$("#mLoad");if(b){b.disabled=true;b.textContent="Mengambil data Meta..."}

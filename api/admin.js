@@ -177,18 +177,21 @@ async function metaInsights(since, until, level) {
 }
 // Kirim event Purchase ke pixel lewat Conversions API saat Pro disetujui, supaya Meta tahu iklan mana yang menghasilkan pembeli.
 // Email dikirim dalam bentuk hash SHA-256 (aturan Meta), tidak pernah teks asli.
-async function metaPurchase(u, value) {
+async function metaPurchase(u, value, at) {
   if (!META_TOKEN || !u || !value) return "";
   try {
     const crypto = require("crypto");
     const em = crypto.createHash("sha256").update(String(u.email || "").trim().toLowerCase()).digest("hex");
-    const ev = { event_name: "Purchase", event_time: Math.floor(Date.now() / 1000), event_id: "pro-" + u.id,
+    const ev = { event_name: "Purchase", event_time: Math.floor((at ? Date.parse(at) : Date.now()) / 1000), event_id: "pro-" + u.id,
       action_source: "website", event_source_url: SITE, user_data: { em: [em], external_id: [crypto.createHash("sha256").update(u.id).digest("hex")] },
       custom_data: { currency: "IDR", value, content_name: "Ayat Reels Pro" } };
     const r = await fetch("https://graph.facebook.com/" + META_VER + "/" + META_PIXEL + "/events?access_token=" + encodeURIComponent(META_TOKEN),
       { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ data: [ev] }) });
-    return r.ok ? "Purchase terkirim ke Meta Pixel" : "Purchase gagal dikirim ke Meta (" + r.status + ")";
-  } catch (e) { return ""; }
+    if (r.ok) return "Purchase terkirim ke Meta Pixel";
+    let em2 = ""; try { const j = await r.json(); em2 = (j.error && (j.error.error_user_msg || j.error.message)) || ""; } catch (e) {}
+    console.error("metaPurchase", r.status, em2);
+    return "Purchase GAGAL dikirim ke Meta (" + r.status + "): " + em2;
+  } catch (e) { console.error("metaPurchase", e); return "Purchase GAGAL dikirim ke Meta: " + e.message; }
 }
 
 function makeCode(email) {
@@ -273,6 +276,14 @@ module.exports = async (req, res) => {
       let mp = "";
       if (!b.gratis) { try { const ur = await fetch(SB_URL + "/auth/v1/admin/users/" + uid, { headers: sh() }); if (ur.ok) mp = await metaPurchase(await ur.json(), b.promo ? PRICE_PROMO : PRICE_NORMAL); } catch (e) {} }
       return out(200, { ok: true, komisi: km, meta: mp });
+    }
+    if (b.action === "meta_backfill") {
+      if (!META_TOKEN) return out(400, { error: "META_TOKEN belum diisi." });
+      const lim = Date.now() - 7 * 864e5 + 36e5;
+      const us = (await listUsers()).filter(u => { const am = u.app_metadata || {}; return planOf(u) === "pro" && am.pro_at && !am.no_komisi && Date.parse(am.pro_at) > lim; });
+      let sent = 0, fail = 0, err = "";
+      for (const u of us) { const m = await metaPurchase(u, priceOf((u.app_metadata || {}).promo), u.app_metadata.pro_at); if (/terkirim/.test(m)) sent++; else { fail++; err = err || m; } }
+      return out(200, { ok: true, total: us.length, sent, fail, err });
     }
     if (b.action === "revoke") {
       if (!UUID.test(uid || "")) return out(400, { error: "user_id tidak valid." });
