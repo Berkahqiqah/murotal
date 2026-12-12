@@ -958,7 +958,7 @@ body.fvon{overflow:hidden}
 <div class="cvm"><label><input type="radio" name="cvM" value="auto"> Dari video + judul</label><label><input type="radio" name="cvM" value="img"> Gambar sendiri</label></div>
 <div id="cvI" hidden><button class="ghost sm" id="cvPick" type="button">Pilih gambar cover</button><input type="file" id="cvF" accept="image/*" hidden><p class="note" style="margin-top:6px">Ukuran ideal 1080x1920 (9:16). Gambar lain dipotong otomatis supaya penuh.</p></div>
 <div class="fld" style="margin-top:12px"><label for="cvT">Judul cover</label><input id="cvT" type="text" maxlength="80" autocomplete="off"></div>
-<div class="fld" style="margin-top:12px"><label for="cvS">Teks kecil di bawah judul</label><input id="cvS" type="text" maxlength="60" autocomplete="off"></div>
+<div class="fld" style="margin-top:12px"><label for="cvS">Teks kecil di bawah judul</label><input id="cvS" type="text" maxlength="160" autocomplete="off"></div>
 <p class="note" style="margin-top:6px">Beri tanda bintang untuk kata berwarna emas, contoh: Hati yang *tenang*. Untuk gambar sendiri, kosongkan judul kalau tidak ingin ada tulisan.</p>
 <div class="fld" style="margin-top:12px"><label for="cvD">Lama cover tampil</label><select id="cvD"><option value="0.5">Sekilas, 0,5 detik (disarankan)</option><option value="1">1 detik</option><option value="2">2 detik</option><option value="3">3 detik</option></select></div>
 <div class="act" style="margin-top:10px"><button class="ghost sm" id="cvSave" type="button">Simpan cover (JPG)</button></div>
@@ -1728,11 +1728,15 @@ function coverDraw(){const Ld=W>H;g.save();g.globalAlpha=1;g.shadowBlur=0;
  g.textBaseline="alphabetic";g.direction="ltr";
  const sn=CV.mode!=="img"&&!cTxt(CV.title)&&cur&&cur();if(sn){g.textAlign="center";g.direction="rtl";g.font="400 "+(Ld?54:74)+"px Amiri,serif";g.fillStyle="#e2b552";g.shadowColor="rgba(226,181,82,.45)";g.shadowBlur=22;g.fillText(sn.name,W/2,H*.5-(Ld?110:190));g.direction="ltr";g.shadowBlur=0}
  const fs=Ld?64:84,mw=W*(Ld?.7:.86),tk=cardTok(tt);let f2=fs;g.font="900 "+f2+"px "+SF;
- const wrap=()=>{const sp=g.measureText(" ").width,L=[];let c=[],cw=0;tk.forEach(k=>{k.wd=g.measureText(k.w).width;const add=(c.length&&!k.glue?sp:0)+k.wd;if(k.glue&&c.length){c.push(k);cw+=add;return}if(cw+add>mw&&c.length){L.push({t:c,w:cw});c=[k];cw=k.wd}else{c.push(k);cw+=add}});if(c.length)L.push({t:c,w:cw});return{L,sp}};
- let r=wrap();while(r.L.length>4&&f2>36){f2-=6;g.font="900 "+f2+"px "+SF;r=wrap()}
- const lh=f2*1.18,y0=H*.5-(r.L.length-1)*lh/2+f2*.33-(sb?f2*.35:0);g.textAlign="left";
+ const wT=()=>{const sp=g.measureText(" ").width,L=[];let c=[],cw=0;tk.forEach(k=>{k.wd=g.measureText(k.w).width;const add=(c.length&&!k.glue?sp:0)+k.wd;if(k.glue&&c.length){c.push(k);cw+=add;return}if(cw+add>mw&&c.length){L.push({t:c,w:cw});c=[k];cw=k.wd}else{c.push(k);cw+=add}});if(c.length)L.push({t:c,w:cw});return{L,sp}};
+ let r=wT();while((r.L.length>4||r.L.some(l=>l.w>mw))&&f2>36){f2-=6;g.font="900 "+f2+"px "+SF;r=wT()}
+ /* teks kecil: turun baris otomatis, baris dibuat seimbang, huruf mengecil hanya kalau lebih dari 4 baris */
+ let s2=Math.round(f2*.42),SL=[];const sT=cTxt(sb);if(sT){const sw=w=>wrap(sT,"700 "+s2+"px "+SF,"ltr",w),big=()=>SL.length>4||SL.some(l=>g.measureText(l).width>mw);SL=sw(mw);while(big()&&s2>20){s2-=2;SL=sw(mw)}
+  if(SL.length>1){const n=SL.length;for(let w=mw-12;w>mw*.4;w-=12){const q=sw(w);if(q.length>n||q.some(l=>g.measureText(l).width>w))break;SL=q}}}
+ const sl=s2*1.4;g.font="900 "+f2+"px "+SF;g.direction="ltr";
+ const lh=f2*1.18,y0=H*.5-(r.L.length-1)*lh/2+f2*.33-(sT?f2*.35+(SL.length-1)*sl/2:0);g.textAlign="left";
  r.L.forEach((l,li)=>{let xx=W/2-l.w/2;l.t.forEach((k,ki)=>{if(k.glue&&ki)xx-=r.sp;g.fillStyle=k.gd?(S.cH||"#ffc94d"):"#ffffff";g.shadowColor=k.gd?"rgba(255,201,77,.6)":"rgba(0,0,0,.7)";g.shadowBlur=k.gd?26:16;g.fillText(k.w,xx,y0+li*lh);xx+=k.wd+r.sp})});
- if(sb){g.textAlign="center";g.shadowBlur=10;g.shadowColor="rgba(0,0,0,.7)";g.fillStyle="#f3e6c4";g.font="700 "+Math.round(f2*.42)+"px "+SF;g.fillText(cTxt(sb),W/2,y0+(r.L.length-1)*lh+f2*.95)}
+ if(sT){g.textAlign="center";g.shadowBlur=10;g.shadowColor="rgba(0,0,0,.7)";g.fillStyle="#f3e6c4";g.font="700 "+s2+"px "+SF;SL.forEach((l,i)=>g.fillText(l,W/2,y0+(r.L.length-1)*lh+f2*.95+i*sl))}
  g.restore();drawLogo();g.textAlign="center"}
 function cvDirty(){if(ready){stopP();ready=false;CIN=COUT=CVD=0;CTL=[]}}
 function cvShow(){if(ready&&!playing&&CVD){coverDraw()}}
