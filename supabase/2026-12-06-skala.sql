@@ -39,6 +39,8 @@ create policy "pro_requests lihat sendiri" on public.pro_requests
 revoke all on public.pro_requests from anon;
 grant select, insert on public.pro_requests to authenticated;
 -- update/delete hanya lewat server (service role), yang selalu melewati RLS.
+-- Izin tabel tetap harus diberikan: melewati RLS tidak sama dengan punya hak akses.
+grant select, insert, update, delete on public.pro_requests to service_role;
 
 -- ---------------------------------------------------------------------------
 -- 2. Fungsi hitung cepat untuk server (menggantikan membaca SEMUA user

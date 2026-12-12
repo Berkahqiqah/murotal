@@ -107,7 +107,10 @@ async function markRequests(filter, status) {
     method: "PATCH", headers: sh({ Prefer: "return=minimal" }),
     body: JSON.stringify({ status, handled_at: new Date().toISOString() })
   });
-  if (!r.ok) throw new Error("Gagal memperbarui pengajuan (" + r.status + ").");
+  if (!r.ok) {
+    let m = ""; try { m = (await r.json()).message || ""; } catch (e) {}
+    throw new Error("Gagal memperbarui pengajuan (" + r.status + (m ? ": " + m : "") + ").");
+  }
 }
 
 
@@ -280,11 +283,14 @@ module.exports = async (req, res) => {
         if (sold >= QUOTA) return out(409, { error: "Slot promo sudah habis. Hilangkan centang promo lalu coba lagi." });
       }
       await setPlan(uid, { plan: "pro", pro_until: null, promo: b.promo ? PROMO_TAG : null, no_komisi: b.gratis ? true : null, pro_at: new Date().toISOString() });
-      await markRequests("user_id=eq." + uid + "&status=eq.pending", "approved");
+      // Akun sudah Pro di titik ini: gagal menandai pengajuan tidak boleh menghentikan komisi & Purchase.
+      let warn = "";
+      try { await markRequests("user_id=eq." + uid + "&status=eq.pending", "approved"); }
+      catch (e) { warn = e.message || "Gagal memperbarui pengajuan."; console.error("approve markRequests", warn); }
       const km = await createCommission(uid, b.promo ? PRICE_PROMO : PRICE_NORMAL);
       let mp = "";
       if (!b.gratis) { try { const ur = await fetch(SB_URL + "/auth/v1/admin/users/" + uid, { headers: sh() }); if (ur.ok) { const bu = await ur.json(); mp = await metaPurchase(bu, b.promo ? PRICE_PROMO : PRICE_NORMAL); if (/terkirim/.test(mp)) await markPurchase(bu); } } catch (e) {} }
-      return out(200, { ok: true, komisi: km, meta: mp });
+      return out(200, { ok: true, komisi: km, meta: mp, warn });
     }
     if (b.action === "meta_backfill") {
       if (!META_TOKEN) return out(400, { error: "META_TOKEN belum diisi." });

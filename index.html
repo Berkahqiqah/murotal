@@ -2177,7 +2177,7 @@ $("#adRf").onclick=adLoad;$("#adBack").onclick=()=>{location.hash="#app"};$("#ad
 $("#mAdmin").onclick=()=>{closeMenu();location.hash="#admin"};
 $("#adList").onclick=async e=>{const b=e.target.closest("button[data-a]");if(!b)return;const a=b.dataset.a,L={aff_sync:"Hitung ulang dan catat komisi yang belum tercatat",aff_approve:"Setujui affiliate ",aff_reject:"Tolak affiliate ",aff_pay:"Tandai komisi sudah dibayar ke ",approve:"Setujui Pro untuk ",reject:"Tolak pengajuan dari ",grant:"Jadikan Pro: ",revoke:"Cabut Pro dari "};
 if(!confirm(L[a]+(b.dataset.e||"")+"?"))return;b.disabled=true;
-try{const j=await adApi({action:a,user_id:b.dataset.u,request_id:b.dataset.r,aff_id:b.dataset.i,promo:$("#adPromo").checked,gratis:$("#adFree").checked});toast("Berhasil."+(j&&j.komisi?" Affiliate: "+j.komisi:"")+(j&&j.meta?" "+j.meta:""),!!(j&&/GAGAL/.test(j.meta||"")));await adLoad()}catch(x){toast(x.message,1);b.disabled=false}};
+try{const j=await adApi({action:a,user_id:b.dataset.u,request_id:b.dataset.r,aff_id:b.dataset.i,promo:$("#adPromo").checked,gratis:$("#adFree").checked});toast("Berhasil."+(j&&j.komisi?" Affiliate: "+j.komisi:"")+(j&&j.meta?" "+j.meta:"")+(j&&j.warn?" Catatan: "+j.warn:""),!!(j&&(j.warn||/GAGAL/.test(j.meta||""))));await adLoad()}catch(x){toast(x.message,1);b.disabled=false}};
 /* ---------- affiliate (sisi pengguna) ---------- */
 const rpF=n=>"Rp"+Number(n||0).toLocaleString("id-ID");let affD=null;
 async function affLoad(){const b=$("#affBody");if(!sb||!user){b.innerHTML='<p class="hint">Masuk dulu untuk bergabung.</p>';return}
