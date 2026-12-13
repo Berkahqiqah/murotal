@@ -16,16 +16,14 @@ Tanpa kunci ini web tetap jalan, tetapi halaman admin dan laporan pendaftaran ke
 ## 2. Uji di alamat sementara
 Login dengan email dan kata sandi (login Google baru jalan di domain asli), buat satu video, buka `/iklan`.
 
-## 3. Pindah domain (malam, saat sepi)
-1. Cloudflare > Add a domain > `ayatreels.biz.id` > Free.
-2. Pastikan catatan DNS ini ikut tersalin: A `@` 216.198.79.1 (DNS only), CNAME `www` cname.vercel-dns.com (DNS only), TXT `google-site-verification=...`, dan catatan lain yang ada di panel DomaiNesia.
-3. DomaiNesia > domain > Nameserver: ganti dengan dua nameserver dari Cloudflare. Selama menunggu, web tetap dilayani Vercel.
-4. Setelah status domain Active: hapus catatan A `@`, lalu Workers & Pages > ayatreels > Settings > Domains & Routes > Add > Custom domain > `ayatreels.biz.id`.
-5. Rules > Redirect Rules: `www.ayatreels.biz.id/*` ke `https://ayatreels.biz.id/$1` (301). Catatan `www` diubah ke Proxied.
-6. Cek: buka web, login Google, buat video, admin, dashboard bisnis.
+## 3. Domain (sudah pindah 13 Desember 2026)
+- Nameserver di DomaiNesia menunjuk ke Cloudflare.
+- DNS: A `@` 216.198.79.1 (Proxied), CNAME `www` cname.vercel-dns.com (Proxied), TXT verifikasi Google.
+- Worker dipasang lewat **Route** `ayatreels.biz.id/*` (Workers & Pages > ayatreels > Domains), mode **Fail open**: kalau jatah harian Worker habis, permintaan diteruskan ke Vercel. Jangan menaruh `routes` di `wrangler.jsonc`, karena Route diatur dari dasbor.
+- SSL/TLS: mode Full, Always Use HTTPS menyala. Redirect Rules: `www` ke domain utama (301).
 
-Kalau ada masalah: hapus Custom domain, pasang lagi catatan A `@` 216.198.79.1 (DNS only). Web kembali ke Vercel.
+Kalau ada masalah: ubah catatan A `@` menjadi DNS only. Web kembali ke Vercel.
 
 ## 4. Setelah pindah
-- Jangan hapus proyek `murotal` di Vercel: link lama murotal-one.vercel.app dialihkan dari sana.
-- Tayangkan perubahan dengan `npx wrangler deploy`, atau sambungkan GitHub di Settings > Build (root directory `cloudflare`).
+- Jangan hapus proyek `murotal` di Vercel: link lama murotal-one.vercel.app dialihkan dari sana, dan proyek itu juga cadangan.
+- Tayangkan manual kalau perlu: `npx wrangler deploy` di folder `cloudflare`.
