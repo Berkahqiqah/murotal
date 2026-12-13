@@ -2,3 +2,7 @@ UthmanicHafs1Ver18.ttf
 (c) King Fahd Glorious Quran Printing Complex (KFGQPC), Madinah. https://qurancomplex.gov.sa
 Boleh dipakai, disalin, dan disebarkan gratis. Tidak boleh dijual, diubah, atau dikonversi.
 File di folder ini adalah file asli, tanpa perubahan. Teks lisensi lengkap tertanam di dalam font.
+
+LPMQ-IsepMisbah.woff2 dan LPMQ-IsepMisbah.ttf
+(c) 2018 Lajnah Pentashihan Mushaf Al-Quran (LPMQ), Kementerian Agama RI. Perancang: H. Isep Misbah, MA. https://lajnah.kemenag.go.id
+File asli dari https://quran.kemenag.go.id, tanpa perubahan. Tidak ada teks lisensi di dalam font.
