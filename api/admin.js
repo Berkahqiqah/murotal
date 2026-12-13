@@ -360,13 +360,16 @@ return out(200, { sales, signups: users.map(u => u.created_at), signup_src: user
 }
 // Dashboard bisnis (repo ayatreels-dashboard): strategi, jadwal, bisnis model, eksperimen.
 if (b.action === "dash_get") {
-  const r = await rest("biz_docs?select=key,data,updated_at");
+  // Jadwal konten disimpan per pekan (konten_YYYYMMDD) dan hanya dikirim bila diminta, supaya dashboard tetap ringan.
+  const keys = Array.isArray(b.keys) ? b.keys.filter(k => typeof k === "string" && /^[a-z][a-z0-9_]{1,30}$/.test(k)).slice(0, 8) : null;
+  if (keys && !keys.length) return out(400, { error: "Jenis catatan tidak dikenal." });
+  const r = await rest("biz_docs?select=key,data,updated_at&key=" + (keys ? "in.(" + keys.join(",") + ")" : "not.like.konten_*"));
   if (!r.ok) throw new Error("Gagal membaca catatan dashboard (" + r.status + ").");
   const docs = {}; (await r.json()).forEach(d => { docs[d.key] = { data: d.data, at: d.updated_at }; });
   return out(200, { docs });
 }
 if (b.action === "dash_set") {
-  if (!["strategi", "jadwal", "bisnis", "eksperimen", "target"].includes(b.key)) return out(400, { error: "Jenis catatan tidak dikenal." });
+  if (!["strategi", "jadwal", "bisnis", "eksperimen", "target"].includes(b.key) && !/^konten_20\d{6}$/.test(b.key || "")) return out(400, { error: "Jenis catatan tidak dikenal." });
   if (!b.data || typeof b.data !== "object" || JSON.stringify(b.data).length > 200000) return out(400, { error: "Isi catatan tidak valid atau terlalu besar." });
   // Tolak jika perangkat lain sudah menyimpan versi yang lebih baru.
   const cr = await rest("biz_docs?select=data,updated_at&key=eq." + b.key);
