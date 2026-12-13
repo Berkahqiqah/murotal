@@ -51,6 +51,9 @@ function planOf(u) {
   return "trial";
 }
 
+// Asal iklan akun: kode ?iklan= saat daftar (lihat api/daftar.js), atau "fb" jika hanya ada jejak klik Facebook/IG.
+const srcOf = u => { const am = u.app_metadata || {}; return am.src || ((am.mx || {}).fbc ? "fb" : null); };
+
 // Panggil fungsi SQL (lihat supabase/2026-12-06-skala.sql). null = fungsi belum dibuat / gagal.
 async function rpc(name, args) {
   try {
@@ -351,9 +354,9 @@ const sales = users.filter(u => planOf(u) === "pro").map(u => {
 const am = u.app_metadata || {}, gratis = !!am.no_komisi;
 const price = gratis ? 0 : priceOf(am.promo);
 const date = am.pro_at || handled[u.id] || u.created_at;
-return { id: u.id, email: u.email, date, signup: u.created_at, est: !am.pro_at && !handled[u.id], price, gratis, promo: am.promo || null, ref: (u.user_metadata || {}).ref || null, komisi: comOf[u.id] || 0 };
+return { id: u.id, email: u.email, date, signup: u.created_at, est: !am.pro_at && !handled[u.id], price, gratis, promo: am.promo || null, ref: (u.user_metadata || {}).ref || null, src: srcOf(u), komisi: comOf[u.id] || 0 };
 }).sort((a, c) => new Date(c.date) - new Date(a.date));
-return out(200, { sales, signups: users.map(u => u.created_at), meta: !!META_TOKEN });
+return out(200, { sales, signups: users.map(u => u.created_at), signup_src: users.map(srcOf), meta: !!META_TOKEN });
 }
 if (b.action === "set_pro_at") {
   if (!UUID.test(uid || "")) return out(400, { error: "user_id tidak valid." });

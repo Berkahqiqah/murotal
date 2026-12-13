@@ -108,6 +108,8 @@ td input[type=date]{min-height:32px;padding:3px 6px;font-size:13px}
 
 <h2>Per kampanye / iklan</h2><p class="h2s" id="tadS"></p><div class="card sc"><table id="tad"></table></div>
 
+<h2>Asal pendaftar dan closing</h2><p class="h2s">Dicatat sendiri oleh web dari kode di link iklan, tidak bergantung pada Meta. Pendaftar dihitung dari tanggal daftar, closing dari tanggal disetujui.</p><div class="card sc"><table id="tsrc"></table></div>
+
 <h2>Daftar closing</h2><p class="h2s">Tanggal bertanda <span class="tag w">perkiraan</span> belum tercatat dari tombol Setujui (data lama), jadi memakai tanggal daftar. Ubah tanggalnya jika salah, otomatis tersimpan.</p>
 <div class="card sc"><table id="tsl"></table></div>
 <p class="note" style="margin-top:14px">Closing mencakup semua pembeli Pro di periode itu (iklan, organik, affiliate). Kolom "Pembelian (Pixel)" dari Meta menunjukkan pembelian yang Meta kaitkan ke iklan.</p>
@@ -122,7 +124,7 @@ const wib=d=>new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jakarta"}).format(n
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const TODAY=wib(Date.now()),addD=(d,n)=>{const t=new Date(d+"T00:00:00Z");t.setUTCDate(t.getUTCDate()+n);return t.toISOString().slice(0,10)};
 const fmtD=d=>new Intl.DateTimeFormat("id-ID",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}).format(new Date(d+"T00:00:00Z"));
-let SALES=[],ADS=[],SIGN=[],SRC="",META=false,TOK="";
+let SALES=[],ADS=[],SIGN=[],SIGNS=[],SRC="",META=false,TOK="";
 function msg(t){const m=$("#msg");m.textContent=t;m.style.display=t?"block":"none"}
 const api=async(body)=>{const r=await fetch("/api/admin",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+TOK},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||"Gagal ("+r.status+")");return j};
 
@@ -185,6 +187,11 @@ function quick(q){let a,b=TODAY;if(q==="0")a=TODAY;else if(q==="m")a=TODAY.slice
 
 /* ---------- hitung ---------- */
 const sum=(a,f)=>a.reduce((t,x)=>t+(f(x)||0),0);
+/* kode di link iklan (?iklan=kode) -> [label, nama iklan persis di Ads Manager] */
+const IKLAN={"a-sales":["Iklan A (Sales)","Iklan A - Manual vs Ayat Reels (Sales)"],"a-traffic":["Iklan A (Traffic)","Iklan A - Manual vs Ayat Reels"],"b-traffic":["Iklan B (Traffic)","Iklan B - Amal Jariyah"],"c-traffic":["Iklan C (Traffic)","Iklan C - Hasil Dulu"],"1klik":["1 Klik (Traffic)","New Traffic Ad"],fb:["Facebook/IG tanpa kode",""]};
+const SRC_SINCE=Date.parse("2026-12-13T04:15:00Z"); /* akun sebelum ini belum punya catatan asal */
+const srcKey=(c,signup)=>c||(Date.parse(signup)<SRC_SINCE?"~lama":"~lain");
+const srcName=k=>k==="~lama"?"Sebelum pelacakan aktif":k==="~lain"?"Langsung / lainnya":(IKLAN[k]||[k])[0];
 const PROMO={early4:"promo 25rb",early3:"promo 35rb",early2:"promo 25rb",early:"promo awal"};
 function render(){
  srcUI();
@@ -264,8 +271,12 @@ function render(){
  $("#tadS").textContent=meta?"Daftar, klik beli, dan pembelian di sini adalah event Pixel yang Meta kaitkan ke tiap iklan.":"";
  $("#tad").innerHTML=`<tr><th>Nama</th><th>Biaya</th><th>Impresi</th><th>CPM</th>${clk?"<th>Klik</th><th>CTR</th>":""}<th>Kunjungan</th><th>Biaya/kunjungan</th>${meta?"<th>Daftar (Pixel)</th><th>Klik beli (Pixel)</th><th>Pembelian (Pixel)</th>":""}</tr>`
   +(Object.values(g).filter(o=>o.spend>0||o.imp>0).sort((a,b)=>b.spend-a.spend).map(o=>`<tr><td>${esc(o.n)}</td><td>${rp(o.spend)}</td><td>${nf(o.imp)}</td><td>${o.imp?rp(o.spend/o.imp*1000):"-"}</td>${clk?`<td>${nf(o.clk)}</td><td>${pc(o.clk,o.imp)}</td>`:""}<td>${nf(o.lpv)}</td><td>${o.lpv?rp(o.spend/o.lpv):"-"}</td>${meta?`<td>${nf(o.reg)}</td><td>${nf(o.buy)}</td><td>${nf(o.pur)}</td>`:""}</tr>`).join("")||`<tr><td colspan="9" class="mut">Belum ada data iklan di periode ini.</td></tr>`);
+ // asal pendaftar & closing
+ const A={},as=k=>A[k]||(A[k]={k,sg:0,n:0,rev:0});
+ SIGNS.forEach(s=>{if(inR(s.d))as(srcKey(s.src,s.at)).sg++});paid.forEach(s=>{const o=as(srcKey(s.src,s.signup));o.n++;o.rev+=s.price});
+ $("#tsrc").innerHTML="<tr><th>Asal</th><th>Daftar</th><th>Closing</th><th>Omzet</th><th>Biaya iklan</th><th>Biaya/closing</th></tr>"+(Object.values(A).sort((a,b)=>(a.k[0]==="~")-(b.k[0]==="~")||b.n-a.n||b.sg-a.sg).map(o=>{const nm=(IKLAN[o.k]||[])[1],c=nm?sum(ads.filter(a=>a.ad===nm),a=>a.spend):0;return`<tr><td>${esc(srcName(o.k))}</td><td>${nf(o.sg)}</td><td>${nf(o.n)}</td><td>${rp(o.rev)}</td><td>${c?rp(c):"-"}</td><td>${c&&o.n?rp(c/o.n):"-"}</td></tr>`}).join("")||'<tr><td colspan="6" class="mut">Belum ada pendaftar di periode ini.</td></tr>');
  // closing
- $("#tsl").innerHTML="<tr><th>Email</th><th>Tanggal closing</th><th>Daftar</th><th>Harga</th><th>Komisi</th><th>Jenis</th></tr>"+(sales.map(s=>`<tr><td>${esc(s.email)}</td><td><span class="po">${fmtD(s.d)}</span><input type="date" data-id="${esc(s.id)}" value="${s.d}" max="${TODAY}" aria-label="Ubah tanggal closing"> ${s.est?'<span class="tag w">perkiraan</span>':""}</td><td class="mut">${fmtD(s.su)}</td><td>${s.gratis?"gratis":rp(s.price)}</td><td>${s.komisi?rp(s.komisi):"-"}</td><td style="text-align:left">${s.gratis?"hadiah":PROMO[s.promo]||"normal"}${s.ref?' <span class="tag">affiliate '+esc(s.ref)+"</span>":""}</td></tr>`).join("")||`<tr><td colspan="6" class="mut">Belum ada closing di periode ini.</td></tr>`);
+ $("#tsl").innerHTML="<tr><th>Email</th><th>Tanggal closing</th><th>Daftar</th><th>Harga</th><th>Komisi</th><th>Jenis</th><th>Asal</th></tr>"+(sales.map(s=>`<tr><td>${esc(s.email)}</td><td><span class="po">${fmtD(s.d)}</span><input type="date" data-id="${esc(s.id)}" value="${s.d}" max="${TODAY}" aria-label="Ubah tanggal closing"> ${s.est?'<span class="tag w">perkiraan</span>':""}</td><td class="mut">${fmtD(s.su)}</td><td>${s.gratis?"gratis":rp(s.price)}</td><td>${s.komisi?rp(s.komisi):"-"}</td><td style="text-align:left">${s.gratis?"hadiah":PROMO[s.promo]||"normal"}${s.ref?' <span class="tag">affiliate '+esc(s.ref)+"</span>":""}</td><td style="text-align:left">${esc(srcName(srcKey(s.src,s.signup)))}</td></tr>`).join("")||`<tr><td colspan="7" class="mut">Belum ada closing di periode ini.</td></tr>`);
 }
 
 async function start(){
@@ -273,7 +284,7 @@ async function start(){
  const sb=supabase.createClient(SB_URL,SB_KEY);const{data}=await sb.auth.getSession();TOK=data&&data.session&&data.session.access_token;
  if(!TOK){msg("Belum masuk. Buka halaman utama, masuk dengan akun admin, lalu buka halaman ini lagi.");return}
  let j;try{j=await api({action:"ads_overview"})}catch(e){msg(e.message);return}
- msg("");META=!!j.meta;SALES=(j.sales||[]).map(s=>Object.assign(s,{d:wib(s.date),su:wib(s.signup||s.date)}));SIGN=(j.signups||[]).map(wib);
+ msg("");META=!!j.meta;SALES=(j.sales||[]).map(s=>Object.assign(s,{d:wib(s.date),su:wib(s.signup||s.date)}));SIGN=(j.signups||[]).map(wib);SIGNS=(j.signups||[]).map((at,i)=>({at,d:wib(at),src:(j.signup_src||[])[i]||null}));
  try{const sv=JSON.parse(localStorage.getItem("ar-ads")||"null");if(Array.isArray(sv)){ADS=sv;SRC="csv"}else if(sv&&sv.rows){ADS=sv.rows;SRC=sv.src||"csv"}}catch(e){}
  if(ADS.length&&SRC==="csv"&&!ADS.some(a=>"lpv" in a))ADS=[];
  let cf=localStorage.getItem("ar-ads-cf");$("#cf").value=cf==null?"Ayat Reels":cf;

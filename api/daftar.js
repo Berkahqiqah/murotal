@@ -33,9 +33,13 @@ module.exports = async (req, res) => {
     if (am.reg_sent) return out(200, { ok: true, skip: "sudah" });
     const created = Date.parse(u.created_at);
     if (!(Date.now() - created < WINDOW)) return out(200, { ok: true, skip: "lama" });
-    if (!META_TOKEN || !SERVICE) return out(200, { ok: true, skip: "belum diatur" });
+    if (!SERVICE) return out(200, { ok: true, skip: "belum diatur" });
 
     const b = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
+    // Asal iklan (?iklan=kode). Disimpan sebelum memanggil Meta supaya tidak hilang kalau Meta gagal.
+    const src = [b.src, (u.user_metadata || {}).src].map(x => String(x || "").toLowerCase()).find(x => /^[a-z0-9][a-z0-9_-]{1,39}$/.test(x));
+    if (src && !am.src) await fetch(SB_URL + "/auth/v1/admin/users/" + u.id, { method: "PUT", headers: sh(), body: JSON.stringify({ app_metadata: { src } }) }).catch(() => {});
+    if (!META_TOKEN) return out(200, { ok: true, skip: "belum diatur" });
     const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim();
     const ua = String(req.headers["user-agent"] || "").slice(0, 400);
     const fbp = cookie(req, "_fbp"), fbc = cookie(req, "_fbc") || (b.fbc && /^fb\.1\.\d+\./.test(b.fbc) ? String(b.fbc).slice(0, 300) : "");

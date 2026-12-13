@@ -1102,6 +1102,14 @@ const refCode=()=>{try{const c=localStorage.getItem(REF_KEY)||"",at=refAt();retu
 const sk="ar-rc:"+p;if(sessionStorage.getItem(sk))return;sessionStorage.setItem(sk,"1");
 if(sb)Promise.resolve(sb.from("aff_clicks").insert({code:p,vid:localStorage.getItem("ar-vid")||""})).then(()=>{},()=>{})}catch(e){}})();
 
+/* ---------- asal iklan: tangkap kode ?iklan= (atau fbclid tanpa kode) ---------- */
+const SRC_KEY="ar-src";
+(function(){try{const q=new URLSearchParams(location.search),c=(q.get("iklan")||"").toLowerCase(),ok=/^[a-z0-9][a-z0-9_-]{1,39}$/.test(c);if(!ok&&!q.get("fbclid"))return;
+if(!ok&&adSrc())return;/* klik Facebook tanpa kode tidak menimpa kode iklan yang masih berlaku */
+localStorage.setItem(SRC_KEY,JSON.stringify({c:ok?c:"fb",t:Date.now()}))}catch(e){}})();
+/* berlaku 7 hari; made = waktu akun dibuat, klik sesudah akun ada tidak dihitung */
+function adSrc(made){try{const o=JSON.parse(localStorage.getItem("ar-src")||"null");return o&&o.c&&Date.now()-o.t<7*864e5&&(!made||o.t<made+6e5)?o.c:""}catch(e){return""}}
+
 const S={th:0,qari:0,dim:.35,ar:"9:16",mode:"qari",oDim:.3,oFit:"cover",oQ:""},M={el:null,v:false,on:false,url:"",name:""};
 const O={el:null,vbuf:null,abuf:null,url:"",name:"",aname:"",size:0,rows:[],map:new Map()};let OM=[],syncing=false,lastHi=-2;const PHC=new Map();let oUnit="frasa",ptr=0,ptrH=[];
 let surahs=[],txt={},bufs={},segs=[],total=0,ready=false;const TS={},TE={};
@@ -2051,7 +2059,7 @@ $("#hiText").textContent=p.t==="pro"?"Pro aktif: tanpa watermark, bisa unggah la
 $("#hiUp").hidden=p.t!=="trial";$("#hiUp").parentNode.hidden=p.t!=="trial";$("#hiUp").textContent="Upgrade ke Pro, "+PRICE_TEXT.split(" /")[0]}
 $("#hiUp").onclick=e=>{e.stopPropagation();openPro()};
 $("#hiX").onclick=()=>{try{sessionStorage.setItem(hiKey(),"1")}catch(e){}$("#hiBox").hidden=true};
-function setUser(ss){user=ss&&ss.user||null;try{if(user){const k="ar-px-reg-"+user.id;if(!localStorage.getItem(k)&&Date.now()-new Date(user.created_at).getTime()<15*60*1000){try{if(window.fbq)fbq("track","CompleteRegistration",{content_name:"Daftar akun"},{eventID:"reg-"+user.id})}catch(e){}localStorage.setItem(k,"1")}const k2="ar-capi-reg-"+user.id;if(!localStorage.getItem(k2)&&!(user.app_metadata||{}).reg_sent&&Date.now()-new Date(user.created_at).getTime()<7*864e5&&ss.access_token){localStorage.setItem(k2,"1");let fbc="";try{const q=new URLSearchParams(location.search).get("fbclid");if(q)fbc="fb.1."+Date.now()+"."+q}catch(e){}fetch("/api/daftar",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+ss.access_token},body:JSON.stringify({fbc})}).then(r=>r.json()).then(j=>{if(!j||j.ok===false)localStorage.removeItem(k2)}).catch(()=>localStorage.removeItem(k2))}}}catch(e){}tok=ss&&ss.access_token||"";const ok=user||devOK,lbl=ok?"Buka aplikasi":"Masuk";$("#navBtn").textContent=lbl;$("#heroBtn").textContent=ok?"Buka aplikasi":"Coba gratis";$("#heroBtn").setAttribute("href",ok?"#app":"#daftar");$("#bandBtn").textContent=ok?"Buka aplikasi":"Coba gratis";$("#bandBtn").setAttribute("href",ok?"#app":"#daftar");renderAcc();if(!ayDirty)fillAyat();else{clampAyat();ayHint()}}
+function setUser(ss){user=ss&&ss.user||null;try{if(user){const k="ar-px-reg-"+user.id;if(!localStorage.getItem(k)&&Date.now()-new Date(user.created_at).getTime()<15*60*1000){try{if(window.fbq)fbq("track","CompleteRegistration",{content_name:"Daftar akun"},{eventID:"reg-"+user.id})}catch(e){}localStorage.setItem(k,"1")}const k2="ar-capi-reg-"+user.id;if(!localStorage.getItem(k2)&&!(user.app_metadata||{}).reg_sent&&Date.now()-new Date(user.created_at).getTime()<7*864e5&&ss.access_token){localStorage.setItem(k2,"1");let fbc="";try{const q=new URLSearchParams(location.search).get("fbclid");if(q)fbc="fb.1."+Date.now()+"."+q}catch(e){}fetch("/api/daftar",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+ss.access_token},body:JSON.stringify({fbc,src:adSrc(new Date(user.created_at).getTime())})}).then(r=>r.json()).then(j=>{if(!j||j.ok===false)localStorage.removeItem(k2)}).catch(()=>localStorage.removeItem(k2))}}}catch(e){}tok=ss&&ss.access_token||"";const ok=user||devOK,lbl=ok?"Buka aplikasi":"Masuk";$("#navBtn").textContent=lbl;$("#heroBtn").textContent=ok?"Buka aplikasi":"Coba gratis";$("#heroBtn").setAttribute("href",ok?"#app":"#daftar");$("#bandBtn").textContent=ok?"Buka aplikasi":"Coba gratis";$("#bandBtn").setAttribute("href",ok?"#app":"#daftar");renderAcc();if(!ayDirty)fillAyat();else{clampAyat();ayHint()}}
 function closeMenu(){$("#menu").hidden=true;$("#avBtn").setAttribute("aria-expanded","false")}
 function toggleMenu(){const h=$("#menu").hidden;$("#menu").hidden=!h;$("#avBtn").setAttribute("aria-expanded",String(h))}
 $("#avBtn").onclick=toggleMenu;$("#tag").onclick=toggleMenu;
@@ -2275,7 +2283,7 @@ $("#lf").onsubmit=async e=>{e.preventDefault();if(!sb){lm(NOSB,1);return}
 const em=$("#em").value.trim(),pw=$("#pw").value;if(!em||!pw){lm("Isi email dan kata sandi.",1);return}
 if(up&&pw.length<6){lm("Kata sandi minimal 6 karakter.",1);return}
 $("#lb").disabled=true;lm("Memeriksa...");
-const r=up?await sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:location.origin+location.pathname,data:refCode()?{ref:refCode()}:{}}}):await sb.auth.signInWithPassword({email:em,password:pw});$("#lb").disabled=false;
+const r=up?await sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:location.origin+location.pathname,data:Object.assign({},refCode()?{ref:refCode()}:{},adSrc()?{src:adSrc()}:{})}}):await sb.auth.signInWithPassword({email:em,password:pw});$("#lb").disabled=false;
 const{data,error}=r;
 if(error&&!up&&/confirm/i.test(error.message||"")){mlOpen(em,true);lm("");return}
 if(error){lm(/invalid|credentials/i.test(error.message)?"Email atau kata sandi salah.":/confirm/i.test(error.message)?"Email belum dikonfirmasi. Cek kotak masukmu.":/registered|exists/i.test(error.message)?"Email ini sudah terdaftar. Silakan masuk.":"Gagal: "+error.message,1);return}
