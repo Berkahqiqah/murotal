@@ -1,0 +1,9 @@
+{
+  "name": "ayatreels",
+  "main": "worker.js",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "build": { "command": "node build.mjs" },
+  "assets": { "directory": "./public", "run_worker_first": ["/api/*"] },
+  "observability": { "enabled": true }
+}

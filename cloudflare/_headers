@@ -1,0 +1,8 @@
+/*
+  Strict-Transport-Security: max-age=63072000
+
+/iklan
+  X-Robots-Tag: noindex
+
+https://:project.:account.workers.dev/*
+  X-Robots-Tag: noindex
