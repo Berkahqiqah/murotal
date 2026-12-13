@@ -358,6 +358,29 @@ return { id: u.id, email: u.email, date, signup: u.created_at, est: !am.pro_at &
 }).sort((a, c) => new Date(c.date) - new Date(a.date));
 return out(200, { sales, signups: users.map(u => u.created_at), signup_src: users.map(srcOf), meta: !!META_TOKEN });
 }
+// Dashboard bisnis (repo ayatreels-dashboard): strategi, jadwal, bisnis model, eksperimen.
+if (b.action === "dash_get") {
+  const r = await rest("biz_docs?select=key,data,updated_at");
+  if (!r.ok) throw new Error("Gagal membaca catatan dashboard (" + r.status + ").");
+  const docs = {}; (await r.json()).forEach(d => { docs[d.key] = { data: d.data, at: d.updated_at }; });
+  return out(200, { docs });
+}
+if (b.action === "dash_set") {
+  if (!["strategi", "jadwal", "bisnis", "eksperimen", "target"].includes(b.key)) return out(400, { error: "Jenis catatan tidak dikenal." });
+  if (!b.data || typeof b.data !== "object" || JSON.stringify(b.data).length > 200000) return out(400, { error: "Isi catatan tidak valid atau terlalu besar." });
+  // Tolak jika perangkat lain sudah menyimpan versi yang lebih baru.
+  const cr = await rest("biz_docs?select=data,updated_at&key=eq." + b.key);
+  if (!cr.ok) throw new Error("Gagal membaca catatan (" + cr.status + ").");
+  const cur = (await cr.json())[0];
+  if (cur && cur.updated_at !== b.at) return out(409, { error: "Catatan ini sudah diubah dari perangkat lain.", data: cur.data, at: cur.updated_at });
+  const at = new Date().toISOString();
+  const w = await rest("biz_docs?on_conflict=key", {
+    method: "POST", headers: sh({ Prefer: "resolution=merge-duplicates,return=representation" }),
+    body: JSON.stringify({ key: b.key, data: b.data, updated_at: at })
+  });
+  if (!w.ok) throw new Error("Gagal menyimpan catatan (" + w.status + ").");
+  return out(200, { ok: true, at: (await w.json())[0].updated_at });
+}
 if (b.action === "set_pro_at") {
   if (!UUID.test(uid || "")) return out(400, { error: "user_id tidak valid." });
   if (!/^\d{4}-\d{2}-\d{2}$/.test(b.date || "")) return out(400, { error: "Tanggal tidak valid." });
