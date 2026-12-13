@@ -1186,8 +1186,10 @@ const SL="Al-Fatihah|الفاتحة|7;Al-Baqarah|البقرة|286;Ali 'Imran|آ�
 const GLO=(()=>{const a=[0];SL.split(";").forEach((x,i)=>a.push(a[i]+(+x.split("|")[2])));return a})();
 function init(){surahs=SL.split(";").map((x,i)=>{const p=x.split("|");return{number:i+1,englishName:p[0],name:"سورة "+p[1],numberOfAyahs:+p[2]}});surahs.forEach(s=>$("#sur").add(new Option(s.number+". "+s.englishName+" ("+s.numberOfAyahs+" ayat)",s.number)));$("#sur").value=78;fillAyat();m("Pilih surah dan ayat, lalu tekan Buat video.")}
 const strip=s=>s.replace(/[\u064B-\u065F\u0670\u0640\u06D6-\u06ED]/g,"");
-/* ambil lewat proxy Vercel (/api/get) dulu, kalau tidak ada baru langsung */
-async function fx(u,kind){const r1=[];for(const t of ["/api/get?u="+encodeURIComponent(u),u]){try{const r=await fetch(t,t===u||!tok?{}:{headers:{Authorization:"Bearer "+tok}});if(r.ok)return kind==="json"?await r.json():kind==="text"?await r.text():await r.arrayBuffer();r1.push(r.status)}catch(e){r1.push("diblokir")}}throw new Error(new URL(u).host+" (proxy: "+r1[0]+", langsung: "+r1[1]+")")}
+/* ambil langsung dari sumbernya supaya kuota Vercel tidak terpakai; /api/get hanya cadangan. Sumber di NOCORS tidak bisa dibaca browser langsung, jadi lewat proxy dulu.
+   Jangan kirim header Authorization ke /api/get: Vercel jadi melewati cache dan setiap audio dihitung ulang. */
+const NOCORS=["qtt.web.id","cdn.islamic.network"];
+async function fx(u,kind){const er=[],px="/api/get?u="+encodeURIComponent(u);for(const t of NOCORS.includes(new URL(u).hostname)?[px,u]:[u,px]){const ab=new AbortController(),tm=setTimeout(()=>ab.abort(),10000);try{const r=await fetch(t,{signal:ab.signal});clearTimeout(tm);if(r.ok)return kind==="json"?await r.json():kind==="text"?await r.text():await r.arrayBuffer();er.push(r.status)}catch(e){clearTimeout(tm);er.push("diblokir")}}throw new Error(new URL(u).host+" ("+er.join(", ")+")")}
 /* ---------- teks: Arab + terjemahan Kemenag (bawaan); terjemahan lain bisa dipilih ---------- */
 const TRS=[{k:"kemenag",n:"Kemenag RI",cap:"Kemenag RI"},{k:"kingfahd",n:"Kompleks Raja Fahd",qc:134,cap:"Kompleks Raja Fahd"},{k:"sabiq",n:"The Sabiq Company",qc:141,cap:"The Sabiq Company"},{k:"tafsiriyah",n:"Tarjamah Tafsiriyah",cap:"Tarjamah Tafsiriyah, qtt.web.id"},{k:"en",n:"English (Saheeh)",qc:20,cap:"Saheeh International"},{k:"tanpa",n:"Tanpa terjemahan",cap:""}];
 const QTT="https://qtt.web.id/";
