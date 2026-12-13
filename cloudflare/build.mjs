@@ -10,6 +10,6 @@ fs.mkdirSync(out, { recursive: true });
 for (const f of fs.readdirSync(out)) fs.rmSync(path.join(out, f), { recursive: true });
 const files = fs.readdirSync(root).filter(f => PUBLIC.test(f));
 for (const f of files) fs.copyFileSync(path.join(root, f), path.join(out, f));
-fs.cpSync(path.join(root, "js"), path.join(out, "js"), { recursive: true });
+for (const d of ["js", "fonts"]) fs.cpSync(path.join(root, d), path.join(out, d), { recursive: true });
 fs.copyFileSync(path.join(here, "_headers"), path.join(out, "_headers"));
-console.log("Disalin: " + files.join(", ") + ", js/");
+console.log("Disalin: " + files.join(", ") + ", js/, fonts/");
