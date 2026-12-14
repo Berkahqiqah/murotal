@@ -134,12 +134,11 @@ async function createCommission(uid, priceArg) {
     if (!ar.ok) return "gagal membaca tabel affiliates (" + ar.status + ")";
     const a = (await ar.json())[0];
     if (!a) return "kode " + ref + " belum disetujui / tidak ditemukan";
-    // Pembelian sendiri boleh. Selain itu akun pembeli harus dibuat SETELAH link affiliate ada.
-    if (a.user_id !== uid) {
-      if (String(u.email || "").toLowerCase() === ADMIN) return "akun admin tidak dihitung";
-      const since = new Date(a.handled_at || a.created_at).getTime();
-      if (new Date(u.created_at).getTime() < since) return "akun pembeli sudah ada sebelum link " + ref + " aktif, tidak dihitung";
-    }
+    // Pembelian lewat link sendiri tidak dapat komisi. Akun pembeli juga harus dibuat SETELAH link affiliate ada.
+    if (a.user_id === uid) return "beli lewat link sendiri (" + ref + "), tanpa komisi";
+    if (String(u.email || "").toLowerCase() === ADMIN) return "akun admin tidak dihitung";
+    const since = new Date(a.handled_at || a.created_at).getTime();
+    if (new Date(u.created_at).getTime() < since) return "akun pembeli sudah ada sebelum link " + ref + " aktif, tidak dihitung";
     const price = priceArg || PRICE_NORMAL, amount = Math.round(price * AFF_PERCENT / 100);
     const w = await rest("aff_commissions?on_conflict=buyer_id", {
       method: "POST", headers: sh({ Prefer: "resolution=ignore-duplicates,return=representation" }),
@@ -240,7 +239,7 @@ async function affOverview() {
     return {
       id: a.id, email: a.email, wa: a.wa, payout: a.payout, code: a.code, status: a.status, created_at: a.created_at,
       clicks: a.code ? (clickBy[a.code] || 0) : 0, signups: a.code ? (signBy[a.code] || 0) : 0,
-      purchases: mine.length, earned: sum(() => true), unpaid: sum(c => c.status === "unpaid"), paid: sum(c => c.status === "paid")
+      purchases: mine.filter(c => c.amount > 0).length, earned: sum(() => true), unpaid: sum(c => c.status === "unpaid"), paid: sum(c => c.status === "paid")
     };
   });
   const commissions = coms.map(c => Object.assign({}, c, { affiliate_email: emailOf[c.affiliate_id] || "-" }));
@@ -398,11 +397,21 @@ if (b.action === "meta_insights") {
   return out(r.error ? 502 : 200, r);
 }
 if (b.action === "aff_overview") return out(200, await affOverview());
+if (b.action === "com_void") {
+  // Batalkan satu komisi yang belum dibayar: nilainya jadi Rp0. Barisnya disimpan supaya Sinkron komisi tidak mencatatnya lagi.
+  if (!UUID.test(b.com_id || "")) return out(400, { error: "id komisi tidak valid." });
+  const r = await rest("aff_commissions?id=eq." + b.com_id + "&status=eq.unpaid&amount=gt.0", {
+    method: "PATCH", headers: sh({ Prefer: "return=representation" }), body: JSON.stringify({ amount: 0 })
+  });
+  if (!r.ok) throw new Error("Gagal membatalkan komisi (" + r.status + ").");
+  if (!(await r.json()).length) return out(409, { error: "Komisi ini sudah dibayar atau sudah dibatalkan." });
+  return out(200, { ok: true });
+}
     if (b.action === "aff_approve" || b.action === "aff_reject" || b.action === "aff_pay") {
       const aid = b.aff_id;
       if (!UUID.test(aid || "")) return out(400, { error: "affiliate id tidak valid." });
       if (b.action === "aff_pay") {
-        const r = await rest("aff_commissions?affiliate_id=eq." + aid + "&status=eq.unpaid", {
+        const r = await rest("aff_commissions?affiliate_id=eq." + aid + "&status=eq.unpaid&amount=gt.0", {
           method: "PATCH", headers: sh({ Prefer: "return=minimal" }),
           body: JSON.stringify({ status: "paid", paid_at: new Date().toISOString() })
         });
