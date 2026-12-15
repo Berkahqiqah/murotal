@@ -658,6 +658,8 @@ details>summary{cursor:pointer;font-weight:700;font-size:14px;margin-top:14px}
 .adfree input{width:auto;min-height:0;accent-color:var(--gold)}
 .adfree.tog{color:var(--ink);font-size:14.5px;font-weight:700;padding:12px 14px;border:1px solid rgba(226,181,82,.55);border-radius:14px;background:rgba(226,181,82,.1);cursor:pointer}
 .adfree.tog input{width:20px!important;height:20px;flex:none;cursor:pointer}
+.sol{grid-template-columns:repeat(auto-fill,minmax(56px,1fr))}.sol .sw i{height:40px;border:1px solid rgba(127,127,127,.35)}.sol label.sw{position:relative;cursor:pointer}.sol label.sw input{position:absolute;inset:0;opacity:0;width:100%!important;height:100%;cursor:pointer}.sol .pk{background:conic-gradient(#f43f5e,#f59e0b,#84cc16,#06b6d4,#6366f1,#d946ef,#f43f5e)}
+.sol2{display:grid;gap:6px;margin-top:4px}.sor{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--line);border-radius:12px;background:var(--sub)}.sor:not(.on){opacity:.62}.sor b{font-size:13px;min-width:76px}.sor canvas{width:24px;height:24px;flex:none}.sor input[type=checkbox]{width:18px!important;height:18px;min-height:0;flex:none;accent-color:var(--gold);cursor:pointer}.sor input[type=text]{flex:1;min-width:0;width:auto;min-height:34px;padding:6px 10px;font-size:13px}.sor input[hidden]{display:none}.sor .sp{flex:1}.sor button{flex:none;width:30px;height:30px;min-height:0;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--ink);padding:0;cursor:pointer}.sor button:disabled{opacity:.3;cursor:default}
 .adfree.tog:has(input:checked){background:rgba(226,181,82,.2);border-color:rgba(226,181,82,.85)}
 @media(min-width:920px){
 #vApp .w{max-width:1100px}
@@ -1162,6 +1164,9 @@ body.fvon{overflow:hidden}
 </div></section>
 <section class="panel" id="pTpl"><h2>Template</h2><p class="note" style="margin:-4px 0 12px">Sekali ketuk: foto latar, gerak kamera, filter warna, dan efek langsung terpasang. Semuanya bisa diubah lagi di bagian Latar video.</p><p class="note pro-n" id="tpLk" hidden>Template dan foto latar khusus paket Pro. Latar animasi dan efek tetap bisa dipakai saat trial.</p><div class="chips sc" id="tpf"></div><div class="tpg" id="tpg"></div></section>
 <section class="panel" id="pLatar"><h2>Latar video</h2>
+<h3 class="lh" style="margin-top:4px">Latar milikmu</h3><p class="note" style="margin:-2px 0 8px">Unggah foto atau video sendiri sebagai latar.</p><div class="sws" id="upw"></div>
+<div class="mrow" id="mc" hidden><label for="dim">Gelapkan latar</label><input type="range" id="dim" min="0" max="0.8" step="0.05" value="0.35"><button class="ghost" id="chg">Ganti</button><button class="ghost" id="rm">Hapus</button></div>
+<h3 class="lh">Warna polos <span class="mnw">Baru</span></h3><p class="note" style="margin:-2px 0 8px">Latar satu warna. Pada warna terang, tulisan otomatis jadi gelap.</p><div class="sws sol" id="sol"></div>
 <h3 class="lh">Latar motion <span class="mnw">Baru</span></h3><p class="note" style="margin:-2px 0 8px">Animasi yang bergerak mengikuti tiap ayat: bintang jatuh, lentera menyala, jam pasir berbalik. Tanda <b>Saran</b> berarti cocok dengan surah yang dipilih.</p><div class="chips sc" id="moc"></div><div class="phg" id="mog"></div>
 <div class="cmb" id="cmBox" hidden><h3 class="lh" style="margin-top:2px">Buat motion sendiri dengan Claude</h3>
 <p class="note">1. Tulis ide suasana (boleh kosong). 2. Tekan <b>Salin prompt</b>, tempel di Claude, lalu kirim. 3. Salin kode jawaban Claude ke kotak di bawah, tekan <b>Pakai motion ini</b>. Prompt otomatis memuat surah, ayat, dan terjemahan yang kamu pilih.</p>
@@ -1179,8 +1184,7 @@ body.fvon{overflow:hidden}
 <div class="rg" id="pdr"><label for="pd">Gelapkan foto</label><input type="range" id="pd" min="0" max="0.8" step="0.05"><output id="o_pd"></output></div>
 <h3 class="lh">Karakter <span class="mnw">Baru</span></h3><p class="note" style="margin:-2px 0 8px">Tokoh tanpa wajah yang tampil di atas latar motion atau foto. Pose ikut bergerak tiap ayat: berdoa mengangkat tangan, mengaji membalik halaman.</p><div class="chips sc" id="chT"></div>
 <div id="chO" hidden><p class="note" style="margin:8px 0 4px">Gaya</p><div class="chips" id="chS"></div><p class="note" style="margin:8px 0 4px">Pose</p><div class="chips sc" id="chP"></div><p class="note" style="margin:8px 0 4px">Posisi</p><div class="chips" id="chX"></div></div>
-<h3 class="lh">Latar animasi atau milikmu</h3><div class="sws" id="ths"></div>
-<div class="mrow" id="mc" hidden><label for="dim">Gelapkan latar</label><input type="range" id="dim" min="0" max="0.8" step="0.05" value="0.35"><button class="ghost" id="chg">Ganti</button><button class="ghost" id="rm">Hapus</button></div>
+<h3 class="lh">Latar animasi</h3><div class="sws" id="ths"></div>
 <input type="file" id="fm" accept="image/*,video/*" hidden>
 <h3 class="lh">Gerak kamera</h3><div class="chips" id="kmc"></div>
 <h3 class="lh">Filter warna</h3><div class="chips" id="cfc"></div>
@@ -1200,6 +1204,15 @@ body.fvon{overflow:hidden}
 <div class="rg"><label for="yT">Geser terjemahan</label><input type="range" id="yT" min="-0.4" max="0.4" step="0.01"><output id="o_yT"></output></div>
 <div class="act" style="margin-top:14px"><button class="ghost sm" id="stR" type="button">Atur ulang tampilan</button></div>
 <p class="note" style="margin-top:12px">Posisi teks menggeser Arab dan terjemahan bersama. Geser terjemahan hanya memindahkan terjemahan dari posisi yang dipilih, dan berhenti sebelum menimpa teks Arab. Ukuran Arab otomatis mengecil bila ayat panjang agar tidak terpotong. Sebelum video dibuat, pratinjau memakai ayat contoh.</p></section>
+<section class="panel" id="pSos"><h2>Akun media sosial <span class="mnw">Pro</span></h2>
+<label class="adfree tog" style="margin-top:0"><input type="checkbox" id="soOn" style="width:auto;min-height:0;accent-color:var(--gold)"> Tampilkan akun di video dan gambar</label>
+<div id="sox" hidden>
+<div class="fld" style="margin-top:12px"><label for="soN">Nama akun</label><input id="soN" type="text" maxlength="40" autocomplete="off" placeholder="Contoh: @ayatharian"></div>
+<label class="lbl">Model ikon</label><div class="chips" id="soM"></div>
+<label class="lbl">Gaya tampilan</label><div class="chips" id="soS"></div>
+<label class="lbl">Ikon yang tampil</label><div class="sol2" id="soL"></div>
+<div class="rg"><label for="soZ">Ukuran</label><input type="range" id="soZ" min="0.6" max="1.6" step="0.05"><output id="o_soZ"></output></div>
+<p class="note" style="margin-top:12px">Centang ikon yang ingin tampil dan atur urutannya dengan tombol panah. Pada gaya "Tiap ikon dengan namanya", nama yang dikosongkan memakai nama akun di atas. Tampil di bagian bawah video.</p></div></section>
 <section class="panel" id="pLogo"><h2>Logo</h2>
 <div class="act"><button class="ghost" id="lgUp" type="button">Unggah logo</button><button class="ghost" id="lgRm" type="button" hidden>Hapus logo</button></div>
 <input type="file" id="fl" accept="image/*" hidden>
@@ -1207,7 +1220,7 @@ body.fvon{overflow:hidden}
 <div class="rg"><label for="lgS">Ukuran logo</label><input type="range" id="lgS" min="5" max="50" step="1"><output id="o_lgS"></output></div>
 <div class="rg"><label for="lgO">Transparansi</label><input type="range" id="lgO" min="0.2" max="1" step="0.05"><output id="o_lgO"></output></div></div>
 <p class="note" style="margin-top:12px">PNG dengan latar transparan paling bagus. File hanya dipakai di browser kamu dan tidak dikirim ke server. Kalau posisinya sama dengan nama surah, keduanya disusun otomatis agar tidak bertumpuk.</p></section>
-<section class="panel" id="pAct"><div class="fld"><label for="expQ">Kualitas video saat disimpan</label><select id="expQ"><option value="c">Cepat: 540p, 24 fps (file kecil, paling cepat)</option><option value="s">Standar: 720p, 24 fps (seimbang)</option><option value="t">Tinggi: 720p, 30 fps (file besar, lebih lama)</option></select></div><div class="act"><button class="cta" id="prep">Buat video</button><button class="ghost" id="exp">Simpan video</button></div>
+<section class="panel" id="pAct"><div class="fld"><label for="expQ">Kualitas video saat disimpan</label><select id="expQ"><option value="c">Cepat: 540p, 24 fps (file kecil, paling cepat)</option><option value="s">Standar: 720p, 24 fps (seimbang)</option><option value="t">Tinggi: 720p, 30 fps (file besar, lebih lama)</option></select></div><div class="act"><button class="cta" id="prep">Buat video</button><button class="ghost" id="exp">Simpan video</button><button class="ghost" id="snap" type="button">Simpan gambar</button></div>
 <p class="msg" id="m"></p></section>
 </div>
 <aside class="side"><div class="stage"><div class="phone"><canvas id="cv" width="720" height="1280" aria-label="Pratinjau video"></canvas></div></div>
@@ -1310,8 +1323,8 @@ function pFit(){const w=cv.clientWidth;if(w)pWant=Math.min(1,Math.max(.3,Math.ce
 if(window.ResizeObserver)new ResizeObserver(pFit).observe(cv);window.addEventListener("resize",pFit);
 /* teks bercahaya disimpan sebagai gambar supaya cahayanya tidak dihitung ulang tiap frame (pratinjau saja) */
 const GTX=new Map();
-function glowT(tx,x,y,al,w,sz,font,col,dir){const k=[tx,font,col,al,PSK,fv].join("|"),pd=44,hh=sz*3.2+2*pd;let o=GTX.get(k);
- if(!o){if(GTX.size>140)GTX.clear();o=document.createElement("canvas");o.width=Math.ceil((w+2*pd)*PSK);o.height=Math.ceil(hh*PSK);const q=o.getContext("2d");q.scale(PSK,PSK);q.font=font;q.direction=dir;q.textAlign=al;q.textBaseline="alphabetic";q.fillStyle=col;q.shadowColor="rgba(255,225,160,.4)";q.shadowBlur=26*PSK;q.fillText(tx,al==="right"?pd+w:pd+w/2,pd+sz*1.8);GTX.set(k,o)}
+function glowT(tx,x,y,al,w,sz,font,col,dir){const k=[tx,font,col,al,PSK,fv,LBG].join("|"),pd=44,hh=sz*3.2+2*pd;let o=GTX.get(k);
+ if(!o){if(GTX.size>140)GTX.clear();o=document.createElement("canvas");o.width=Math.ceil((w+2*pd)*PSK);o.height=Math.ceil(hh*PSK);const q=o.getContext("2d");q.scale(PSK,PSK);q.font=font;q.direction=dir;q.textAlign=al;q.textBaseline="alphabetic";q.fillStyle=col;q.shadowColor=GLW();q.shadowBlur=26*PSK;q.fillText(tx,al==="right"?pd+w:pd+w/2,pd+sz*1.8);GTX.set(k,o)}
  g.drawImage(o,(al==="right"?x-w:x-w/2)-pd,y-sz*1.8-pd,o.width/PSK,o.height/PSK)}
 /* Qari: sumber utama everyayah.com (folder per qari). "mp3q:nomor:folder" = mp3quran.net (satu file per surah, dipotong per ayat memakai data waktunya). Kolom: nama, folder everyayah, kbps cadangan, edisi islamic.network (opsional), kbps edisi itu */
 const QR=[["Misyari Rasyid Alafasy","Alafasy_128kbps",128,"ar.alafasy",128],["Mahmoud Khalil Al-Husary","Husary_128kbps",128,"ar.husary",128],["Mahmoud Khalil Al-Husary (Mujawwad)","Husary_128kbps_Mujawwad"],["Muhammad Siddiq Al-Minshawi","Minshawy_Murattal_128kbps",128,"ar.minshawi",128],["Muhammad Siddiq Al-Minshawi (Mujawwad)","Minshawy_Mujawwad_192kbps"],["Abdul Basit Abdus Samad","Abdul_Basit_Murattal_192kbps",192,"ar.abdulbasitmurattal",192],["Abdul Basit (Mujawwad)","Abdul_Basit_Mujawwad_128kbps"],["Abdurrahman As-Sudais","Abdurrahmaan_As-Sudais_192kbps",192,"ar.abdurrahmaansudais",192],["Saud Asy-Syuraim","Saood_ash-Shuraym_128kbps"],["Abu Bakr Ash-Shatri","Abu_Bakr_Ash-Shaatree_128kbps",128,"ar.shaatree",128],["Ali Al-Hudhaify","Hudhaify_128kbps",128,"ar.hudhaify",64],["Maher Al-Muaiqly","MaherAlMuaiqly128kbps",128,"ar.mahermuaiqly",128],["Sa'ad Al-Ghamdi","Ghamadi_40kbps"],["Abdullah Basfar","Abdullah_Basfar_192kbps"],["Hani Ar-Rifai","Hani_Rifai_192kbps"],["Khalid Al-Qahtani","Khaalid_Abdullaah_al-Qahtaanee_192kbps"],["Nasser Al-Qatami","Nasser_Alqatami_128kbps"],["Salah Al-Budair","Salah_Al_Budair_128kbps"],["Yasser Ad-Dausari","Yasser_Ad-Dussary_128kbps"],["Ahmad Al-Ajmi","ahmed_ibn_ali_al_ajamy_128kbps"],["Muhammad Ayyoub","Muhammad_Ayyoub_128kbps"],["Muhammad Jibreel","Muhammad_Jibreel_128kbps"],["Ali Jaber","Ali_Jaber_64kbps"],["Muhsin Al-Qasim","Muhsin_Al_Qasim_192kbps"],["Fares Abbad","Fares_Abbad_64kbps"],["Ayman Suwaid","Ayman_Sowaid_64kbps"],["Abdullah Al-Juhani","Abdullaah_3awwaad_Al-Juhaynee_128kbps"],["Salah Bukhatir","Salaah_AbdulRahman_Bukhatir_128kbps"],["Akram Al-Alaqimy","Akram_AlAlaqimy_128kbps"],["Bandar Baleela","mp3q:217:bandar-baleela"],["Mansour Al-Salimi","mp3q:245:mansour-salimi"],["Islam Sobhi (Juz 30)","isb:islam-sobhi"],["Fatih Seferagic","man:https://download.quranicaudio.com/quran/fatih_seferagic/"],["Tarawih Madinah 1442","man:https://download.quranicaudio.com/quran/madinah_1442/"],["Tarawih Makkah 1442","man:https://download.quranicaudio.com/quran/makkah_1442/"],["Hasan El-Kholy","man:https://archive.org/download/hassan-al-khouli/"]];
@@ -1361,15 +1374,23 @@ const cur=()=>surahs[+$("#sur").value-1],qari=()=>QARI[S.qari];
 /* ---------- kontrol ---------- */
 const mkb=(par,cls,html,fn,ds)=>{const b=document.createElement("button");b.className=cls;b.innerHTML=html;b.onclick=fn;Object.assign(b.dataset,ds);$(par).appendChild(b)};
 QARI.forEach((q,i)=>mkb("#qs","q",'<b style="background:linear-gradient(140deg,hsl('+(i*47+30)+',85%,72%),hsl('+(i*47+80)+',75%,58%))">'+q[4]+"</b><span>"+q[1]+(q[3].startsWith("man:")?"<small>tandai sendiri</small>":"")+"</span>",()=>{S.qari=i;ready=false;stopP();off=0;mk();if(q[3].startsWith("isb:")&&!ISN(+$("#sur").value))m("Islam Sobhi baru tersedia untuk Juz 30. Pilih surah 78 sampai 114.",1);if(isMan()){manUI();$("#qMan").scrollIntoView({behavior:"smooth",block:"nearest"})}},{i}));
-mkb("#ths","sw",'<i class="up">+</i><span>Unggah</span>',()=>{if(M.el){M.on=true;if(playing&&M.v)M.el.play().catch(()=>{});mk()}else if(isTrial()){m("Unggah latar sendiri hanya untuk paket Pro.",1);openPro()}else $("#fm").click()},{i:-1});
-TH.forEach((t,i)=>mkb("#ths","sw",'<i style="background:linear-gradient(180deg,'+t.a+","+t.b+')"></i><span>'+t.n+"</span>",()=>{S.th=i;S.ph="";S.mo="";phLoad("");svStyle();M.on=false;if(M.v&&M.el)M.el.pause();mk()},{i}));
+mkb("#upw","sw",'<i class="up">+</i><span>Unggah</span>',()=>{if(M.el){M.on=true;if(playing&&M.v)M.el.play().catch(()=>{});mk()}else if(isTrial()){m("Unggah latar sendiri hanya untuk paket Pro.",1);openPro()}else $("#fm").click()},{i:-1});
+TH.forEach((t,i)=>mkb("#ths","sw",'<i style="background:linear-gradient(180deg,'+t.a+","+t.b+')"></i><span>'+t.n+"</span>",()=>{S.th=i;S.bc="";S.ph="";S.mo="";phLoad("");svStyle();M.on=false;if(M.v&&M.el)M.el.pause();mk()},{i}));
+/* warna polos (khusus Pro) */
+const BCS=[["Putih","#ffffff"],["Krem","#f5ecd9"],["Pasir","#e3cfa8"],["Sage","#b8c8ae"],["Mawar","#f3d5d3"],["Hijau","#1f4d3a"],["Biru tua","#13294b"],["Marun","#5a1a24"],["Cokelat","#4a2f1d"],["Abu","#2b2f36"],["Hitam","#0b0b0b"]];
+function bcOn(){return!!S.bc&&!M.on&&!S.ph&&!S.mo&&!phLock}
+function bcSet(c){if(isTrial()){m("Warna polos khusus member Pro.",1);openPro();return}S.bc=c;S.ph="";S.mo="";phLoad("");M.on=false;if(M.v&&M.el)M.el.pause();svStyle();mk()}
+BCS.forEach(x=>mkb("#sol","sw",'<i style="background:'+x[1]+'"></i><span>'+x[0]+"</span>",()=>bcSet(x[1]),{c:x[1]}));
+{const l=document.createElement("label");l.className="sw";l.innerHTML='<i class="pk"></i><span>Pilih</span><input type="color" id="bcP" value="#1f4d3a" aria-label="Pilih warna latar sendiri">';$("#sol").appendChild(l);
+ const p=l.querySelector("input");p.onclick=e=>{if(isTrial()){e.preventDefault();m("Warna polos khusus member Pro.",1);openPro()}};p.oninput=()=>bcSet(p.value)}
+function solUI(){const on=bcOn(),k=BCS.some(x=>x[1]===S.bc);[...$("#sol").children].forEach(b=>b.classList.toggle("on",on&&(b.dataset.c?b.dataset.c===S.bc:!k)));const pk=$("#sol .pk");if(pk)pk.style.background=on&&!k?S.bc:""}
 let manU="";const isMan=()=>qari()[3].startsWith("man:");
-function mk(){if(typeof phUI==="function"&&typeof TPL!=="undefined")try{phLock=isTrial()}catch(e){}manUI();[...$("#qs").children].forEach(b=>b.classList.toggle("on",+b.dataset.i===S.qari));[...$("#ths").children].forEach(b=>{const i=+b.dataset.i;b.classList.toggle("on",i===-1?M.on:(i===S.th&&!M.on&&(!S.ph||phLock)&&(!S.mo||phLock)))});if(typeof phUI==="function"&&typeof TPL!=="undefined")phUI();$("#mc").hidden=!M.el;[...$("#ars").children].forEach(b=>b.classList.toggle("on",b.dataset.a===S.ar))}
+function mk(){if(typeof phUI==="function"&&typeof TPL!=="undefined")try{phLock=isTrial()}catch(e){}manUI();[...$("#qs").children].forEach(b=>b.classList.toggle("on",+b.dataset.i===S.qari));[...$("#ths").children].forEach(b=>{const i=+b.dataset.i;b.classList.toggle("on",i===-1?M.on:(i===S.th&&!bcOn()&&!M.on&&(!S.ph||phLock)&&(!S.mo||phLock)))});{const u=$("#upw").children[0];if(u)u.classList.toggle("on",M.on)}try{solUI()}catch(e){}try{const o=$("#soOn");o.checked=SO.on&&!isTrial();$("#sox").hidden=!o.checked}catch(e){}if(typeof phUI==="function"&&typeof TPL!=="undefined")phUI();$("#mc").hidden=!M.el;[...$("#ars").children].forEach(b=>b.classList.toggle("on",b.dataset.a===S.ar))}
 function thumb(el,w,h){const c=document.createElement("canvas");c.width=c.height=100;const x=c.getContext("2d"),r=Math.max(100/w,100/h);x.drawImage(el,(100-w*r)/2,(100-h*r)/2,w*r,h*r);return c.toDataURL("image/jpeg",.7)}
-function fin(el,url,name,v){if(M.el&&M.v)M.el.pause();if(M.url)URL.revokeObjectURL(M.url);M.el=el;M.v=v;M.url=url;M.name=name;M.on=true;const w=v?el.videoWidth:el.naturalWidth,h=v?el.videoHeight:el.naturalHeight,t=$("#ths").children[0],i=t.querySelector("i");try{i.style.backgroundImage="url("+thumb(el,w,h)+")"}catch(e){}i.className="";i.textContent="";t.querySelector("span").textContent="Milikmu";if(playing&&v)el.play().catch(()=>{});mk();m("Latar dipakai: "+name)}
+function fin(el,url,name,v){if(M.el&&M.v)M.el.pause();if(M.url)URL.revokeObjectURL(M.url);M.el=el;M.v=v;M.url=url;M.name=name;M.on=true;const w=v?el.videoWidth:el.naturalWidth,h=v?el.videoHeight:el.naturalHeight,t=$("#upw").children[0],i=t.querySelector("i");try{i.style.backgroundImage="url("+thumb(el,w,h)+")"}catch(e){}i.className="";i.textContent="";t.querySelector("span").textContent="Milikmu";if(playing&&v)el.play().catch(()=>{});mk();m("Latar dipakai: "+name)}
 $("#fm").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const url=URL.createObjectURL(f);if(f.type.startsWith("video")){const el=document.createElement("video");el.muted=true;el.loop=true;el.playsInline=true;el.preload="auto";el.onloadeddata=()=>{el.onloadeddata=null;fin(el,url,f.name,true)};el.onerror=()=>m("Video ini tidak bisa dibuka browser. Coba format MP4.",1);el.src=url}else{const el=new Image();el.onload=()=>fin(el,url,f.name,false);el.onerror=()=>m("Gambar ini tidak bisa dibuka.",1);el.src=url}};
 $("#chg").onclick=()=>$("#fm").click();
-$("#rm").onclick=()=>{if(M.el&&M.v)M.el.pause();if(M.url)URL.revokeObjectURL(M.url);M.el=null;M.v=false;M.on=false;M.url="";const t=$("#ths").children[0],i=t.querySelector("i");i.className="up";i.style.backgroundImage="";i.textContent="+";t.querySelector("span").textContent="Unggah";mk()};
+$("#rm").onclick=()=>{if(M.el&&M.v)M.el.pause();if(M.url)URL.revokeObjectURL(M.url);M.el=null;M.v=false;M.on=false;M.url="";const t=$("#upw").children[0],i=t.querySelector("i");i.className="up";i.style.backgroundImage="";i.textContent="+";t.querySelector("span").textContent="Unggah";mk()};
 $("#dim").oninput=e=>S.dim=+e.target.value;
 function setAR(a){S.ar=a;const l=a==="16:9";W=l?1280:720;H=l?720:1280;PSK=1;cv.width=W;cv.height=H;cv.style.aspectRatio=W+"/"+H;$(".phone").classList.toggle("land",l);mk()}
 mkb("#ars","chip","9:16 Vertikal",()=>setAR("9:16"),{a:"9:16"});mkb("#ars","chip","16:9 Horizontal",()=>setAR("16:9"),{a:"16:9"});
@@ -1387,11 +1408,16 @@ $("#sur").addEventListener("change",fillAyat);
 /* ---------- tampilan teks dan logo ---------- */
 const AFN=[["Amiri Quran","Amiri Quran (bawaan)"],["LPMQ Isep Misbah","LPMQ Isep Misbah (Mushaf Kemenag)"],["QPC Hafs","Mushaf Madinah (Uthmanic Hafs)"],["QPC V2","Mushaf Madinah V2 (tulisan Utsman Taha)"],["Amiri","Amiri"],["Scheherazade New","Scheherazade New"],["Noto Naskh Arabic","Noto Naskh Arabic"],["Lateef","Lateef"]],TFN=[["Plus Jakarta Sans","Plus Jakarta Sans (bawaan)"],["Poppins","Poppins"],["Inter","Inter"],["Montserrat","Montserrat"],["Nunito","Nunito"],["Lora","Lora (serif)"]];
 AFN.forEach(f=>$("#fA").add(new Option(f[1],f[0])));TFN.forEach(f=>$("#fT").add(new Option(f[1],f[0])));
-const SD={trs:"kemenag",rfs:1,fA:"Amiri Quran",fT:"Plus Jakarta Sans",sA:1,sT:1,yA:0,yT:0,cA:"#ffffff",cT:"#eeeeee",cH:"#ffc94d",lgP:5,lgS:18,lgO:1,rf:"frasa",rfk:1,rfw:4,rfo:0,ph:"",km:"",cf:"none",fx:"none",pd:.35,mo:"",md:.1,ch:"",cs:"flat",cp:"sholat",cx:"kanan",hd:0,hdP:1,qnP:4,trP:0},LG={c:null,name:""};
+const SD={bc:"",trs:"kemenag",rfs:1,fA:"Amiri Quran",fT:"Plus Jakarta Sans",sA:1,sT:1,yA:0,yT:0,cA:"#ffffff",cT:"#eeeeee",cH:"#ffc94d",lgP:5,lgS:18,lgO:1,rf:"frasa",rfk:1,rfw:4,rfo:0,ph:"",km:"",cf:"none",fx:"none",pd:.35,mo:"",md:.1,ch:"",cs:"flat",cp:"sholat",cx:"kanan",hd:0,hdP:1,qnP:4,trP:0},LG={c:null,name:""};
 let fv=0,LK="",LV=null;
 Object.assign(S,SD);
 try{if(!localStorage.getItem("ar-sync2")){const o=JSON.parse(localStorage.getItem("ar-style")||"{}");delete o.rfo;delete o.rfs;localStorage.setItem("ar-style",JSON.stringify(o));localStorage.setItem("ar-sync2","1")}}catch(e){}
 try{const o=JSON.parse(localStorage.getItem("ar-style")||"{}");for(const k in SD)if(typeof o[k]===typeof SD[k])S[k]=o[k]}catch(e){}
+/* akun media sosial (khusus Pro). Disimpan terpisah; bawaan mati, jadi video member lama tidak berubah */
+const SOK=[["ig","Instagram"],["tt","TikTok"],["yt","YouTube"],["fb","Facebook"],["x","X"],["th","Threads"],["tg","Telegram"],["wa","WhatsApp"],["web","Situs"]];
+let SO={on:false,name:"",md:"bulat",st:"row",sz:1,it:SOK.map((x,i)=>({k:x[0],on:i<3,n:""}))};
+try{const o=JSON.parse(localStorage.getItem("ar-sos")||"null");if(o){SO=Object.assign(SO,o);SO.it=SO.it.filter(x=>x&&SOK.some(y=>y[0]===x.k));SOK.forEach(x=>{if(!SO.it.some(y=>y.k===x[0]))SO.it.push({k:x[0],on:false,n:""})})}}catch(e){}
+const soSave=()=>{try{localStorage.setItem("ar-sos",JSON.stringify(SO))}catch(e){}};
 const cp=(x,a,b)=>Math.max(a,Math.min(b,x));
 if(!AFN.some(f=>f[0]===S.fA))S.fA=SD.fA;if(!TFN.some(f=>f[0]===S.fT))S.fT=SD.fT;
 ["cA","cT","cH"].forEach(k=>{if(!/^#[0-9a-f]{6}$/i.test(S[k]))S[k]=SD[k]});
@@ -1431,7 +1457,7 @@ function phUI(){try{phLock=isTrial()}catch(e){phLock=false}const lk=document.get
  q("#phc",b=>b.classList.toggle("on",b.dataset.c===phCat));q("#moc",b=>b.classList.toggle("on",b.dataset.c===moCat));q("#mog",b=>b.classList.toggle("on",!phLock&&!M.on&&b.dataset.id===S.mo));{const mr=document.getElementById("mdr");if(mr&&mr.hidden!==(!S.mo||M.on||phLock))mr.hidden=!S.mo||M.on||phLock}if(window.moSug&&moLast!==moSug(+$("#sur").value||1))setTimeout(moGrid,0);q("#phg",b=>b.classList.toggle("on",!phLock&&!M.on&&b.dataset.id===S.ph));
  q("#kmc",b=>b.classList.toggle("on",b.dataset.v===(S.km||(M.on||!S.ph?"diam":"zin"))));q("#cfc",b=>b.classList.toggle("on",b.dataset.v===S.cf));q("#fxc",b=>b.classList.toggle("on",b.dataset.v===S.fx));
  q("#tpf",b=>b.classList.toggle("on",b.dataset.c===tpCat));q("#tpg",b=>{const t=TPL[+b.dataset.i];const hd=!!tpCat&&t.tg.split(" ").indexOf(tpCat)<0;if(b.hidden!==hd)b.hidden=hd;b.classList.toggle("on",!phLock&&!M.on&&S.ph===t.ph&&S.km===t.km&&S.cf===t.cf&&S.fx===t.fx)});
- document.querySelectorAll("#ths .sw").forEach(b=>{const i=+b.dataset.i;if(i>=0)b.classList.toggle("on",i===S.th&&!M.on&&(!S.ph||phLock)&&(!S.mo||phLock))});const pr=document.getElementById("pdr");if(pr&&pr.hidden!==(!S.ph||M.on||phLock))pr.hidden=!S.ph||M.on||phLock;if(typeof chUI==="function")chUI()}
+ document.querySelectorAll("#ths .sw").forEach(b=>{const i=+b.dataset.i;if(i>=0)b.classList.toggle("on",i===S.th&&!bcOn()&&!M.on&&(!S.ph||phLock)&&(!S.mo||phLock))});const pr=document.getElementById("pdr");if(pr&&pr.hidden!==(!S.ph||M.on||phLock))pr.hidden=!S.ph||M.on||phLock;if(typeof chUI==="function")chUI()}
 function phGrid(){const g2=$("#phg");g2.innerHTML="";(BGL[phCat]||[]).forEach(id=>{const b=document.createElement("button");b.type="button";b.className="ph";b.dataset.id=id;b.setAttribute("aria-label","Foto "+phCat);b.style.backgroundImage="url("+PXU(id,240)+")";b.onclick=()=>phSet(id);g2.appendChild(b)});phUI()}
 function proOnly(){m("Latar motion, karakter, template, dan foto latar khusus paket Pro.",1);openPro()}
 function phSet(id){phUI();if(phLock){proOnly();return}S.ph=id;S.mo="";M.on=false;if(M.v&&M.el)M.el.pause();phLoad(id);svStyle();mk()}
@@ -1818,12 +1844,15 @@ function smScene(c,sc,t,w,h){const land=w>h,gy=h*(land?.84:.82),cx=land?w*.14:w*
  else{const P=up(POSE.tengadah);smGlow(c,0,-90,180,.2);smMan(c,P);smLamp(c,138,0,t)}
  c.restore();
  if(sc==="bulan"){const q=(t%6)/1.1;if(q<1){const x=w*(.1+.55*q),y=h*(.08+.14*q);c.strokeStyle="rgba(255,255,255,"+Math.sin(q*Math.PI)+")";c.lineWidth=3;c.beginPath();c.moveTo(x,y);c.lineTo(x-90,y-24);c.stroke()}}}
-function bg(t){
+let LBG=false,BGS=false;const lum=h=>{const n=parseInt(String(h).slice(1),16)||0;return((n>>16&255)*.299+(n>>8&255)*.587+(n&255)*.114)/255};
+const tA=()=>LBG&&lum(S.cA)>.6?"#1c1a16":S.cA,tT=()=>LBG&&lum(S.cT)>.6?"#2e2b26":S.cT,GLW=()=>LBG?"rgba(0,0,0,0)":"rgba(255,225,160,.4)";
+function bg(t){LBG=BGS=false;
 if(S.mode==="own"&&O.el&&!S.oAo){const el=O.el,w=el.videoWidth,h=el.videoHeight;g.fillStyle="#000";g.fillRect(0,0,W,H);if(w&&h){const r=(S.oFit==="contain"?Math.min:Math.max)(W/w,H/h);g.drawImage(el,(W-w*r)/2,(H-h*r)/2,w*r,h*r)}g.fillStyle="rgba(0,0,0,"+S.oDim+")";g.fillRect(0,0,W,H)}
 else if(M.on&&M.el){const el=M.el,w=M.v?el.videoWidth:el.naturalWidth,h=M.v?el.videoHeight:el.naturalHeight;g.fillStyle="#000";g.fillRect(0,0,W,H);if(w&&h)kbDraw(el,w,h,t,M.v||!S.km);cfApply();g.fillStyle="rgba(0,0,0,"+S.dim+")";g.fillRect(0,0,W,H)}
 else if(S.ph&&!phLock&&P.ok&&P.id===S.ph&&P.el){const el=P.el;g.fillStyle="#000";g.fillRect(0,0,W,H);if(lite()){const s=phSm(el);kbDraw(s,s.width,s.height,t,false)}else kbDraw(el,el.naturalWidth,el.naturalHeight,t,false);cfApply();g.fillStyle="rgba(0,0,0,"+S.pd+")";g.fillRect(0,0,W,H)}
 else if(cmIs(S.mo)&&!phLock){const lv=!playing&&!rnd,mt=lv?performance.now()/1e3:t;cmEnsure();if(!rnd)cmReq(mt,moInfo(mt,lv));if(CM.bmp)g.drawImage(CM.bmp,0,0,W,H);else{g.fillStyle="#0b1020";g.fillRect(0,0,W,H)}cfApply();if(S.md>0){g.fillStyle="rgba(0,0,0,"+S.md+")";g.fillRect(0,0,W,H)}}
 else if(S.mo&&!phLock&&window.moDraw){const lv=!playing&&!rnd,mt=lv?performance.now()/1e3:t;moDraw(g,S.mo,mt,W,H,moInfo(mt,lv));cfApply();if(S.md>0){g.fillStyle="rgba(0,0,0,"+S.md+")";g.fillRect(0,0,W,H)}}
+else if(S.bc&&!S.ph&&!S.mo&&!isTrial()){BGS=true;LBG=lum(S.bc)>.6;g.fillStyle=S.bc;g.fillRect(0,0,W,H)}
 else{const k=S.th,th=TH[k],gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,th.a);gr.addColorStop(1,th.b);g.fillStyle=gr;g.fillRect(0,0,W,H);
 if(th.sc){smScene(g,th.sc,t,W,H)}
 else if(k===0){for(let i=0;i<70;i++){g.fillStyle="rgba(255,255,255,"+(.3+.7*Math.abs(Math.sin(t*1.2+i)))+")";g.beginPath();g.arc(R(i)*W,R(i+99)*H*.8,R(i+7)*2+.6,0,7);g.fill()}
@@ -1839,7 +1868,7 @@ else if(k===8){for(let i=0;i<8;i++){const x=R(i)*W+Math.sin(t*.15+i)*80,y=R(i+9)
 else if(k===9){g.strokeStyle="rgba(255,225,150,.14)";g.lineWidth=2;const sp=170,o=(t*8)%sp;for(let gy=-1;gy<=H/sp+1;gy++)for(let gx=-1;gx<=W/sp+1;gx++){g.save();g.translate(gx*sp+o,gy*sp);g.strokeRect(-45,-45,90,90);g.rotate(Math.PI/4);g.strokeRect(-45,-45,90,90);g.restore()}}
 else{const q=g.createRadialGradient(W/2,H*.45,0,W/2,H*.45,480);q.addColorStop(0,"rgba(255,255,255,"+(.1+.04*Math.sin(t*.5))+")");q.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=q;g.fillRect(0,0,W,H)}}
 chDraw(t);if(S.mode!=="own")fxDraw(t);
-const v=g.createLinearGradient(0,H*.6,0,H);v.addColorStop(0,"rgba(0,0,0,0)");v.addColorStop(1,"rgba(0,0,0,.45)");g.fillStyle=v;g.fillRect(0,H*.6,W,H*.4)}
+if(!BGS){const v=g.createLinearGradient(0,H*.6,0,H);v.addColorStop(0,"rgba(0,0,0,0)");v.addColorStop(1,"rgba(0,0,0,.45)");g.fillStyle=v;g.fillRect(0,H*.6,W,H*.4)}}
 /* gerak kamera pelan (maju-mundur 40 dtk), dihitung dari t agar hasil simpan = pratinjau */
 function kbDraw(el,w,h,t,still){if(!w||!h)return;const r=Math.max(W/w,H/h),p=.5-.5*Math.cos(t*Math.PI*2/40),k=still?"diam":S.km||"zin";let z=1,ox=0,oy=0;
 if(k==="zin")z=1+.16*p;else if(k==="zout")z=1.16-.16*p;else if(k==="mix")z=1.1+.08*p;else if(k!=="diam")z=1.14;
@@ -1877,6 +1906,37 @@ for(let k=0;k<90;k++){lh=sz*1.9;L=wrap(ar,sz+"px "+fa,"rtl",mw);T=wrap(c.a.id,"5
 LK=key;return LV={L,T,sz,ts,lh,tl,bh,fa,ft,top0,bot}}
 function logoBox(){if(!LG.c)return null;const base=Math.min(W,H),w0=LG.c.width,h0=LG.c.height,Ld=W>H;let w=base*S.lgS/100,h=w*h0/w0;const mh=base*.5;if(h>mh){h=mh;w=h*w0/h0}
 const col=S.lgP%3,mx=Ld?28:36,x=col===0?mx:col===1?(W-w)/2:W-w-mx,y=S.lgP<3?(Ld?24:40):H-h-(Ld?92:205);return{x,y,w,h}}
+/* ikon media sosial digambar sendiri (bentuk sederhana) dalam kotak -9..9 */
+const SBR={ig:"#d62976",fb:"#1877f2",yt:"#ff0000",tt:"#111111",x:"#111111",tg:"#229ed9",wa:"#25d366",th:"#111111",web:"#0f766e"};
+function sGl(c,k,x,y,r,f){c.save();c.translate(x,y);const s=r/9;c.scale(s,s);c.fillStyle=f;c.strokeStyle=f;c.lineWidth=2;c.lineCap="round";c.lineJoin="round";c.shadowBlur=0;c.beginPath();
+ if(k==="ig"){c.moveTo(-3,-7);c.arcTo(7,-7,7,7,4);c.arcTo(7,7,-7,7,4);c.arcTo(-7,7,-7,-7,4);c.arcTo(-7,-7,7,-7,4);c.closePath();c.stroke();c.beginPath();c.arc(0,0,3.2,0,7);c.stroke();c.beginPath();c.arc(4.1,-4.1,1.1,0,7);c.fill()}
+ else if(k==="fb"){c.lineWidth=2.6;c.moveTo(1,8);c.lineTo(1,-2.5);c.quadraticCurveTo(1,-7.2,5.6,-7.2);c.moveTo(-2.6,-.6);c.lineTo(5,-.6);c.stroke()}
+ else if(k==="yt"){c.moveTo(-5,-5.5);c.arcTo(8,-5.5,8,5.5,3);c.arcTo(8,5.5,-8,5.5,3);c.arcTo(-8,5.5,-8,-5.5,3);c.arcTo(-8,-5.5,8,-5.5,3);c.closePath();c.stroke();c.beginPath();c.moveTo(-2,-3);c.lineTo(3.4,0);c.lineTo(-2,3);c.closePath();c.fill()}
+ else if(k==="tt"){c.lineWidth=2.4;c.moveTo(1.5,-8);c.lineTo(1.5,4);c.stroke();c.beginPath();c.arc(-1.8,4,3.3,0,7);c.stroke();c.beginPath();c.moveTo(1.5,-8);c.quadraticCurveTo(2.4,-3.4,6.8,-3);c.stroke()}
+ else if(k==="x"){c.lineWidth=2.4;c.moveTo(-6,-7);c.lineTo(6,7);c.stroke();c.beginPath();c.lineWidth=1.5;c.moveTo(6,-7);c.lineTo(-6,7);c.stroke()}
+ else if(k==="tg"){c.moveTo(-8,-.3);c.lineTo(7.6,-6.8);c.lineTo(4.6,7.4);c.lineTo(-.6,3);c.closePath();c.fill()}
+ else if(k==="wa"){c.lineWidth=1.8;c.arc(.5,-.5,7,2.3,2.3+Math.PI*1.9);c.lineTo(-6.8,7.4);c.closePath();c.stroke();c.beginPath();c.lineWidth=2;c.moveTo(-2.6,-3);c.quadraticCurveTo(-2.4,2.2,3.6,2.4);c.stroke()}
+ else if(k==="th"){c.font="700 17px sans-serif";c.textAlign="center";c.textBaseline="middle";c.direction="ltr";c.fillText("@",0,.8)}
+ else{c.lineWidth=1.6;c.arc(0,0,7.2,0,7);c.stroke();c.beginPath();c.ellipse(0,0,3,7.2,0,0,7);c.stroke();c.beginPath();c.moveTo(-7.2,0);c.lineTo(7.2,0);c.stroke()}
+ c.restore()}
+function sBrand(c,k,x,y,R){if(k!=="ig")return SBR[k];const q=c.createLinearGradient(x-R,y+R,x+R,y-R);q.addColorStop(0,"#feda75");q.addColorStop(.5,"#d62976");q.addColorStop(1,"#4f5bd5");return q}
+function sosIc(c,k,x,y,R,ink){const md=SO.md;c.save();if(!LBG&&md!=="merek"){c.shadowColor="rgba(0,0,0,.45)";c.shadowBlur=6}
+ if(md==="bulat"){c.fillStyle=ink;c.beginPath();c.arc(x,y,R,0,7);c.fill();c.shadowBlur=0;sGl(c,k,x,y,R*.8,ink==="#ffffff"?"#121212":"#ffffff")}
+ else if(md==="garis"){const lw=Math.max(1.5,R*.1);c.strokeStyle=ink;c.lineWidth=lw;c.beginPath();c.arc(x,y,R-lw/2,0,7);c.stroke();c.shadowBlur=0;sGl(c,k,x,y,R*.74,ink)}
+ else if(md==="merek"){c.fillStyle=sBrand(c,k,x,y,R);c.beginPath();c.arc(x,y,R,0,7);c.fill();if(SBR[k]==="#111111"&&!LBG){c.strokeStyle="rgba(255,255,255,.45)";c.lineWidth=Math.max(1,R*.08);c.stroke()}sGl(c,k,x,y,R*.8,"#ffffff")}
+ else{sGl(c,k,x,y,R*1.05,ink)}c.restore()}
+/* baris akun di bagian bawah: "nama + deret ikon" atau "tiap ikon dengan namanya". Mengecil sendiri kalau tidak muat */
+function sosDraw(Ld){if(!SO.on||isTrial())return;const its=SO.it.filter(x=>x.on),nm=String(SO.name||"").trim();if(!its.length&&!nm)return;
+ const gs=SO.st==="each"&&its.length?its.map(x=>({ic:[x.k],t:String(x.n||"").trim()||nm})):[{ic:its.map(x=>x.k),t:nm}];
+ const ink=LBG?"#1c1a16":"#ffffff",maxW=W-(Ld?200:72),band=Ld?34:100,yB=H-(Ld?8:22);let k=SO.sz,R,gap,lh,L;
+ g.save();g.globalAlpha=1;g.shadowBlur=0;g.textBaseline="middle";g.direction="ltr";g.textAlign="left";
+ for(let n=0;n<30;n++){R=(Ld?13:17)*k;gap=R*.45;lh=R*2.7;g.font="700 "+Math.round(R*1.35)+"px "+SF;
+  const ws=gs.map(p=>{const iw=p.ic.length?p.ic.length*2*R+(p.ic.length-1)*gap:0,tw=p.t?g.measureText(p.t).width:0;return{p,iw,tw,w:iw+(p.t&&iw?R*.55:0)+tw}});
+  L=[];let cu=[],cw=0;ws.forEach(o=>{const add=(cu.length?R*1.3:0)+o.w;if(cu.length&&cw+add>maxW){L.push({it:cu,w:cw});cu=[o];cw=o.w}else{cu.push(o);cw+=add}});if(cu.length)L.push({it:cu,w:cw});
+  if(((L.length-1)*lh+2*R<=band&&L.every(l=>l.w<=maxW))||k<=.4)break;k-=.05}
+ L.forEach((l,li)=>{const cy=yB-R-(L.length-1-li)*lh;let x=W/2-l.w/2;l.it.forEach((o,oi)=>{if(oi)x+=R*1.3;o.p.ic.forEach((ic,ii)=>{sosIc(g,ic,x+R,cy,R,ink);x+=2*R+(ii<o.p.ic.length-1?gap:0)});
+  if(o.p.t){if(o.iw)x+=R*.55;g.fillStyle=ink;g.shadowColor="rgba(0,0,0,.55)";g.shadowBlur=LBG?0:8;g.fillText(o.p.t,x,cy+1);g.shadowBlur=0;x+=o.tw}})});
+ g.restore();g.textAlign="center";g.textBaseline="alphabetic"}
 function drawLogo(){const b=logoBox();if(!b)return;g.save();g.globalAlpha=S.lgO;g.drawImage(LG.c,b.x,b.y,b.w,b.h);g.restore()}
 /* nama qari: 0-2 atas, 3-5 bawah (bawaan 4), 6 disembunyikan. Di atas: diletakkan di bawah logo dan nama surah kalau posisinya sama */
 const qnT=()=>S.mode==="own"?S.oQ:qari()[1].replace(" (Juz 30)","");
@@ -1884,7 +1944,7 @@ function qnY(Ld){if(S.qnP>2)return H-(Ld?72:168);let y=Ld?48:76;const b=S.lgP===
  if(S.hd&&S.hdP===S.qnP&&cur()){const s=srB(Ld);y=Math.max(y,s.y+s.hh+(Ld?14:20))}return y}
 /* batas atas teks ayat */
 const tp0=Ld=>{const b=Ld?170:300;return S.qnP<3&&qnT()?Math.max(b,Math.round(qnY(Ld)+(Ld?28:44))):b};
-function drawQn(Ld){const qn=qnT();if(!qn||S.qnP>5)return;const col=S.qnP%3,mx=Ld?28:36;g.save();g.globalAlpha=1;g.direction="ltr";g.textBaseline="alphabetic";g.font="600 "+(Ld?20:22)+"px "+SF;g.fillStyle="rgba(255,255,255,.65)";g.textAlign=["left","center","right"][col];g.fillText(qn,[mx,W/2,W-mx][col],qnY(Ld),W-2*mx);g.restore()}
+function drawQn(Ld){const qn=qnT();if(!qn||S.qnP>5)return;const col=S.qnP%3,mx=Ld?28:36;g.save();g.globalAlpha=1;g.direction="ltr";g.textBaseline="alphabetic";g.font="600 "+(Ld?20:22)+"px "+SF;g.fillStyle=LBG?"rgba(0,0,0,.6)":"rgba(255,255,255,.65)";g.textAlign=["left","center","right"][col];g.fillText(qn,[mx,W/2,W-mx][col],qnY(Ld),W-2*mx);g.restore()}
 /* letak teks Arab (top), baris pertama terjemahan (ty), dan garis pemisah (dv) menurut pilihan posisi terjemahan.
    rf = tinggi baris keterangan surah di bawah terjemahan (gaya reel) */
 function trPos(Y,nA,nT,bh,Ld,rf){const t0=topY(Y,bh,Ld)+S.yA*H,{lh,sz,ts,tl}=Y;
@@ -1901,8 +1961,8 @@ function drawSurah(s,Ld){const col=S.hdP%3,mid=col===1,mx=Ld?28:36,bh=Ld?44:52,a
  g.save();g.globalAlpha=1;g.textAlign="center";g.textBaseline="alphabetic";g.direction="ltr";g.font="700 "+(Ld?20:24)+"px "+SF;const w=g.measureText(s.englishName).width+56;
  const af=az+'px "'+qFa()+'"';g.direction="rtl";g.font=af;const aw=g.measureText(s.name).width;
  const bx=mid?(W-w)/2:col?W-mx-w:mx,ax=mid?W/2:col?W-mx-aw/2:mx+aw/2;
- g.fillStyle="rgba(255,255,255,.12)";rr(bx,y,w,bh,bh/2);g.fill();g.fillStyle="#ffe0a0";g.fillText(s.name,ax,y+base);
- g.direction="ltr";g.font="700 "+(Ld?20:24)+"px "+SF;g.fillStyle="#fff";g.fillText(s.englishName,bx+w/2,y+(Ld?30:34));g.restore()}
+ g.fillStyle=LBG?"rgba(0,0,0,.08)":"rgba(255,255,255,.12)";rr(bx,y,w,bh,bh/2);g.fill();g.fillStyle=LBG?"#8a5a12":"#ffe0a0";g.fillText(s.name,ax,y+base);
+ g.direction="ltr";g.font="700 "+(Ld?20:24)+"px "+SF;g.fillStyle=LBG?"#1c1a16":"#fff";g.fillText(s.englishName,bx+w/2,y+(Ld?30:34));g.restore()}
 
 /* ---------- ayat pilihan (doa nabi, sabar, tawakal, dll) ---------- */
 const PN={2:"Al-Baqarah",3:"Āli ‘Imrān",5:"Al-Mā’idah",7:"Al-A‘rāf",9:"At-Taubah",12:"Yūsuf",13:"Ar-Ra‘d",14:"Ibrāhīm",15:"Al-Ḥijr",16:"An-Naḥl",17:"Al-Isrā’",18:"Al-Kahfi",20:"Ṭāhā",21:"Al-Anbiyā’",23:"Al-Mu’minūn",25:"Al-Furqān",27:"An-Naml",28:"Al-Qaṣaṣ",29:"Al-‘Ankabūt",30:"Ar-Rūm",31:"Luqmān",33:"Al-Aḥzāb",35:"Fāṭir",39:"Az-Zumar",42:"Asy-Syūrā",49:"Al-Ḥujurāt",51:"Aż-Żāriyāt",55:"Ar-Raḥmān",57:"Al-Ḥadīd",59:"Al-Ḥasyr",65:"Aṭ-Ṭalāq",66:"At-Taḥrīm",67:"Al-Mulk",71:"Nūḥ",87:"Al-A‘lā",93:"Aḍ-Ḍuḥā",94:"Al-Insyirāḥ",99:"Az-Zalzalah",103:"Al-‘Aṣr"};
@@ -2016,11 +2076,11 @@ function reelDraw(c,t,Ld){const R=c.own?reelInfo(c):segR(c);if(!R)return;
  const rel=relT(c,R,t);let j=0;R.ph.forEach((p,i)=>{if(rel>=p.t0-LEAD)j=i});
  let ap=cl((rel-(R.ph[j].t0-LEAD))/.18,0,1);if(c.own){if(c.last)ap*=cl((c.end-t)/.3,0,1)}else if(c===segs[segs.length-1])ap*=cl(total-t,0,1);
  const Y=rLay(R,Ld),o=Y.out[j],P=trPos(Y,o.L.length,o.T.length,o.bh,Ld,Math.round(Y.ts*1.2)),top=P.top;
- g.save();g.textBaseline="alphabetic";g.textAlign="right";g.direction="rtl";g.font=Y.sz+"px "+Y.fa;g.fillStyle=S.cA;const LT=lite();if(!LT){g.shadowColor="rgba(255,225,160,.4)";g.shadowBlur=26}
+ g.save();g.textBaseline="alphabetic";g.textAlign="right";g.direction="rtl";g.font=Y.sz+"px "+Y.fa;g.fillStyle=tA();const LT=lite();if(!LT){g.shadowColor=GLW();g.shadowBlur=26}
  const wl=R.ph[j].ws.filter(u=>!u.mk);
- o.L.forEach((ln,i)=>{let x=W/2+ln.tw/2;const y=top+i*Y.lh+Y.sz;ln.it.forEach(it=>{const u=it.u,aw=S.rfk?cl((rel-(u.at-.04))/.18,0,1):1;if(aw>0){let col=S.cA;if(S.rfk&&!u.mk){const nx=wl[wl.indexOf(u)+1],ed=nx?cl((rel-(nx.at-.04))/.22,0,1):0;col=ed>=1?S.cA:mixC(S.cH,S.cA,LT?Math.round(ed*5)/5:ed)}g.globalAlpha=ap*aw;if(LT)glowT(u.d,x,y,"right",it.w,Y.sz,Y.sz+"px "+Y.fa,col,"rtl");else{g.fillStyle=col;g.fillText(u.d,x,y)}}x-=it.w+ln.sp})});
+ o.L.forEach((ln,i)=>{let x=W/2+ln.tw/2;const y=top+i*Y.lh+Y.sz;ln.it.forEach(it=>{const u=it.u,aw=S.rfk?cl((rel-(u.at-.04))/.18,0,1):1;if(aw>0){const cA=tA();let col=cA;if(S.rfk&&!u.mk){const nx=wl[wl.indexOf(u)+1],ed=nx?cl((rel-(nx.at-.04))/.22,0,1):0;col=ed>=1?cA:mixC(LBG&&lum(S.cH)>.6?"#a86400":S.cH,cA,LT?Math.round(ed*5)/5:ed)}g.globalAlpha=ap*aw;if(LT)glowT(u.d,x,y,"right",it.w,Y.sz,Y.sz+"px "+Y.fa,col,"rtl");else{g.fillStyle=col;g.fillText(u.d,x,y)}}x-=it.w+ln.sp})});
  g.shadowBlur=0;g.globalAlpha=ap;const ty=P.ty,ry=ty+(o.T.length-1)*Y.tl+Math.round(Y.ts*1.2);if(P.dv!=null){g.fillStyle="rgba(255,210,122,.7)";rr(W/2-36,P.dv,72,4,2);g.fill()}
- g.textAlign="center";g.direction="ltr";g.font="500 "+Y.ts+"px "+Y.ft;g.fillStyle=S.cT;o.T.forEach((l,i)=>g.fillText(l,W/2,ty+i*Y.tl));
+ g.textAlign="center";g.direction="ltr";g.font="500 "+Y.ts+"px "+Y.ft;g.fillStyle=tT();o.T.forEach((l,i)=>g.fillText(l,W/2,ty+i*Y.tl));
  {const sr=cur();if(sr&&c.a&&c.a.num){g.globalAlpha=ap*.7;g.font="500 "+Math.round(Y.ts*.72)+"px "+Y.ft;g.fillText("["+sr.englishName+" "+sr.number+": "+c.a.num+"]",W/2,ry)}}
  g.restore();g.direction="ltr";g.textAlign="center"}
 mkb("#rfm","chip","Ayat penuh",()=>{S.rf="full";svStyle();rfUI()},{v:"full"});
@@ -2054,17 +2114,18 @@ $("#adjReset").onclick=()=>{if(!adjC)return;const R=adjC.own?reelInfo(adjC):segR
 TRS.forEach(x=>$("#trs").add(new Option(x.n,x.k)));if(!TRS.some(x=>x.k===S.trs))S.trs="kemenag";$("#trs").value=S.trs;
 $("#trs").onchange=async e=>{if(expOn){e.target.value=S.trs;m("Tunggu penyimpanan video selesai dulu.",1);return}S.trs=e.target.value;svStyle();rver++;adjC=null;$("#adj").open=false;const was=ready;ready=false;stopP();off=0;if(was)await prep()};
 
-function draw(t){bg(t);const Ld=W>H;if(isTrial()){g.save();g.globalAlpha=.6;g.fillStyle="#fff";g.font="700 "+(Ld?18:22)+"px "+SF;g.textAlign=Ld?"right":"center";g.direction="ltr";g.fillText("Ayat Reels - Trial",Ld?W-28:W/2,Ld?H-20:H-64);g.restore()}g.textAlign="center";g.textBaseline="alphabetic";drawLogo();const s=cur();if(s&&S.hd)drawSurah(s,Ld);
+let SNAP=false;
+function draw(t){bg(t);const Ld=W>H;if(isTrial()){g.save();g.globalAlpha=.6;g.fillStyle="#fff";g.font="700 "+(Ld?18:22)+"px "+SF;g.textAlign=Ld?"right":"center";g.direction="ltr";g.fillText("Ayat Reels - Trial",Ld?W-28:W/2,Ld?H-20:H-64);g.restore()}g.textAlign="center";g.textBaseline="alphabetic";drawLogo();sosDraw(Ld);const s=cur();if(s&&S.hd)drawSurah(s,Ld);
 let c=null;if(S.mode==="own"&&ready)c=ownCur(t);else if(ready){const rv=reelOn();segs.forEach(x=>{if(t>=x.start-.2+(rv?reelLead(x):0))c=x})}else c=DEMO;
 if(!c)return;
-const RV=reelOn()&&c!==DEMO&&c.a;if(RV){reelDraw(c,t,Ld)}else{let a=c===DEMO?1:c.own?cl((t-c.start)/.3,0,1):cl((t-(c.start-.2))/.6,0,1);if(c.own){if(c.last)a*=cl((c.end-t)/.3,0,1)}else if(c!==DEMO&&c===segs[segs.length-1])a*=cl(total-t,0,1);g.globalAlpha=a;
+const RV=reelOn()&&c!==DEMO&&c.a;if(RV){reelDraw(c,t,Ld)}else{let a=c===DEMO?1:c.own?cl((t-c.start)/.3,0,1):cl((t-(c.start-.2))/.6,0,1);if(c.own){if(c.last)a*=cl((c.end-t)/.3,0,1)}else if(c!==DEMO&&c===segs[segs.length-1])a*=cl(total-t,0,1);if(SNAP)a=1;g.globalAlpha=a;
 const Y=layout(c,Ld),L=Y.L,T=Y.T,sz=Y.sz,ts=Y.ts,lh=Y.lh,tl=Y.tl,P=trPos(Y,L.length,T.length,Y.bh,Ld,0),top=P.top;
-g.fillStyle=S.cA;g.font=sz+"px "+Y.fa;g.direction="rtl";if(lite())L.forEach((l,i)=>glowT(l,W/2,top+i*lh+sz,"center",g.measureText(l).width,sz,g.font,S.cA,"rtl"));else{g.shadowColor="rgba(255,225,160,.4)";g.shadowBlur=26;L.forEach((l,i)=>g.fillText(l,W/2,top+i*lh+sz));g.shadowBlur=0}
+g.fillStyle=tA();g.font=sz+"px "+Y.fa;g.direction="rtl";if(lite())L.forEach((l,i)=>glowT(l,W/2,top+i*lh+sz,"center",g.measureText(l).width,sz,g.font,tA(),"rtl"));else{g.shadowColor=GLW();g.shadowBlur=26;L.forEach((l,i)=>g.fillText(l,W/2,top+i*lh+sz));g.shadowBlur=0}
 if(P.dv!=null){g.fillStyle="rgba(255,210,122,.7)";rr(W/2-36,P.dv,72,4,2);g.fill()}
-g.direction="ltr";g.font="500 "+ts+"px "+Y.ft;g.fillStyle=S.cT;T.forEach((l,i)=>g.fillText(l,W/2,P.ty+i*tl));
+g.direction="ltr";g.font="500 "+ts+"px "+Y.ft;g.fillStyle=tT();T.forEach((l,i)=>g.fillText(l,W/2,P.ty+i*tl));
 }const mx=Ld?200:100,by=H-(Ld?48:128);g.globalAlpha=1;drawQn(Ld);
-if(ready&&trInfo().cap){g.direction="ltr";g.font="500 "+(Ld?15:18)+"px "+SF;g.fillStyle="rgba(255,255,255,.5)";g.fillText(trInfo().cap,W/2,H-(Ld?98:206))}
-g.fillStyle="rgba(255,255,255,.18)";rr(mx,by,W-2*mx,6,3);g.fill();g.fillStyle="#ffd27a";rr(mx,by,Math.max(6,(W-2*mx)*cl(t/(total||1),0,1)),6,3);g.fill()}
+if(ready&&trInfo().cap){g.direction="ltr";g.font="500 "+(Ld?15:18)+"px "+SF;g.fillStyle=LBG?"rgba(0,0,0,.5)":"rgba(255,255,255,.5)";g.fillText(trInfo().cap,W/2,H-(Ld?98:206))}
+if(!SNAP){g.fillStyle=LBG?"rgba(0,0,0,.15)":"rgba(255,255,255,.18)";rr(mx,by,W-2*mx,6,3);g.fill();g.fillStyle="#ffd27a";rr(mx,by,Math.max(6,(W-2*mx)*cl(t/(total||1),0,1)),6,3);g.fill()}}
 
 /* ---------- kata pembuka & penutup: kartu teks + suara AI (Google AI Studio, API key milik member) ----------
    Waktu global t = [kartu pembuka 0..ci()] + [murotal ci()..ci()+total] + [kartu penutup].
@@ -2230,7 +2291,7 @@ function coverDraw(){const Ld=W>H;g.save();g.globalAlpha=1;g.shadowBlur=0;
  const lh=f2*1.18,y0=H*.5-(r.L.length-1)*lh/2+f2*.33-(sT?f2*.35+(SL.length-1)*sl/2:0);g.textAlign="left";
  r.L.forEach((l,li)=>{let xx=W/2-l.w/2;l.t.forEach((k,ki)=>{if(k.glue&&ki)xx-=r.sp;g.fillStyle=k.gd?(S.cH||"#ffc94d"):"#ffffff";g.shadowColor=k.gd?"rgba(255,201,77,.6)":"rgba(0,0,0,.7)";g.shadowBlur=k.gd?26:16;g.fillText(k.w,xx,y0+li*lh);xx+=k.wd+r.sp})});
  if(sT){g.textAlign="center";g.shadowBlur=10;g.shadowColor="rgba(0,0,0,.7)";g.fillStyle="#f3e6c4";g.font="700 "+s2+"px "+SF;SL.forEach((l,i)=>g.fillText(l,W/2,y0+(r.L.length-1)*lh+f2*.95+i*sl))}
- g.restore();drawLogo();g.textAlign="center"}
+ g.restore();drawLogo();sosDraw(Ld);g.textAlign="center"}
 function cvDirty(){if(ready){stopP();ready=false;CIN=COUT=CVD=0;CTL=[]}}
 function cvShow(){if(ready&&!playing&&CVD){coverDraw()}}
 function cvUI(){$("#cvOn").checked=CV.on;$("#cvx").hidden=!CV.on;$("#cvT").value=CV.title;$("#cvS").value=CV.sub;$("#cvD").value=String(CV.dur);
@@ -2253,6 +2314,27 @@ $("#cvSave").onclick=()=>{if(!ready){$("#cvM").textContent="Tekan Buat video dul
   a.download="cover-"+(s?s.englishName.replace(/[^\w]+/g,"-"):"video")+"-"+S.ar.replace(":","x")+".jpg";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
   $("#cvM").textContent="Cover disimpan ("+W+"x"+H+"). Unggah sebagai thumbnail di YouTube atau sebagai cover di Instagram.";if(!CVD)drawAll(0)},"image/jpeg",.92)};
 (async()=>{try{const bl=await rGet("cover");if(bl)CVI=await cvLoad(bl)}catch(e){}cvUI()})();
+/* simpan frame yang tampil di pratinjau sebagai PNG (khusus Pro), 1,5x lebih tajam: 1080x1920 atau 1920x1080 */
+$("#snap").onclick=()=>{if(isTrial()){m("Simpan gambar khusus member Pro.",1);openPro();return}if(!ready){m("Pilih ayat lalu tekan Buat video dulu. Setelah itu geser pratinjau ke ayat yang ingin disimpan, lalu tekan Simpan gambar.",1);return}
+ if(playing)stopP();const t=+$("#sk").value||off||0;SNAP=true;rnd=true;let w=0,h=0;try{pSet(1.5);w=cv.width;h=cv.height;drawAll(t)}finally{SNAP=false;rnd=false}
+ cv.toBlob(b=>{if(!b){m("Gambar gagal disimpan.",1);return}const a=document.createElement("a"),s=cur&&cur();a.href=URL.createObjectURL(b);
+  a.download="ayat-"+(s?s.englishName.replace(/[^\w]+/g,"-").replace(/^-|-$/g,""):"reels")+"-"+Date.now().toString(36).slice(-4)+".png";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  m("Gambar disimpan ("+w+"x"+h+"). Yang tersimpan adalah tampilan pratinjau saat ini.")},"image/png")};
+[["bulat","Bulat"],["garis","Garis"],["merek","Warna merek"],["ikon","Ikon saja"]].forEach(([v,n])=>mkb("#soM","chip",n,()=>{SO.md=v;soSave();soUI()},{v}));
+[["row","Nama + deret ikon"],["each","Tiap ikon dengan namanya"]].forEach(([v,n])=>mkb("#soS","chip",n,()=>{SO.st=v;soSave();soUI()},{v}));
+function soUI(){let tr=false;try{tr=isTrial()}catch(e){}$("#soOn").checked=SO.on&&!tr;$("#sox").hidden=!$("#soOn").checked;$("#soN").value=SO.name;$("#soZ").value=String(SO.sz);$("#o_soZ").textContent=Math.round(SO.sz*100)+"%";
+ [...$("#soM").children].forEach(b=>b.classList.toggle("on",b.dataset.v===SO.md));[...$("#soS").children].forEach(b=>b.classList.toggle("on",b.dataset.v===SO.st));
+ const L=$("#soL"),ea=SO.st==="each";L.innerHTML="";SO.it.forEach((x,i)=>{const lab=SOK.find(y=>y[0]===x.k)[1],r=document.createElement("div");r.className="sor"+(x.on?" on":"");
+  r.innerHTML='<input type="checkbox" aria-label="Tampilkan '+lab+'"><canvas width="48" height="48" aria-hidden="true"></canvas><b>'+lab+'</b><input type="text" maxlength="40"'+(ea?"":" hidden")+' aria-label="Nama di '+lab+'"><span class="sp"'+(ea?" hidden":"")+'></span><button type="button" aria-label="Naikkan '+lab+'">&#8593;</button><button type="button" aria-label="Turunkan '+lab+'">&#8595;</button>';
+  const cb=r.querySelector("input"),tx=r.querySelector('input[type="text"]'),bs=r.querySelectorAll("button"),pc=r.querySelector("canvas").getContext("2d");
+  cb.checked=x.on;tx.value=x.n;tx.placeholder=nmPh(lab);pc.fillStyle=sBrand(pc,x.k,24,24,24);pc.beginPath();pc.arc(24,24,24,0,7);pc.fill();sGl(pc,x.k,24,24,19,"#ffffff");
+  cb.onchange=()=>{x.on=cb.checked;r.classList.toggle("on",x.on);soSave()};tx.oninput=()=>{x.n=tx.value;soSave()};
+  bs[0].disabled=!i;bs[1].disabled=i===SO.it.length-1;bs[0].onclick=()=>{SO.it.splice(i-1,0,SO.it.splice(i,1)[0]);soSave();soUI()};bs[1].onclick=()=>{SO.it.splice(i+1,0,SO.it.splice(i,1)[0]);soSave();soUI()};L.appendChild(r)})}
+const nmPh=lab=>SO.name.trim()?"Sama: "+SO.name.trim():"Nama di "+lab;
+$("#soOn").onchange=e=>{if(e.target.checked&&isTrial()){e.target.checked=false;m("Akun media sosial khusus member Pro.",1);openPro();return}SO.on=e.target.checked;soSave();soUI()};
+$("#soN").oninput=e=>{SO.name=e.target.value;soSave();document.querySelectorAll('#soL input[type="text"]').forEach((t,i)=>{t.placeholder=nmPh(SOK.find(y=>y[0]===SO.it[i].k)[1])})};
+$("#soZ").oninput=e=>{SO.sz=+e.target.value;$("#o_soZ").textContent=Math.round(SO.sz*100)+"%";soSave()};
+soUI();
 cvUI();
 /* panel pengaturan */
 function cfRows(k){const box=$(k==="in"?"#cfIn":"#cfOut");box.textContent="";
@@ -2844,7 +2926,7 @@ var T=[
 {k:"qari",t:"Qari",ids:["pQari"]},
 {k:"desain",t:"Desain",ids:["pTpl","pLatar"]},
 {k:"teks",t:"Teks",ids:["pTeks","pReel","pCard"]},
-{k:"format",t:"Format",ids:["pFmt","pLogo","pCover"]}
+{k:"format",t:"Format",ids:["pFmt","pSos","pLogo","pCover"]}
 ];
 var nav=document.createElement("nav");nav.className="tabs";nav.setAttribute("role","tablist");nav.setAttribute("aria-label","Langkah membuat video");
 T.forEach(function(t){var b=document.createElement("button");b.type="button";b.setAttribute("role","tab");b.innerHTML='<i class="sn"></i><span>'+t.t+"</span>";b.onclick=function(){if(cur===t.k)col.classList.toggle("shut");else setTab(t.k)};t.b=b;nav.appendChild(b)});
