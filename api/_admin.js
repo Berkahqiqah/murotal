@@ -7,12 +7,15 @@ const ADMIN = (process.env.ADMIN_EMAIL || "").trim().toLowerCase(); // Vercel: d
 const TRIAL_DAYS = Number(process.env.TRIAL_DAYS || 2);
 const QUOTA = Number(process.env.PROMO_LIMIT || 0); // batas pembeli promo; 0 = tanpa batas
 const PRICE_NORMAL = Number(process.env.PRICE_NORMAL || 49000);
-const PRICE_PROMO = 25000; // promo gelombang keempat (promo: "early4"), Rp25.000 tanpa batas
+const PRICE_PROMO_5 = 35000; // promo gelombang kelima (promo: "early5"), 21-31 Desember 2026
+const PRICE_PROMO_4 = 25000; // promo gelombang keempat (promo: "early4"), sampai 20 Desember 2026
 const PRICE_PROMO_3 = 35000; // promo gelombang ketiga (promo: "early3")
 const PRICE_PROMO_2 = 25000; // promo gelombang kedua (promo: "early2")
 const PRICE_PROMO_OLD = 20000; // promo gelombang pertama (promo: "early")
-const PROMO_TAG = "early4"; // gelombang promo yang sedang berjalan
-const priceOf = pm => pm === PROMO_TAG ? PRICE_PROMO : pm === "early3" ? PRICE_PROMO_3 : pm === "early2" ? PRICE_PROMO_2 : pm === "early" ? PRICE_PROMO_OLD : PRICE_NORMAL;
+// Gelombang promo yang sedang berjalan, menurut waktu WIB. Samakan dengan PSTAGE di index.html.
+// Setelah 1 Januari 2027 centang promo tetap memakai early5 (Rp35.000) bila admin sengaja mencentangnya.
+const promoTag = () => Date.now() < Date.parse("2026-12-21T00:00:00+07:00") ? "early4" : "early5";
+const priceOf = pm => pm === "early5" ? PRICE_PROMO_5 : pm === "early4" ? PRICE_PROMO_4 : pm === "early3" ? PRICE_PROMO_3 : pm === "early2" ? PRICE_PROMO_2 : pm === "early" ? PRICE_PROMO_OLD : PRICE_NORMAL;
 const AFF_PERCENT = Number(process.env.AFF_PERCENT || 40);
 const DAY = 864e5;
 // Meta Marketing API + Conversions API (opsional). Token diisi sendiri di Vercel: META_TOKEN.
@@ -75,9 +78,9 @@ async function listUsers() {
 }
 
 async function promoSold() {
-  const n = await rpc("promo_sold", { tag: PROMO_TAG });
+  const n = await rpc("promo_sold", { tag: promoTag() });
   if (typeof n === "number") return n;
-  return (await listUsers()).filter(u => (u.app_metadata || {}).promo === PROMO_TAG && planOf(u) === "pro").length;
+  return (await listUsers()).filter(u => (u.app_metadata || {}).promo === promoTag() && planOf(u) === "pro").length;
 }
 
 async function listUsersAuthApi() {
@@ -265,7 +268,7 @@ module.exports = async (req, res) => {
       try { const v = await rest("rpc/visit_stats", { method: "POST", body: "{}" }); if (v.ok) vs = await v.json(); } catch (e) {}
       const rows = users.map(u => ({
         id: u.id, email: u.email, created_at: u.created_at, last_sign_in_at: u.last_sign_in_at, plan: planOf(u),
-        promo: (u.app_metadata || {}).promo === PROMO_TAG && planOf(u) === "pro"
+        promo: (u.app_metadata || {}).promo === promoTag() && planOf(u) === "pro"
       })).sort((a, c) => new Date(c.created_at) - new Date(a.created_at));
       const cnt = k => rows.filter(u => u.plan === k).length;
       const stats = {
@@ -285,14 +288,14 @@ module.exports = async (req, res) => {
         const sold = await promoSold();
         if (sold >= QUOTA) return out(409, { error: "Slot promo sudah habis. Hilangkan centang promo lalu coba lagi." });
       }
-      await setPlan(uid, { plan: "pro", pro_until: null, promo: b.promo ? PROMO_TAG : null, no_komisi: b.gratis ? true : null, pro_at: new Date().toISOString() });
+      await setPlan(uid, { plan: "pro", pro_until: null, promo: b.promo ? promoTag() : null, no_komisi: b.gratis ? true : null, pro_at: new Date().toISOString() });
       // Akun sudah Pro di titik ini: gagal menandai pengajuan tidak boleh menghentikan komisi & Purchase.
       let warn = "";
       try { await markRequests("user_id=eq." + uid + "&status=eq.pending", "approved"); }
       catch (e) { warn = e.message || "Gagal memperbarui pengajuan."; console.error("approve markRequests", warn); }
-      const km = await createCommission(uid, b.promo ? PRICE_PROMO : PRICE_NORMAL);
+      const km = await createCommission(uid, b.promo ? priceOf(promoTag()) : PRICE_NORMAL);
       let mp = "";
-      if (!b.gratis) { try { const ur = await fetch(SB_URL + "/auth/v1/admin/users/" + uid, { headers: sh() }); if (ur.ok) { const bu = await ur.json(); mp = await metaPurchase(bu, b.promo ? PRICE_PROMO : PRICE_NORMAL); if (/terkirim/.test(mp)) await markPurchase(bu); } } catch (e) {} }
+      if (!b.gratis) { try { const ur = await fetch(SB_URL + "/auth/v1/admin/users/" + uid, { headers: sh() }); if (ur.ok) { const bu = await ur.json(); mp = await metaPurchase(bu, b.promo ? priceOf(promoTag()) : PRICE_NORMAL); if (/terkirim/.test(mp)) await markPurchase(bu); } } catch (e) {} }
       return out(200, { ok: true, komisi: km, meta: mp, warn });
     }
     if (b.action === "meta_backfill") {

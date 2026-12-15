@@ -192,7 +192,7 @@ const IKLAN={"a-sales":["Iklan A (Sales)","Iklan A - Manual vs Ayat Reels (Sales
 const SRC_SINCE=Date.parse("2026-12-13T04:15:00Z"); /* akun sebelum ini belum punya catatan asal */
 const srcKey=(c,signup)=>c||(Date.parse(signup)<SRC_SINCE?"~lama":"~lain");
 const srcName=k=>k==="~lama"?"Sebelum pelacakan aktif":k==="~lain"?"Langsung / lainnya":(IKLAN[k]||[k])[0];
-const PROMO={early4:"promo 25rb",early3:"promo 35rb",early2:"promo 25rb",early:"promo awal"};
+const PROMO={early5:"promo 35rb",early4:"promo 25rb",early3:"promo 35rb",early2:"promo 25rb",early:"promo awal"};
 function render(){
  srcUI();
  const d1=$("#d1").value,d2=$("#d2").value,ex=+$("#ex").value||0,cf=$("#cf").value.trim().toLowerCase();

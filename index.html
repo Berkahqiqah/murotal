@@ -1244,7 +1244,7 @@ body.fvon{overflow:hidden}
 <div class="ov" id="vPromo" hidden role="dialog" aria-modal="true" aria-labelledby="prT"><div class="mb">
 <button class="ghost pclose" id="prX" type="button" aria-label="Tutup">&times;</button>
 <div class="d12" id="pr12" hidden><u style="left:6%;animation-delay:-0s"></u><u style="left:17%;animation-delay:-2.1s"></u><u style="left:27%;animation-delay:-1.1s"></u><u style="left:38%;animation-delay:-3.2s"></u><u style="left:62%;animation-delay:-0.6s"></u><u style="left:72%;animation-delay:-2.7s"></u><u style="left:82%;animation-delay:-1.6s"></u><u style="left:93%;animation-delay:-3.5s"></u><em>Promo spesial</em><b role="img" aria-label="12.12"><span>1</span><span>2</span><span>.</span><span>1</span><span>2</span></b><i id="pr12H"></i></div>
-<div class="dny" id="prNY" hidden><u style="left:5%;animation-delay:-0s"></u><u style="left:15%;animation-delay:-2.3s"></u><u style="left:26%;animation-delay:-1.2s"></u><u style="left:37%;animation-delay:-3.1s"></u><u style="left:63%;animation-delay:-.5s"></u><u style="left:74%;animation-delay:-2.6s"></u><u style="left:85%;animation-delay:-1.7s"></u><u style="left:95%;animation-delay:-3.6s"></u><s style="left:14%;top:26%"></s><s style="left:84%;top:20%"></s><s style="left:76%;top:62%"></s><em>PROMO AKHIR TAHUN</em><b>Pro diskon<span id="nyPct">49%</span></b><div class="cd" aria-live="off"><p><b id="cdD">0</b><small>HARI</small></p><p><b id="cdH">00</b><small>JAM</small></p><p><b id="cdM">00</b><small>MENIT</small></p><p><b id="cdS">00</b><small>DETIK</small></p></div><p class="cdl" id="nyL">lagi sebelum harga naik, 1 Januari 2027</p><i id="nyH"></i></div>
+<div class="dny" id="prNY" hidden><u style="left:5%;animation-delay:-0s"></u><u style="left:15%;animation-delay:-2.3s"></u><u style="left:26%;animation-delay:-1.2s"></u><u style="left:37%;animation-delay:-3.1s"></u><u style="left:63%;animation-delay:-.5s"></u><u style="left:74%;animation-delay:-2.6s"></u><u style="left:85%;animation-delay:-1.7s"></u><u style="left:95%;animation-delay:-3.6s"></u><s style="left:14%;top:26%"></s><s style="left:84%;top:20%"></s><s style="left:76%;top:62%"></s><em>PROMO AKHIR TAHUN</em><b>Pro diskon<span id="nyPct">49%</span></b><div class="cd" aria-live="off"><p><b id="cdD">0</b><small>HARI</small></p><p><b id="cdH">00</b><small>JAM</small></p><p><b id="cdM">00</b><small>MENIT</small></p><p><b id="cdS">00</b><small>DETIK</small></p></div><p class="cdl" id="nyL">lagi sebelum harga naik</p><i id="nyH"></i></div>
 <span class="badge">Promo terbatas</span><h2 id="prT">Promo pembeli pertama</h2>
 <div class="pr"><s id="prOld" style="font-size:18px;color:var(--mut);font-weight:600"></s> <span id="prNow"></span> <small>/ sekali bayar</small></div>
 <ul><li class="ck">Pro seumur hidup, bayar sekali (selama website ini tersedia)</li><li class="ck">Video dan ayat tanpa batas</li><li class="ck">Tanpa watermark</li><li class="ck">21 latar motion, 18 template, 100+ foto latar, dan karakter</li><li class="ck">Unggah latar, logo, dan video murotal sendiri</li><li class="ck">Bisa gabung grup WhatsApp khusus Pro</li></ul>
@@ -1305,6 +1305,9 @@ const SUPABASE_URL="https://amktgzdvkuiachxwrcsi.supabase.co",SUPABASE_ANON_KEY=
 /* TRIAL_MAX_AYAT dan FREE_EXPORTS_PER_DAY: 0 = tanpa batas */
 const LOGO_PRO_ONLY=true,TRIAL_DAYS=2,TRIAL_MAX_AYAT=0,FREE_EXPORTS_PER_DAY=0,PRICE_BASE="Rp 49.000 / sekali bayar",WA_NUMBER="6282321614708",ADMIN_EMAIL="aditya.rizal.752@gmail.com";
 let PRICE_TEXT=PRICE_BASE;
+/* Jadwal harga (WIB): Rp25.000 sampai Minggu 20 Des, Rp35.000 21-31 Des, mulai 1 Januari 2027 harga normal (PRICE_BASE). Tahap dipilih saat halaman dibuka. */
+const PSTAGE=[{end:Date.parse("2026-12-21T00:00:00+07:00"),price:"Rp 25.000 / sekali bayar",last:"Minggu, 20 Desember",next:"Senin, 21 Desember"},{end:Date.parse("2027-01-01T00:00:00+07:00"),price:"Rp 35.000 / sekali bayar",last:"31 Desember",next:"1 Januari 2027"}];
+const PSI=PSTAGE.findIndex(s=>Date.now()<s.end),PCUR=PSTAGE[PSI]||PSTAGE[PSTAGE.length-1],PROMO_END=PSI<0?0:PCUR.end,PROMO_NEXT=(PSTAGE[PSI+1]?PSTAGE[PSI+1].price:PRICE_BASE).split(" /")[0],isDl=()=>Date.now()<PROMO_END;
 const CONTACT_URL=WA_NUMBER?"https://wa.me/"+WA_NUMBER:"",GROUP_URL="https://chat.whatsapp.com/IsSmZNaY1nU7s9S2sZkwKw";/* WA_NUMBER contoh: "6281234567890". PAY_INFO contoh: "Transfer BCA 123456 a.n. Nama, atau QRIS" *//* contoh CONTACT_URL: "https://wa.me/628xxxxxxxxxx" */
 const sb=SUPABASE_URL&&SUPABASE_ANON_KEY&&window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
 const hashAuth=/access_token=/.test(location.hash)||/[?&]code=/.test(location.search),isRecovery=/type=recovery/.test(location.hash),isSignup=/type=signup/.test(location.hash),authErr=(/error_description=([^&]+)/.exec(location.search+location.hash)||[])[1];
@@ -2672,7 +2675,7 @@ const btn=pl==="pro"?'<button class="ghost" data-a="revoke" data-u="'+esc(u.id)+
 return '<div class="adr"><div class="ti"><b>'+esc(u.email)+'</b><small>Daftar '+adD(u.created_at)+' | login terakhir '+adD(u.last_sign_in_at)+'</small></div>'+bd+'<div class="bt">'+btn+'</div></div>'}).join("")||'<p class="empty">Tidak ada pengguna.</p>'}
 box.innerHTML=h}
 async function adLoad(){const mm=$("#adM");mm.textContent="Memuat data...";mm.classList.remove("err");
-try{const j=await adApi({action:"overview"});adU=j.users||[];adR=j.requests||[];const s=j.stats||{};adG=j.gens===undefined?null:j.gens;{const td=new Date(Date.now()+7*36e5).toISOString().slice(0,10),g=(adG||[]).find(x=>x.day===td);s.genToday=adG==null?null:g?+g.users:0;s.genVideos=adG==null?null:g?+g.videos:0}adStats(s);{const pc=$("#adPromo"),full=s.quota>0&&s.promo>=s.quota;pc.checked=!full;pc.disabled=full;$("#adPromoT").textContent=full?"Slot promo habis ("+s.promo+" / "+s.quota+")":"Tandai sebagai pembeli promo Rp 25.000"+(s.quota>0?" (sisa "+(s.quota-s.promo)+" slot)":"")}
+try{const j=await adApi({action:"overview"});adU=j.users||[];adR=j.requests||[];const s=j.stats||{};adG=j.gens===undefined?null:j.gens;{const td=new Date(Date.now()+7*36e5).toISOString().slice(0,10),g=(adG||[]).find(x=>x.day===td);s.genToday=adG==null?null:g?+g.users:0;s.genVideos=adG==null?null:g?+g.videos:0}adStats(s);{const pc=$("#adPromo"),full=s.quota>0&&s.promo>=s.quota;pc.checked=!full&&isDl();pc.disabled=full;$("#adPromoT").textContent=full?"Slot promo habis ("+s.promo+" / "+s.quota+")":"Tandai sebagai pembeli promo "+PCUR.price.split(" /")[0]+(s.quota>0?" (sisa "+(s.quota-s.promo)+" slot)":"")}
 document.querySelector('#adTabs [data-t="req"]').textContent="Pengajuan Pro"+(s.pending?" ("+s.pending+")":"");document.querySelector('#adTabs [data-t="usr"]').textContent="Pengguna ("+adU.length+")";document.querySelector('#adTabs [data-t="gen"]').textContent="Generate harian"+(s.genToday?" ("+s.genToday+" hari ini)":"");
 try{const j2=await adApi({action:"aff_overview"});adA=j2.affiliates||[];adC=j2.commissions||[]}catch(e){adA=[];adC=[]}
 {const pn=adA.filter(a=>a.status==="pending").length;document.querySelector('#adTabs [data-t="aff"]').textContent="Affiliate"+(pn?" ("+pn+")":"");document.querySelector('#adTabs [data-t="com"]').textContent="Komisi ("+adC.length+")"}
@@ -2691,7 +2694,7 @@ async function affLoad(){const b=$("#affBody");if(!sb||!user){b.innerHTML='<p cl
 b.innerHTML='<p class="hint">Memuat...</p>';
 try{const r=await sb.rpc("aff_dashboard");if(r.error)throw r.error;affD=r.data||{};affRender()}catch(e){b.innerHTML='<p class="msg err">Gagal memuat data affiliate. Pastikan file affiliate.sql sudah dijalankan di Supabase.</p>'}}
 function affRender(){const d=affD||{},b=$("#affBody");
-if(!d.status){b.innerHTML='<p class="hint">Ajak teman pakai Ayat Reels, dapat komisi '+AFF_PCT+'% tiap pembelian Pro lewat link-mu.</p><ul><li class="ck">Komisi '+AFF_PCT+'% dari harga yang dibayar pembeli (contoh: Pro Rp49.000 = komisi Rp19.600)</li><li class="ck">Harga promo Rp25.000 = komisi Rp10.000</li><li class="ck">Komisi bisa dicairkan kapan saja lewat WhatsApp admin</li></ul><div class="fld"><label for="afWa">Nomor WhatsApp</label><input id="afWa" type="tel" placeholder="08xxxxxxxxxx"></div><div class="fld"><label for="afPay">Rekening / e-wallet</label><input id="afPay" type="text" placeholder="Contoh: DANA 08xx a.n. Nama"></div><button class="cta" id="afGo" type="button">Ajukan jadi affiliate</button><p class="msg" id="afM" role="status"></p>';$("#afGo").onclick=affApply;return}
+if(!d.status){b.innerHTML='<p class="hint">Ajak teman pakai Ayat Reels, dapat komisi '+AFF_PCT+'% tiap pembelian Pro lewat link-mu.</p><ul><li class="ck">Komisi '+AFF_PCT+'% dari harga yang dibayar pembeli (contoh: Pro Rp49.000 = komisi Rp19.600)</li>'+(isDl()?'<li class="ck">Harga promo '+PCUR.price.split(" /")[0]+' = komisi Rp '+(+PCUR.price.replace(/\D/g,"")*AFF_PCT/100).toLocaleString("id-ID")+'</li>':'')+'<li class="ck">Komisi bisa dicairkan kapan saja lewat WhatsApp admin</li></ul><div class="fld"><label for="afWa">Nomor WhatsApp</label><input id="afWa" type="tel" placeholder="08xxxxxxxxxx"></div><div class="fld"><label for="afPay">Rekening / e-wallet</label><input id="afPay" type="text" placeholder="Contoh: DANA 08xx a.n. Nama"></div><button class="cta" id="afGo" type="button">Ajukan jadi affiliate</button><p class="msg" id="afM" role="status"></p>';$("#afGo").onclick=affApply;return}
 if(d.status==="pending"){b.innerHTML='<p class="hint">Pengajuanmu sedang diperiksa admin. Kode dan link affiliate akan muncul di sini setelah disetujui.</p>';return}
 if(d.status==="rejected"){b.innerHTML='<p class="hint">Pengajuanmu belum bisa disetujui. Hubungi admin lewat WhatsApp untuk info lebih lanjut.</p>';return}
 const link=location.origin+location.pathname+"?ref="+d.code;
@@ -2719,28 +2722,27 @@ $("#gX").onclick=$("#gLater").onclick=grupClose;$("#gGo").onclick=()=>{setTimeou
 $("#vGrup").onclick=e=>{if(e.target===$("#vGrup"))grupClose()};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#vGrup").hidden)grupClose()});
 /* ---------- promo pembeli pertama ---------- */
-const PROMO={on:false,left:0,quota:0,price:"Rp 25.000 / sekali bayar",base:PRICE_BASE.split(" /")[0]};
+const PROMO={on:false,left:0,quota:0,price:PCUR.price,base:PRICE_BASE.split(" /")[0]};
 function applyPrice(){const pe=$("#price");const px=PRICE_TEXT.replace(" /","<small>/")+"</small>";pe.innerHTML=PROMO.on?'<s style="color:var(--mut);font-weight:600">'+PROMO.base+'</s>'+px:px;
-const pn=$("#priceNote");pn.hidden=!PROMO.on;if(PROMO.on)pn.textContent=PROMO.unl?"Harga promo, dari "+PROMO.base+" jadi "+PROMO.price.split(" /")[0]+"."+(isDl()?" Berlaku sampai 31 Desember, mulai 1 Januari harga naik.":""):"Promo "+PROMO.quota+" pembeli pertama. Sisa "+PROMO.left+" slot.";
+const pn=$("#priceNote");pn.hidden=!PROMO.on;if(PROMO.on)pn.textContent=PROMO.unl?"Harga promo, dari "+PROMO.base+" jadi "+PROMO.price.split(" /")[0]+"."+(isDl()?" Berlaku sampai "+PCUR.last+", mulai "+PCUR.next+" harga "+PROMO_NEXT+".":""):"Promo "+PROMO.quota+" pembeli pertama. Sisa "+PROMO.left+" slot.";
 $("#xc").textContent="Beli Pro, "+PRICE_TEXT.split(" /")[0];
 if(CONTACT_URL)$("#waFab").setAttribute("href",CONTACT_URL+"?text="+encodeURIComponent("Bismillah Admin Ayat Reels, saya mau order paket Pro ("+PRICE_TEXT+"). Mohon info cara pembayarannya."))}
 /* Tema 12.12: hanya tampil 12 Desember 2026 (WIB), setelah itu pop up kembali ke versi biasa. */
-/* Promo akhir tahun: Rp25.000 sampai 31 Desember 2026 (WIB). Mulai 1 Januari harga naik. */
-const PROMO_END=Date.parse("2027-01-01T00:00:00+07:00"),isDl=()=>Date.now()<PROMO_END;
-function dlTxt(){const d=Math.ceil((PROMO_END-Date.now())/864e5);return d<=1?"Hari terakhir promo! Mulai besok, 1 Januari, harga naik.":"Promo berakhir 31 Desember (sisa "+d+" hari). Mulai 1 Januari harga naik."}
+/* Harga promo bertahap: lihat PSTAGE di dekat PRICE_BASE. */
+function dlTxt(){const d=Math.ceil((PROMO_END-Date.now())/864e5);return d<=1?"Hari terakhir harga "+PROMO.price.split(" /")[0]+"! Mulai besok, "+PCUR.next+", harga jadi "+PROMO_NEXT+".":"Promo berakhir "+PCUR.last+" (sisa "+d+" hari). Mulai "+PCUR.next+" harga jadi "+PROMO_NEXT+"."}
 const is12=()=>{const n=Date.now();return n>=Date.parse("2026-12-12T00:00:00+07:00")&&n<Date.parse("2026-12-13T00:00:00+07:00")};
 const prE=$("#vPromo");
 let nyT=0;function promoClose(){prE.hidden=true;clearInterval(nyT)}
 function nyTick(){const t=Math.max(0,PROMO_END-Date.now()),z=n=>String(n).padStart(2,"0");$("#cdD").textContent=Math.floor(t/864e5);$("#cdH").textContent=z(Math.floor(t/36e5)%24);$("#cdM").textContent=z(Math.floor(t/6e4)%60);$("#cdS").textContent=z(Math.floor(t/1e3)%60);
-$("#nyL").textContent=t<864e5?"Hari terakhir! Mulai 1 Januari 2027 harga naik.":"lagi sebelum harga naik, 1 Januari 2027";if(!t)clearInterval(nyT)}
+$("#nyL").textContent=t<864e5?"Hari terakhir! Mulai "+PCUR.next+" harga jadi "+PROMO_NEXT+".":"lagi sebelum harga naik jadi "+PROMO_NEXT+", "+PCUR.next;if(!t)clearInterval(nyT)}
 function promoShow(){const d12=is12(),pk=d12?"ar-pr-1212":"ar-pr";try{if(sessionStorage.getItem(pk))return;sessionStorage.setItem(pk,"1")}catch(e){}
 if(!PROMO.on||view==="login"||view==="reset"||view==="admin"||plan().t==="pro"||isAdmin())return;
 $("#prT").textContent=PROMO.unl?"Promo Pro cuma "+PROMO.price.split(" /")[0]:PROMO.quota+" pembeli pertama, Pro cuma "+PROMO.price.split(" /")[0];
 const dl=PROMO.unl&&isDl();if(dl)$("#prT").textContent="Promo akhir tahun, Pro cuma "+PROMO.price.split(" /")[0].replace(" ","\u00a0");
-prE.querySelector(".badge").textContent=dl?"Sampai 31 Desember":PROMO.unl?"Harga promo":"Promo terbatas";prE.querySelector(".pbar").hidden=PROMO.unl;$("#prLeft").hidden=PROMO.unl&&!dl;if(dl)$("#prLeft").textContent=dlTxt();
+prE.querySelector(".badge").textContent=dl?"Sampai "+PCUR.last:PROMO.unl?"Harga promo":"Promo terbatas";prE.querySelector(".pbar").hidden=PROMO.unl;$("#prLeft").hidden=PROMO.unl&&!dl;if(dl)$("#prLeft").textContent=dlTxt();
 const ny=dl&&!d12;prE.classList.toggle("onNY",ny);$("#prNY").hidden=!ny;
-if(ny){const rp=s=>+s.replace(/\D/g,""),a=rp(PROMO.price.split(" /")[0]),bs=rp(PROMO.base);$("#nyPct").textContent=Math.round((bs-a)/bs*100)+"%";$("#nyH").textContent="Hemat Rp "+(bs-a).toLocaleString("id-ID");$("#prT").textContent="Pro seumur hidup, bayar sekali saja";$("#prLeft").textContent="Harga promo hanya sampai 31 Desember 2026.";nyTick();clearInterval(nyT);nyT=setInterval(nyTick,1000)}
-prE.classList.toggle("on12",d12);$("#pr12").hidden=!d12;$("#prGo").textContent=d12?"Ambil promo 12.12":ny?"Ambil Rp 25.000 sebelum naik":"Ambil promo sekarang";
+if(ny){const rp=s=>+s.replace(/\D/g,""),a=rp(PROMO.price.split(" /")[0]),bs=rp(PROMO.base);$("#nyPct").textContent=Math.round((bs-a)/bs*100)+"%";$("#nyH").textContent="Hemat Rp "+(bs-a).toLocaleString("id-ID");$("#prT").textContent="Pro seumur hidup, bayar sekali saja";$("#prLeft").textContent="Harga "+PROMO.price.split(" /")[0]+" hanya sampai "+PCUR.last+".";nyTick();clearInterval(nyT);nyT=setInterval(nyTick,1000)}
+prE.classList.toggle("on12",d12);$("#pr12").hidden=!d12;$("#prGo").textContent=d12?"Ambil promo 12.12":ny?"Ambil "+PROMO.price.split(" /")[0]+" sebelum naik":"Ambil promo sekarang";
 if(d12){const rp=s=>+s.replace(/\D/g,""),a=PROMO.price.split(" /")[0];$("#prT").textContent="Pro seumur hidup";$("#pr12H").textContent="Hemat Rp "+(rp(PROMO.base)-rp(a)).toLocaleString("id-ID")}
 $("#prOld").textContent=PROMO.base;$("#prNow").textContent=PROMO.price.split(" /")[0];
 if(!PROMO.unl){$("#prLeft").textContent="Sisa "+PROMO.left+" dari "+PROMO.quota+" slot";
@@ -2752,7 +2754,7 @@ if(CONTACT_URL)window.open(CONTACT_URL+"?text="+encodeURIComponent("Bismillah Ad
 function promoWait(){if(view==="app"){setTimeout(promoShow,1500);return}
 const f=()=>{if(view==="land"&&scrollY>innerHeight*1.6){removeEventListener("scroll",f);promoShow()}};addEventListener("scroll",f,{passive:true})}
 (async function(){try{const r=await fetch("/api/promo");if(!r.ok)return;const j=await r.json();
-if(j&&(j.unlimited||(j.quota>0&&j.left>0))){PROMO.unl=!!j.unlimited;PROMO.quota=j.quota;PROMO.left=j.left;PROMO.on=true;PRICE_TEXT=PROMO.price;applyPrice();renderAcc();promoWait()}}catch(e){}})();
+if(j&&isDl()&&(j.unlimited||(j.quota>0&&j.left>0))){PROMO.unl=!!j.unlimited;PROMO.quota=j.quota;PROMO.left=j.left;PROMO.on=true;PRICE_TEXT=PROMO.price;applyPrice();renderAcc();promoWait()}}catch(e){}})();
 /* notifikasi cek email setelah daftar */
 const ml=$("#vMail");let mlTimer=0,mlEmail="";
 const mlMsg=(t,e)=>{$("#mlM").textContent=t;$("#mlM").classList.toggle("err",!!e)};
