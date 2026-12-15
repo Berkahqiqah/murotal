@@ -656,6 +656,9 @@ details>summary{cursor:pointer;font-weight:700;font-size:14px;margin-top:14px}
 .cvm{display:flex;gap:16px;flex-wrap:wrap;margin:10px 0}.cvm label{display:flex;gap:6px;align-items:center}.cvm input{width:auto;min-height:0;accent-color:var(--gold)}
 .cfr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0;padding-bottom:10px;border-bottom:1px solid var(--line,rgba(255,255,255,.08))}.cfr input{flex:1 1 100%;min-width:0}.cfr select{flex:1 1 40%;min-width:0}.cfr .cfrec{color:#ff6b6b}.cfa{flex:1 1 100%;font-size:12px;opacity:.8;display:flex;gap:10px;align-items:center}.cfa button{min-height:0;padding:2px 8px;font-size:12px}.cfr button{flex:0 0 auto;min-height:40px;padding:6px 12px}.cfr .cfp{min-width:40px}
 .adfree input{width:auto;min-height:0;accent-color:var(--gold)}
+.adfree.tog{color:var(--ink);font-size:14.5px;font-weight:700;padding:12px 14px;border:1px solid rgba(226,181,82,.55);border-radius:14px;background:rgba(226,181,82,.1);cursor:pointer}
+.adfree.tog input{width:20px!important;height:20px;flex:none;cursor:pointer}
+.adfree.tog:has(input:checked){background:rgba(226,181,82,.2);border-color:rgba(226,181,82,.85)}
 @media(min-width:920px){
 #vApp .w{max-width:1100px}
 #vApp header{padding:18px 0 4px}
@@ -1125,7 +1128,7 @@ body.fvon{overflow:hidden}
 <details id="adj"><summary>Atur posisi tiap frasa</summary><p class="note" style="margin:8px 0">Putar videonya. Saat qari mulai membaca sebuah frasa, tekan <b>Mulai di sini</b>. Terjemahan tiap frasa juga bisa diubah.</p><div id="adjList"></div><div class="act" style="margin-top:8px"><button class="ghost sm" id="adjLoad" type="button">Tampilkan ayat yang sedang diputar</button><button class="ghost sm" id="adjReset" type="button">Kembalikan otomatis</button></div></details>
 <p class="note" style="margin-top:12px">Kata yang sedang dibaca berwarna emas (atur di Tampilan teks). Waktu kata diperkirakan dari panjang kata dan jeda di dalam suara. Teks telat? Geser waktu ke kiri. Makin lama makin tertinggal? Naikkan kecepatan teks. Pratinjau gaya ini tampil setelah kamu menekan Buat video.</p></div></section>
 <section class="panel" id="pCard"><h2>Kata pembuka dan penutup</h2>
-<label class="adfree" style="margin-top:0"><input type="checkbox" id="cfOn" style="width:auto;min-height:0;accent-color:var(--gold)"> Tambahkan kartu kata sebelum dan sesudah ayat</label>
+<label class="adfree tog" style="margin-top:0"><input type="checkbox" id="cfOn" style="width:auto;min-height:0;accent-color:var(--gold)"> Tambahkan kartu kata sebelum dan sesudah ayat</label>
 <div id="cfx" hidden>
 <p class="note" style="margin-top:10px">Satu baris = satu kartu. Tiap kartu bisa memakai latar tema, latar yang sama dengan video, atau gambar/video sendiri. Beri tanda bintang pada kata yang ingin berwarna emas, contoh: Allah tidak *pernah* meninggalkanmu.</p>
 <h3>Pembuka</h3><div id="cfIn"></div><button class="ghost sm" id="cfAddIn" type="button">+ Tambah kartu pembuka</button>
@@ -1144,7 +1147,7 @@ body.fvon{overflow:hidden}
 <div class="act" style="margin-top:10px"><button class="ghost sm" id="cfTest" type="button">Tes suara</button></div><p class="note">Tombol &#9654; di tiap kartu memutar suara kartu itu. Suara yang sudah didengar langsung dipakai di video, tidak dibuat ulang.</p>
 </div></div></section>
 <section class="panel" id="pCover"><h2>Cover video</h2>
-<label class="adfree" style="margin-top:0"><input type="checkbox" id="cvOn" style="width:auto;min-height:0;accent-color:var(--gold)"> Pasang cover di awal video</label>
+<label class="adfree tog" style="margin-top:0"><input type="checkbox" id="cvOn" style="width:auto;min-height:0;accent-color:var(--gold)"> Pasang cover di awal video</label>
 <div id="cvx" hidden>
 <p class="note" style="margin-top:10px">Cover jadi gambar pertama video, jadi TikTok, Instagram, dan Facebook biasanya langsung memakainya sebagai thumbnail tanpa perlu pasang manual.</p>
 <div class="cvm"><label><input type="radio" name="cvM" value="auto"> Dari video + judul</label><label><input type="radio" name="cvM" value="img"> Gambar sendiri</label></div>
