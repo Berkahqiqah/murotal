@@ -2703,17 +2703,21 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#vGrup").hidden
 /* ---------- promo pembeli pertama ---------- */
 const PROMO={on:false,left:0,quota:0,price:"Rp 25.000 / sekali bayar",base:PRICE_BASE.split(" /")[0]};
 function applyPrice(){const pe=$("#price");const px=PRICE_TEXT.replace(" /","<small>/")+"</small>";pe.innerHTML=PROMO.on?'<s style="color:var(--mut);font-weight:600">'+PROMO.base+'</s>'+px:px;
-const pn=$("#priceNote");pn.hidden=!PROMO.on;if(PROMO.on)pn.textContent=PROMO.unl?"Harga promo, dari "+PROMO.base+" jadi "+PROMO.price.split(" /")[0]+".":"Promo "+PROMO.quota+" pembeli pertama. Sisa "+PROMO.left+" slot.";
+const pn=$("#priceNote");pn.hidden=!PROMO.on;if(PROMO.on)pn.textContent=PROMO.unl?"Harga promo, dari "+PROMO.base+" jadi "+PROMO.price.split(" /")[0]+"."+(isDl()?" Berlaku sampai 31 Desember, mulai 1 Januari harga naik.":""):"Promo "+PROMO.quota+" pembeli pertama. Sisa "+PROMO.left+" slot.";
 $("#xc").textContent="Beli Pro, "+PRICE_TEXT.split(" /")[0];
 if(CONTACT_URL)$("#waFab").setAttribute("href",CONTACT_URL+"?text="+encodeURIComponent("Bismillah Admin Ayat Reels, saya mau order paket Pro ("+PRICE_TEXT+"). Mohon info cara pembayarannya."))}
 /* Tema 12.12: hanya tampil 12 Desember 2026 (WIB), setelah itu pop up kembali ke versi biasa. */
+/* Promo akhir tahun: Rp25.000 sampai 31 Desember 2026 (WIB). Mulai 1 Januari harga naik. */
+const PROMO_END=Date.parse("2027-01-01T00:00:00+07:00"),isDl=()=>Date.now()<PROMO_END;
+function dlTxt(){const d=Math.ceil((PROMO_END-Date.now())/864e5);return d<=1?"Hari terakhir promo! Mulai besok, 1 Januari, harga naik.":"Promo berakhir 31 Desember (sisa "+d+" hari). Mulai 1 Januari harga naik."}
 const is12=()=>{const n=Date.now();return n>=Date.parse("2026-12-12T00:00:00+07:00")&&n<Date.parse("2026-12-13T00:00:00+07:00")};
 const prE=$("#vPromo");
 function promoClose(){prE.hidden=true}
 function promoShow(){const d12=is12(),pk=d12?"ar-pr-1212":"ar-pr";try{if(sessionStorage.getItem(pk))return;sessionStorage.setItem(pk,"1")}catch(e){}
 if(!PROMO.on||view==="login"||view==="reset"||view==="admin"||plan().t==="pro"||isAdmin())return;
 $("#prT").textContent=PROMO.unl?"Promo Pro cuma "+PROMO.price.split(" /")[0]:PROMO.quota+" pembeli pertama, Pro cuma "+PROMO.price.split(" /")[0];
-prE.querySelector(".badge").textContent=PROMO.unl?"Harga promo":"Promo terbatas";prE.querySelector(".pbar").hidden=$("#prLeft").hidden=PROMO.unl;
+const dl=PROMO.unl&&isDl();if(dl)$("#prT").textContent="Promo akhir tahun, Pro cuma "+PROMO.price.split(" /")[0].replace(" ","\u00a0");
+prE.querySelector(".badge").textContent=dl?"Sampai 31 Desember":PROMO.unl?"Harga promo":"Promo terbatas";prE.querySelector(".pbar").hidden=PROMO.unl;$("#prLeft").hidden=PROMO.unl&&!dl;if(dl)$("#prLeft").textContent=dlTxt();
 prE.classList.toggle("on12",d12);$("#pr12").hidden=!d12;$("#prGo").textContent=d12?"Ambil promo 12.12":"Ambil promo sekarang";
 if(d12){const rp=s=>+s.replace(/\D/g,""),a=PROMO.price.split(" /")[0];$("#prT").textContent="Pro seumur hidup";$("#pr12H").textContent="Hemat Rp "+(rp(PROMO.base)-rp(a)).toLocaleString("id-ID")}
 $("#prOld").textContent=PROMO.base;$("#prNow").textContent=PROMO.price.split(" /")[0];
@@ -2722,7 +2726,7 @@ $("#prBar").style.width=Math.max(4,Math.round(PROMO.left/PROMO.quota*100))+"%"}p
 $("#prX").onclick=$("#prLater").onclick=promoClose;prE.onclick=e=>{if(e.target===prE)promoClose()};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!prE.hidden)promoClose()});
 $("#prGo").onclick=()=>{promoClose();if(user){openPro();return}
-if(CONTACT_URL)window.open(CONTACT_URL+"?text="+encodeURIComponent("Bismillah Admin Ayat Reels, saya mau ambil promo "+(is12()?"12.12 ":PROMO.unl?"":PROMO.quota+" pembeli pertama ")+"Pro ("+PROMO.price+"). Mohon info cara pembayarannya."),"_blank","noopener");else location.hash="#daftar"};
+if(CONTACT_URL)window.open(CONTACT_URL+"?text="+encodeURIComponent("Bismillah Admin Ayat Reels, saya mau ambil promo "+(is12()?"12.12 ":PROMO.unl?(isDl()?"akhir tahun ":""):PROMO.quota+" pembeli pertama ")+"Pro ("+PROMO.price+"). Mohon info cara pembayarannya."),"_blank","noopener");else location.hash="#daftar"};
 function promoWait(){if(view==="app"){setTimeout(promoShow,1500);return}
 const f=()=>{if(view==="land"&&scrollY>innerHeight*1.6){removeEventListener("scroll",f);promoShow()}};addEventListener("scroll",f,{passive:true})}
 (async function(){try{const r=await fetch("/api/promo");if(!r.ok)return;const j=await r.json();
