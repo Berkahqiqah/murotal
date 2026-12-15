@@ -1098,7 +1098,7 @@ body.fvon{overflow:hidden}
 <input type="file" id="fo" accept="video/*" hidden><input type="file" id="foa" accept="audio/*,video/*" hidden>
 <p class="note" id="oInfo" style="margin-top:10px">Belum ada video. Pakai MP4 (H.264 + AAC) agar paling aman. Maksimal 400 MB.</p>
 <h3>Potong (clipper)</h3>
-<p class="note" style="margin:0 0 8px">Pakai sebagian file saja, misalnya detik 10 sampai 20. Kosongkan untuk memakai semuanya. Bisa ditulis 10 atau 0:10.</p>
+<p class="note" style="margin:0 0 8px">Pakai sebagian file saja, misalnya detik 10 sampai 20. Kosongkan untuk memakai semuanya. Tulis 10 untuk 10 detik, atau 1:30 / 1.30 untuk 1 menit 30 detik.</p>
 <div class="two" style="margin-top:0"><div><label for="oCs">Mulai dari</label><input id="oCs" type="text" inputmode="decimal" placeholder="0:00" autocomplete="off"></div><div><label for="oCe">Sampai</label><input id="oCe" type="text" inputmode="decimal" placeholder="akhir" autocomplete="off"></div></div>
 <label class="adfree"><input type="checkbox" id="oAo" style="width:auto;min-height:0;accent-color:var(--gold)"> Ambil suaranya saja (gambar memakai Latar video)</label>
 <label style="margin-top:14px">Posisi video di layar</label><div class="chips" id="oFit"></div>
@@ -1224,7 +1224,7 @@ body.fvon{overflow:hidden}
 <div class="rg"><label for="lgS">Ukuran logo</label><input type="range" id="lgS" min="5" max="50" step="1"><output id="o_lgS"></output></div>
 <div class="rg"><label for="lgO">Transparansi</label><input type="range" id="lgO" min="0.2" max="1" step="0.05"><output id="o_lgO"></output></div></div>
 <p class="note" style="margin-top:12px">PNG dengan latar transparan paling bagus. File hanya dipakai di browser kamu dan tidak dikirim ke server. Kalau posisinya sama dengan nama surah, keduanya disusun otomatis agar tidak bertumpuk.</p></section>
-<section class="panel" id="pAct"><div class="mdsw" role="group" aria-label="Jenis hasil"><button type="button" id="mdV" class="on" aria-pressed="true">Video</button><button type="button" id="mdI" aria-pressed="false">Gambar <span class="mnw">Pro</span></button></div><div class="fld vo"><label for="expQ">Kualitas video saat disimpan</label><select id="expQ"><option value="c">Cepat: 540p, 24 fps (file kecil, paling cepat)</option><option value="s">Standar: 720p, 24 fps (seimbang)</option><option value="t">Tinggi: 720p, 30 fps (file besar, lebih lama)</option></select></div><div class="act"><button class="cta vo" id="prep">Buat video</button><button class="ghost vo" id="exp">Simpan video</button><button class="ghost" id="snap" type="button">Simpan gambar</button></div><div class="imn io"><button class="ghost sm" id="imP" type="button" aria-label="Ayat sebelumnya">&#8249;</button><b id="imL" aria-live="polite">Ayat 1</b><button class="ghost sm" id="imN" type="button" aria-label="Ayat berikutnya">&#8250;</button><button class="ghost sm" id="imAll" type="button">Simpan semua</button></div>
+<section class="panel" id="pAct"><div class="mdsw" role="group" aria-label="Jenis hasil"><button type="button" id="mdV" class="on" aria-pressed="true">Video</button><button type="button" id="mdI" aria-pressed="false">Gambar <span class="mnw">Pro</span></button></div><div class="fld vo"><label for="expQ">Kualitas video saat disimpan</label><select id="expQ"><option value="c">Cepat: 540p, 24 fps (file kecil, paling cepat)</option><option value="s">Standar: 720p, 24 fps (seimbang)</option><option value="t">Tinggi: 720p, 30 fps (file besar, lebih lama)</option></select></div><div class="act"><button class="cta vo" id="prep">Buat video</button><button class="ghost vo" id="exp">Simpan video</button><button class="ghost io" id="snap" type="button">Simpan gambar</button></div><div class="imn io"><button class="ghost sm" id="imP" type="button" aria-label="Ayat sebelumnya">&#8249;</button><b id="imL" aria-live="polite">Ayat 1</b><button class="ghost sm" id="imN" type="button" aria-label="Ayat berikutnya">&#8250;</button><button class="ghost sm" id="imAll" type="button">Simpan semua</button></div>
 <p class="msg" id="m"></p></section>
 </div>
 <aside class="side"><div class="stage"><div class="phone"><canvas id="cv" width="720" height="1280" aria-label="Pratinjau video"></canvas></div></div>
@@ -2341,7 +2341,7 @@ $("#imAll").onclick=async()=>{if(isTrial()){openPro();return}if(!IMR.length)retu
 let imT=0;const imQ=()=>{if(!IMG)return;clearTimeout(imT);imT=setTimeout(imLoad,250)};["#sur","#fr","#to","#trs"].forEach(q=>{const e=$(q);if(e){e.addEventListener("change",imQ);e.addEventListener("input",imQ)}});
 function setMd(img){if(img===IMG)return;if(img&&isTrial()){m("Mode gambar khusus member Pro.",1);openPro();return}
  if(playing)stopP();if(img&&S.mode==="own")setMode("qari");IMG=img;document.body.classList.toggle("imgm",img);
- $("#mdV").classList.toggle("on",!img);$("#mdI").classList.toggle("on",img);$("#mdV").setAttribute("aria-pressed",String(!img));$("#mdI").setAttribute("aria-pressed",String(img));$("#snap").className=img?"cta":"ghost";
+ $("#mdV").classList.toggle("on",!img);$("#mdI").classList.toggle("on",img);$("#mdV").setAttribute("aria-pressed",String(!img));$("#mdI").setAttribute("aria-pressed",String(img));$("#snap").className=img?"cta io":"ghost io";
  if(img){$("#pQari").hidden=true;IMI=0;imLbl();imLoad();m("Mode gambar: pilih surah dan ayat, atur tampilan, lalu tekan Simpan gambar. Tidak perlu Buat video.")}else{uiMode();m("")}}
 $("#mdV").onclick=()=>setMd(false);$("#mdI").onclick=()=>setMd(true);
 [["bulat","Bulat"],["garis","Garis"],["merek","Warna merek"],["ikon","Ikon saja"]].forEach(([v,n])=>mkb("#soM","chip",n,()=>{SO.md=v;soSave();soUI()},{v}));
@@ -2408,7 +2408,9 @@ $("#cfTest").onclick=()=>{if(tAct===$("#cfTest")){tStop();$("#cfM").textContent=
  const tx=cTxt((CF.in.find(c=>cTxt(c.t))||CF.out.find(c=>cTxt(c.t))||{}).t)||"Assalamu'alaikum, ini tes suara Ayat Reels.";tPlay(tx,$("#cfTest"))};
 cfUI();
 /* clipper: potong file yang diunggah */
-const pT=s=>{s=String(s||"").trim().replace(",",".");if(!s)return 0;const q=/^(?:(\d+):)?(\d+(?:\.\d+)?)$/.exec(s);return q?(q[1]?+q[1]*60:0)+ +q[2]:NaN};
+/* waktu potong: "10" = 10 detik, "1:30" atau "1.30" = 1 menit 30 detik (keyboard angka HP tidak punya titik dua), "1:02:05" = jam:menit:detik */
+const pT=s=>{s=String(s||"").trim().replace(/,/g,".").replace(/\s+/g,"");if(!s)return 0;let q=/^(\d+)\.(\d{2})$/.exec(s);if(q&&+q[2]<60)return +q[1]*60+ +q[2];
+ q=/^(?:(\d+):)?(?:(\d+):)?(\d+(?:\.\d+)?)$/.exec(s);if(!q)return NaN;const a=[q[1],q[2]].filter(x=>x!=null).map(Number);return(a.length===2?a[0]*3600+a[1]*60:a.length?a[0]*60:0)+ +q[3]};
 function trimBuf(b){const s=cl(O.cs||0,0,b.duration),e=O.ce>s?Math.min(O.ce,b.duration):b.duration;if(s<=0&&e>=b.duration)return b;
  if(O._tb&&O._tb.src===b&&O._tb.s===s&&O._tb.e===e)return O._tb.b;
  const sr=b.sampleRate,a=Math.floor(s*sr),n=Math.max(1,Math.floor(e*sr)-a),o=ac().createBuffer(b.numberOfChannels,n,sr),fd=Math.min(n>>1,Math.floor(sr*.03));
@@ -2417,7 +2419,8 @@ function trimBuf(b){const s=cl(O.cs||0,0,b.duration),e=O.ce>s?Math.min(O.ce,b.du
 function clipSet(){const s=pT($("#oCs").value),e=pT($("#oCe").value);
  if(!isFinite(s)||!isFinite(e)){m("Format waktu potong tidak dikenali. Contoh: 10 atau 0:10.",1);return}
  if(e&&e<=s){m("Waktu selesai harus lebih besar dari waktu mulai.",1);return}
- O.cs=s;O.ce=e;stopP();ready=false;off=0;oInfo();tapUI();
+ {const b=O.abuf||O.vbuf,dd=b?b.duration:(O.el&&O.el.duration)||0;if(dd&&s>=dd){m("Waktu mulai ("+t1(s)+") melebihi panjang file ("+t1(dd)+").",1);return}}
+ O.cs=s;O.ce=e;stopP();ready=false;off=0;oInfo();tapUI();if(O.el&&!S.oAo){try{O.el.currentTime=s}catch(err){}}
  const src=O.abuf||O.vbuf,len=src?(e?Math.min(e,src.duration):src.duration)-s:0;
  m(s||e?"Potongan dipakai: "+t1(s)+" sampai "+(e?t1(e):"akhir")+(src?" ("+t1(len)+")":"")+". Waktu ayat dihitung dari awal potongan, jadi tandai ulang bila perlu.":"Potongan dihapus, seluruh file dipakai.")}
 $("#oCs").onchange=$("#oCe").onchange=clipSet;
@@ -2452,7 +2455,7 @@ uiOpts();uiMode();
 /* unggah video dan audio */
 function oInfo(){const d=O.el?t1(O.el.duration||0):"";
  $("#oInfo").textContent=!O.el?(O.abuf?"Audio: "+O.aname+" ("+t1(O.abuf.duration)+"). Tanpa video, gambar memakai Latar video.":"Belum ada video. Pakai MP4 (H.264 + AAC) agar paling aman. Maksimal 400 MB. Hanya punya audio? Tekan Unggah audio saja."):
-  "Video: "+O.name+" ("+d+"). Suara: "+(O.abuf?"dari file terpisah ("+O.aname+")":O.vbuf?"dari video ini":"belum terbaca, unggah audio terpisah")+".";
+  "Video: "+O.name+" ("+d+"). Suara: "+(O.abuf?"dari file terpisah ("+O.aname+")":O.vbuf?"dari video ini":"belum terbaca, unggah audio terpisah")+"."+(O.cs||O.ce?" Dipotong: "+t1(O.cs||0)+" sampai "+(O.ce?t1(O.ce):"akhir")+".":"");
  $("#oAud").textContent=O.abuf?"Hapus audio":O.el?"Audio terpisah (opsional)":"Unggah audio saja";uiMode()}
 $("#oUp").onclick=()=>{if(OWN_PRO_ONLY&&isTrial()){m("Video sendiri hanya untuk paket Pro.",1);openPro();return}$("#fo").click()};
 $("#fo").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
@@ -2535,6 +2538,7 @@ let lrTok=0;
 async function loadRows(){const tk=++lrTok;try{const n=+$("#sur").value,T=await getText(n),f=Math.max(1,Math.min(T.length,+$("#fr").value||1)),t=Math.min(T.length,Math.max(f,+$("#to").value||f),isTrial()&&TRIAL_MAX_AYAT>0?f+TRIAL_MAX_AYAT-1:1e9);
  if(tk!==lrTok)return;await qReady();if(tk!==lrTok)return;O.rows=T.slice(f-1,t);O.map=new Map(O.rows.map(r=>[r.num,r]));ptr=0;ownRender()}catch(e){}}
 async function prepOwn(needMarks=true){stopP();ready=false;busy(1);
+ {const a=pT($("#oCs").value),b=pT($("#oCe").value);if(isFinite(a)&&isFinite(b)&&!(b&&b<=a)){O.cs=a;O.ce=b}}
  try{const buf=obuf();
   if(!O.el&&!O.abuf)throw new Error("Unggah video atau audio murotalmu dulu.");
   if(!buf)throw new Error("Suara belum terbaca. Unggah audio terpisah.");
