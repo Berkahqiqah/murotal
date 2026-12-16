@@ -1962,7 +1962,8 @@ function trPos(Y,nA,nT,bh,Ld,rf){const t0=topY(Y,bh,Ld)+S.yA*H,{lh,sz,ts,tl}=Y;
 /* nama surah (bawaan: disembunyikan). hdB = ruang yang dikurangi dari teks ayat kalau nama surah tampil di bawah */
 function hdB(){if(!S.hd||S.hdP<3)return 0;if(S.hdP===6)return hdLift(W>H);const Ld=W>H,b=S.lgP===S.hdP?logoBox():null;return(Ld?100:160)+(b?Math.round(cp(H-(Ld?118:232)-b.y+12,0,H*.25)):0)}
 function topY(Y,bh,Ld){const c=(Ld?H*.53:H*.48)-bh/2;return Math.max(Y.top0,hdB()?Math.min(c,Y.bot-bh):c)}
-const snT=s=>"surah"+String(s.number).padStart(3,"0");
+/* urutan glif ditulis kiri ke kanan: nama surah dulu, lalu "surah", agar terbaca سورة ... dari kanan */
+const snT=s=>String(s.number).padStart(3,"0")+"surah";
 function snM(Ld){const P=S.hdP,fs=P===6?(Ld?50:92):P%3===1?(Ld?64:112):(Ld?50:84),s=cur();let a=fs*.72,d=fs*.22,w=fs*2;if(SNok&&s){const f=g.font;g.font=fs+'px "Surah Names"';const m=g.measureText(snT(s));a=m.actualBoundingBoxAscent;d=m.actualBoundingBoxDescent;w=m.width;g.font=f}return{fs,a,d,w}}
 function srB(Ld){const P=S.hdP,mid=P%3===1||P===6,up=P<3;let base,hh;if(S.hdK){const k=snM(Ld);base=Math.round(k.a);hh=Math.round(k.a+k.d)}else{base=mid?(Ld?88:126):(Ld?80:112);hh=base+(Ld?18:24)}
  let y=up?(Ld?40:96):P===6?H-(Ld?8:22)-hh:H-(Ld?118:232)-hh;const b=S.lgP===S.hdP?logoBox():null;if(b)y=up?Math.max(y,b.y+b.h+16):Math.min(y,b.y-hh-12);return{y,hh,base}}
