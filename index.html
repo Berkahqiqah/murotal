@@ -1196,7 +1196,7 @@ body.fvon{overflow:hidden}
 <p class="note" style="margin-top:12px">Gerak kamera dan filter berlaku untuk foto latar dan gambar unggahanmu. Efek animasi berlaku untuk semua latar. Foto pemandangan dari Pexels (gratis dipakai). Punya gambar atau video sendiri? Tekan Unggah. File hanya dipakai di browser kamu dan tidak dikirim ke server.</p></section>
 <section class="panel" id="pTeks"><h2>Tampilan teks</h2>
 <label class="lbl" style="margin-top:0">Nama surah di video</label><div class="chips" id="hdm"></div>
-<div id="hdx" hidden><label class="lbl">Posisi nama surah</label><div class="chips" id="hdp"></div><div class="two" style="margin-top:12px"><div><label for="cS">Warna nama surah Arab</label><input type="color" id="cS" value="#ffe0a0"></div><div><label for="cN">Warna nama surah latin</label><input type="color" id="cN" value="#ffffff"></div></div></div>
+<div id="hdx" hidden><label class="lbl">Gaya nama surah</label><div class="chips" id="hdk"></div><label class="lbl">Posisi nama surah</label><div class="chips" id="hdp"></div><div class="two" style="margin-top:12px"><div><label for="cS">Warna nama surah Arab</label><input type="color" id="cS" value="#ffe0a0"></div><div id="cNw"><label for="cN">Warna nama surah latin</label><input type="color" id="cN" value="#ffffff"></div></div></div>
 <label class="lbl">Posisi nama qari</label><div class="chips" id="qnp"></div>
 <label class="lbl">Posisi terjemahan</label><div class="chips" id="trp"></div>
 <div class="two" style="margin-top:16px"><div><label for="fA">Font Arab</label><select id="fA"></select></div><div><label for="fT">Font terjemahan</label><select id="fT"></select></div></div>
@@ -1412,7 +1412,7 @@ $("#sur").addEventListener("change",fillAyat);
 /* ---------- tampilan teks dan logo ---------- */
 const AFN=[["Amiri Quran","Amiri Quran (bawaan)"],["LPMQ Isep Misbah","LPMQ Isep Misbah (Mushaf Kemenag)"],["QPC Hafs","Mushaf Madinah (Uthmanic Hafs)"],["QPC V2","Mushaf Madinah V2 (tulisan Utsman Taha)"],["Amiri","Amiri"],["Scheherazade New","Scheherazade New"],["Noto Naskh Arabic","Noto Naskh Arabic"],["Lateef","Lateef"]],TFN=[["Plus Jakarta Sans","Plus Jakarta Sans (bawaan)"],["Poppins","Poppins"],["Inter","Inter"],["Montserrat","Montserrat"],["Nunito","Nunito"],["Lora","Lora (serif)"]];
 AFN.forEach(f=>$("#fA").add(new Option(f[1],f[0])));TFN.forEach(f=>$("#fT").add(new Option(f[1],f[0])));
-const SD={bc:"",trs:"kemenag",rfs:1,fA:"Amiri Quran",fT:"Plus Jakarta Sans",sA:1,sT:1,yA:0,yT:0,cA:"#ffffff",cT:"#eeeeee",cH:"#ffc94d",cS:"#ffe0a0",cN:"#ffffff",lgP:5,lgS:18,lgO:1,rf:"frasa",rfk:1,rfw:4,rfo:0,ph:"",km:"",cf:"none",fx:"none",pd:.35,mo:"",md:.1,ch:"",cs:"flat",cp:"sholat",cx:"kanan",hd:0,hdP:1,qnP:4,trP:0},LG={c:null,name:""};
+const SD={bc:"",trs:"kemenag",rfs:1,fA:"Amiri Quran",fT:"Plus Jakarta Sans",sA:1,sT:1,yA:0,yT:0,cA:"#ffffff",cT:"#eeeeee",cH:"#ffc94d",cS:"#ffe0a0",cN:"#ffffff",lgP:5,lgS:18,lgO:1,rf:"frasa",rfk:1,rfw:4,rfo:0,ph:"",km:"",cf:"none",fx:"none",pd:.35,mo:"",md:.1,ch:"",cs:"flat",cp:"sholat",cx:"kanan",hd:0,hdK:0,hdP:1,qnP:4,trP:0},LG={c:null,name:""};
 let fv=0,LK="",LV=null;
 Object.assign(S,SD);
 try{if(!localStorage.getItem("ar-sync2")){const o=JSON.parse(localStorage.getItem("ar-style")||"{}");delete o.rfo;delete o.rfs;localStorage.setItem("ar-style",JSON.stringify(o));localStorage.setItem("ar-sync2","1")}}catch(e){}
@@ -1425,25 +1425,27 @@ const soSave=()=>{try{localStorage.setItem("ar-sos",JSON.stringify(SO))}catch(e)
 const cp=(x,a,b)=>Math.max(a,Math.min(b,x));
 if(!AFN.some(f=>f[0]===S.fA))S.fA=SD.fA;if(!TFN.some(f=>f[0]===S.fT))S.fT=SD.fT;
 ["cA","cT","cH","cS","cN"].forEach(k=>{if(!/^#[0-9a-f]{6}$/i.test(S[k]))S[k]=SD[k]});
-S.sA=cp(S.sA,.6,1.6);S.sT=cp(S.sT,.6,1.8);S.yA=cp(S.yA,-.3,.3);S.yT=cp(S.yT,-.4,.4);S.qnP=cp(Math.round(S.qnP),0,6);S.trP=cp(Math.round(S.trP),0,3);S.lgS=cp(S.lgS,5,50);S.lgO=cp(S.lgO,.2,1);S.lgP=cp(Math.round(S.lgP),0,5);S.hd=S.hd?1:0;S.hdP=cp(Math.round(S.hdP),0,5);if(S.rf!=="frasa")S.rf="full";S.rfk=S.rfk?1:0;S.rfw=cp(Math.round(S.rfw),2,6);S.rfo=cp(S.rfo,-3,3);S.rfs=cp(S.rfs,.6,1.6);
-const ldFonts=()=>Promise.all([document.fonts.load('64px "'+S.fA+'"',"\u0628\u0633\u0645"),document.fonts.load('500 26px "'+S.fT+'"',"Abc")]).then(()=>{fv++}).catch(()=>{});
+S.sA=cp(S.sA,.6,1.6);S.sT=cp(S.sT,.6,1.8);S.yA=cp(S.yA,-.3,.3);S.yT=cp(S.yT,-.4,.4);S.qnP=cp(Math.round(S.qnP),0,6);S.trP=cp(Math.round(S.trP),0,3);S.lgS=cp(S.lgS,5,50);S.lgO=cp(S.lgO,.2,1);S.lgP=cp(Math.round(S.lgP),0,5);S.hd=S.hd?1:0;S.hdK=S.hdK?1:0;S.hdP=cp(Math.round(S.hdP),0,6);if(S.rf!=="frasa")S.rf="full";S.rfk=S.rfk?1:0;S.rfw=cp(Math.round(S.rfw),2,6);S.rfo=cp(S.rfo,-3,3);S.rfs=cp(S.rfs,.6,1.6);
+/* kaligrafi nama surah: font ligatur "surah001".."surah114" dari CDN Quran.com */
+let SNP=null,SNok=false;const snLoad=()=>SNP||(SNP=(async()=>{const f=h=>new FontFace("Surah Names","url(https://"+h+"/fonts/quran/surah-names/v1/sura_names.woff2)");let F;try{F=await f("static.qurancdn.com").load()}catch(e){F=await f("verses.quran.foundation").load()}document.fonts.add(F);SNok=true;fv++})().catch(e=>{SNP=null}));
+const ldFonts=()=>Promise.all([S.hd&&S.hdK?snLoad():0,document.fonts.load('64px "'+S.fA+'"',"\u0628\u0633\u0645"),document.fonts.load('500 26px "'+S.fT+'"',"Abc")]).then(()=>{fv++}).catch(()=>{});
 if(document.fonts.addEventListener)document.fonts.addEventListener("loadingdone",()=>{fv++});
 const pos=v=>v===0?"semula":(v<0?"naik ":"turun ")+Math.round(Math.abs(v)*100)+"%";
 const rgs=[["sA",v=>Math.round(v*100)+"%"],["sT",v=>Math.round(v*100)+"%"],["yA",pos],["yT",pos],["lgS",v=>v+"%"],["lgO",v=>Math.round(v*100)+"%"],["rfw",v=>v+" kata"],["rfo",v=>Math.abs(v)<.001?"pas":(v>0?"lambat ":"awal ")+Math.abs(v).toFixed(2)+" dtk"],["rfs",v=>Math.abs(v-1)<.001?"normal":(v>1?"cepat ":"lambat ")+Math.round(v*100)+"%"]];
 const LGP=["Kiri atas","Tengah atas","Kanan atas","Kiri bawah","Tengah bawah","Kanan bawah"];
 LGP.forEach((n,i)=>mkb("#lgp","chip",n,()=>{S.lgP=i;svStyle();lgUI()},{p:i}));
 mkb("#hdm","chip","Sembunyikan",()=>{S.hd=0;svStyle();hdUI()},{v:0});mkb("#hdm","chip","Tampilkan",()=>{S.hd=1;svStyle();hdUI()},{v:1});
-LGP.forEach((n,i)=>mkb("#hdp","chip",n,()=>{S.hdP=i;svStyle();hdUI()},{p:i}));
+LGP.concat("Paling bawah (di bawah ikon sosmed)").forEach((n,i)=>mkb("#hdp","chip",n,()=>{S.hdP=i;svStyle();hdUI();fv++},{p:i}));["Tulisan biasa","Kaligrafi"].forEach((n,i)=>mkb("#hdk","chip",n,()=>{S.hdK=i;svStyle();hdUI();fv++;if(i)snLoad()},{v:i}));
 LGP.concat("Sembunyikan").forEach((n,i)=>mkb("#qnp","chip",n,()=>{S.qnP=i;svStyle();hdUI()},{p:i}));
 ["Di bawah ayat","Di atas ayat","Bagian atas layar","Bagian bawah layar"].forEach((n,i)=>mkb("#trp","chip",n,()=>{S.trP=i;S.yT=0;svStyle();syncUI()},{p:i}));
-function hdUI(){[["#qnp","qnP"],["#trp","trP"]].forEach(x=>[...$(x[0]).children].forEach(b=>b.classList.toggle("on",+b.dataset.p===S[x[1]])));$("#hdx").hidden=!S.hd;[...$("#hdm").children].forEach(b=>b.classList.toggle("on",+b.dataset.v===S.hd));[...$("#hdp").children].forEach(b=>b.classList.toggle("on",+b.dataset.p===S.hdP))}
+function hdUI(){[["#qnp","qnP"],["#trp","trP"]].forEach(x=>[...$(x[0]).children].forEach(b=>b.classList.toggle("on",+b.dataset.p===S[x[1]])));$("#hdx").hidden=!S.hd;[...$("#hdm").children].forEach(b=>b.classList.toggle("on",+b.dataset.v===S.hd));[...$("#hdp").children].forEach(b=>b.classList.toggle("on",+b.dataset.p===S.hdP));[...$("#hdk").children].forEach(b=>b.classList.toggle("on",+b.dataset.v===S.hdK));$("#cNw").hidden=!!S.hdK}
 function lgUI(){$("#lgc").hidden=!LG.c;$("#lgRm").hidden=!LG.c;$("#lgUp").textContent=LG.c?"Ganti logo":"Unggah logo";[...$("#lgp").children].forEach(b=>b.classList.toggle("on",+b.dataset.p===S.lgP))}
 function syncUI(){$("#fA").value=S.fA;$("#fT").value=S.fT;$("#cA").value=S.cA;$("#cT").value=S.cT;$("#cH").value=S.cH;$("#cS").value=S.cS;$("#cN").value=S.cN;rgs.forEach(r=>{$("#"+r[0]).value=S[r[0]];$("#o_"+r[0]).textContent=r[1](S[r[0]])});lgUI();hdUI()}
 function svStyle(){try{const o={};for(const k in SD)o[k]=S[k];localStorage.setItem("ar-style",JSON.stringify(o))}catch(e){}}
 rgs.forEach(r=>$("#"+r[0]).addEventListener("input",e=>{S[r[0]]=+e.target.value;$("#o_"+r[0]).textContent=r[1](S[r[0]]);svStyle()}));
 ["cA","cT","cH","cS","cN"].forEach(k=>$("#"+k).addEventListener("input",e=>{S[k]=e.target.value;svStyle()}));
 ["fA","fT"].forEach(k=>$("#"+k).addEventListener("change",e=>{S[k]=e.target.value;svStyle();fv++;ldFonts();if(k==="fA")qReady()}));
-$("#stR").onclick=()=>{["fA","fT","sA","sT","yA","yT","cA","cT","cH","cS","cN","hd","hdP","qnP","trP"].forEach(k=>S[k]=SD[k]);svStyle();syncUI();fv++;ldFonts()};
+$("#stR").onclick=()=>{["fA","fT","sA","sT","yA","yT","cA","cT","cH","cS","cN","hd","hdK","hdP","qnP","trP"].forEach(k=>S[k]=SD[k]);svStyle();syncUI();fv++;ldFonts()};
 /* ---------- template, foto latar, gerak kamera, filter, efek ---------- */
 var BGC=[["malam","Malam"],["langit","Langit"],["senja","Senja"],["laut","Laut"],["hujan","Hujan"],["airterjun","Air terjun"],["hutan","Hutan"],["gunung","Gunung"],["gurun","Gurun"],["bunga","Bunga"],["masjid","Masjid"]];
 var BGL={"hujan":["10737375","30667874","17340793","20344432","3220349","20894397","3063845","27378397","15070864","11013358"],"laut":["31742157","37747907","5989073","8857750","36239164","27243769","29111528","15568483","35395515","16138989"],"senja":["29355703","31237700","37718963","8763752","18289604","17402504","39281443","13922023","24971928","41454472"],"airterjun":["39662241","30629679","12271848","12360414","14522906","7987626","14030073","33015839","6062314","10130127"],"hutan":["14723947","10974325","39862863","3408552","10873940","8937434","5470671","40356263","20629943","31612212"],"langit":["15149448","39128986","37501562","38602784","40502937","36411817","37157650","35711666","39408944","12901509"],"malam":["17954395","38947445","38173710","574115","27489977","33448127","18884402","14659543","14945931","38272123"],"gunung":["36190181","16812488","27912555","38631744","38938589","8577765","9271504","41238365","38938586","18416002"],"bunga":["16997489","40234150","31097797","38524143","8920389","38126808","40016570","30650522","34643064","38007128"],"gurun":["11377054","30165122","9968067","4405243","27990818","33775045","8052097","40650790","10843693","35301115"],"masjid":["39783258","33840568","38498299","30158667","30764913"]};
@@ -1932,7 +1934,7 @@ function sosIc(c,k,x,y,R,ink){const md=SO.md;c.save();if(!LBG&&md!=="merek"){c.s
 /* baris akun di bagian bawah: "nama + deret ikon" atau "tiap ikon dengan namanya". Mengecil sendiri kalau tidak muat */
 function sosDraw(Ld){if(!SO.on||isTrial())return;const its=SO.it.filter(x=>x.on),nm=String(SO.name||"").trim();if(!its.length&&!nm)return;
  const gs=SO.st==="each"&&its.length?its.map(x=>({ic:[x.k],t:String(x.n||"").trim()||nm})):[{ic:its.map(x=>x.k),t:nm}];
- const ink=LBG?"#1c1a16":"#ffffff",maxW=W-(Ld?200:72),band=Ld?34:100,yB=H-(Ld?8:22);let k=SO.sz,R,gap,lh,L;
+ const ink=LBG?"#1c1a16":"#ffffff",maxW=W-(Ld?200:72),band=Ld?34:100,yB=H-(Ld?8:22)-hdLift(Ld);let k=SO.sz,R,gap,lh,L;
  g.save();g.globalAlpha=1;g.shadowBlur=0;g.textBaseline="middle";g.direction="ltr";g.textAlign="left";
  for(let n=0;n<30;n++){R=(Ld?13:17)*k;gap=R*.45;lh=R*2.7;g.font="700 "+Math.round(R*1.35)+"px "+SF;
   const ws=gs.map(p=>{const iw=p.ic.length?p.ic.length*2*R+(p.ic.length-1)*gap:0,tw=p.t?g.measureText(p.t).width:0;return{p,iw,tw,w:iw+(p.t&&iw?R*.55:0)+tw}});
@@ -1944,7 +1946,7 @@ function sosDraw(Ld){if(!SO.on||isTrial())return;const its=SO.it.filter(x=>x.on)
 function drawLogo(){const b=logoBox();if(!b)return;g.save();g.globalAlpha=S.lgO;g.drawImage(LG.c,b.x,b.y,b.w,b.h);g.restore()}
 /* nama qari: 0-2 atas, 3-5 bawah (bawaan 4), 6 disembunyikan. Di atas: diletakkan di bawah logo dan nama surah kalau posisinya sama */
 const qnT=()=>S.mode==="own"?S.oQ:qari()[1].replace(" (Juz 30)","");
-function qnY(Ld){if(S.qnP>2)return H-(Ld?72:168);let y=Ld?48:76;const b=S.lgP===S.qnP?logoBox():null;if(b)y=Math.max(y,b.y+b.h+(Ld?28:34));
+function qnY(Ld){if(S.qnP>2)return H-(Ld?72:168)-hdLift(Ld);let y=Ld?48:76;const b=S.lgP===S.qnP?logoBox():null;if(b)y=Math.max(y,b.y+b.h+(Ld?28:34));
  if(S.hd&&S.hdP===S.qnP&&cur()){const s=srB(Ld);y=Math.max(y,s.y+s.hh+(Ld?14:20))}return y}
 /* batas atas teks ayat */
 const tp0=Ld=>{const b=Ld?170:300;return S.qnP<3&&qnT()?Math.max(b,Math.round(qnY(Ld)+(Ld?28:44))):b};
@@ -1958,10 +1960,16 @@ function trPos(Y,nA,nT,bh,Ld,rf){const t0=topY(Y,bh,Ld)+S.yA*H,{lh,sz,ts,tl}=Y;
  if(S.trP===2){const ty=Math.max(ts+8,Y.top0+ts+S.yT*H);return{top:Math.max(mid,ty+tH+gap),ty,dv:null}}
  const b=Y.bot-28-tH,ty=Math.min(b+S.yT*H,b);return{top:Math.min(mid,ty-ts-24-aH),ty,dv:null}}
 /* nama surah (bawaan: disembunyikan). hdB = ruang yang dikurangi dari teks ayat kalau nama surah tampil di bawah */
-function hdB(){if(!S.hd||S.hdP<3)return 0;const Ld=W>H,b=S.lgP===S.hdP?logoBox():null;return(Ld?100:160)+(b?Math.round(cp(H-(Ld?118:232)-b.y+12,0,H*.25)):0)}
+function hdB(){if(!S.hd||S.hdP<3)return 0;if(S.hdP===6)return hdLift(W>H);const Ld=W>H,b=S.lgP===S.hdP?logoBox():null;return(Ld?100:160)+(b?Math.round(cp(H-(Ld?118:232)-b.y+12,0,H*.25)):0)}
 function topY(Y,bh,Ld){const c=(Ld?H*.53:H*.48)-bh/2;return Math.max(Y.top0,hdB()?Math.min(c,Y.bot-bh):c)}
-function srB(Ld){const mid=S.hdP%3===1,up=S.hdP<3,base=mid?(Ld?88:126):(Ld?80:112),hh=base+(Ld?18:24);let y=up?(Ld?40:96):H-(Ld?118:232)-hh;const b=S.lgP===S.hdP?logoBox():null;if(b)y=up?Math.max(y,b.y+b.h+16):Math.min(y,b.y-hh-12);return{y,hh,base}}
-function drawSurah(s,Ld){const col=S.hdP%3,mid=col===1,mx=Ld?28:36,bh=Ld?44:52,az=mid?(Ld?48:60):(Ld?40:48),{y,base}=srB(Ld);
+const snT=s=>"surah"+String(s.number).padStart(3,"0");
+function snM(Ld){const P=S.hdP,fs=P===6?(Ld?50:92):P%3===1?(Ld?64:112):(Ld?50:84),s=cur();let a=fs*.72,d=fs*.22,w=fs*2;if(SNok&&s){const f=g.font;g.font=fs+'px "Surah Names"';const m=g.measureText(snT(s));a=m.actualBoundingBoxAscent;d=m.actualBoundingBoxDescent;w=m.width;g.font=f}return{fs,a,d,w}}
+function srB(Ld){const P=S.hdP,mid=P%3===1||P===6,up=P<3;let base,hh;if(S.hdK){const k=snM(Ld);base=Math.round(k.a);hh=Math.round(k.a+k.d)}else{base=mid?(Ld?88:126):(Ld?80:112);hh=base+(Ld?18:24)}
+ let y=up?(Ld?40:96):P===6?H-(Ld?8:22)-hh:H-(Ld?118:232)-hh;const b=S.lgP===S.hdP?logoBox():null;if(b)y=up?Math.max(y,b.y+b.h+16):Math.min(y,b.y-hh-12);return{y,hh,base}}
+/* posisi "paling bawah": ikon sosmed, nama qari bawah, dan teks ayat naik setinggi nama surah */
+function hdLift(Ld){return S.hd&&S.hdP===6&&cur()?srB(Ld).hh+(Ld?8:16):0}
+function drawSurah(s,Ld){if(S.hdK){if(!SNok){snLoad();return}const{y,base}=srB(Ld),k=snM(Ld),col=S.hdP===6?1:S.hdP%3,mx=Ld?28:36;g.save();g.globalAlpha=1;g.direction="ltr";g.textBaseline="alphabetic";g.textAlign=col===1?"center":col?"right":"left";g.font=k.fs+'px "Surah Names"';g.fillStyle=LBG&&S.cS===SD.cS?"#8a5a12":S.cS;g.shadowColor="rgba(0,0,0,.5)";g.shadowBlur=LBG?0:10;g.fillText(snT(s),col===1?W/2:col?W-mx:mx,y+base);g.restore();return}
+ const col=S.hdP===6?1:S.hdP%3,mid=col===1,mx=Ld?28:36,bh=Ld?44:52,az=mid?(Ld?48:60):(Ld?40:48),{y,base}=srB(Ld);
  g.save();g.globalAlpha=1;g.textAlign="center";g.textBaseline="alphabetic";g.direction="ltr";g.font="700 "+(Ld?20:24)+"px "+SF;const w=g.measureText(s.englishName).width+56;
  const af=az+'px "'+qFa()+'"';g.direction="rtl";g.font=af;const aw=g.measureText(s.name).width;
  const bx=mid?(W-w)/2:col?W-mx-w:mx,ax=mid?W/2:col?W-mx-aw/2:mx+aw/2;
