@@ -652,18 +652,18 @@ details>summary{cursor:pointer;font-weight:700;font-size:14px;margin-top:14px}
 .adjb output{font-size:12px;font-weight:800;min-width:56px;text-align:center}
 .adjb .ghost{min-height:36px;padding:6px 10px;font-size:12.5px}
 #rfx .rg{grid-template-columns:104px minmax(0,1fr) 92px}#rfx .rg output{white-space:nowrap;font-size:12px}
-.adfree{display:flex;gap:10px;align-items:center;margin-top:10px;font-size:13.5px;font-weight:600;color:var(--mut)}
+.ckrow{display:flex;gap:10px;align-items:center;margin-top:10px;font-size:13.5px;font-weight:600;color:var(--mut)}
 .cvm{display:flex;gap:16px;flex-wrap:wrap;margin:10px 0}.cvm label{display:flex;gap:6px;align-items:center}.cvm input{width:auto;min-height:0;accent-color:var(--gold)}
 .cfr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0;padding-bottom:10px;border-bottom:1px solid var(--line,rgba(255,255,255,.08))}.cfr input{flex:1 1 100%;min-width:0}.cfr select{flex:1 1 40%;min-width:0}.cfr .cfrec{color:#ff6b6b}.cfa{flex:1 1 100%;font-size:12px;opacity:.8;display:flex;gap:10px;align-items:center}.cfa button{min-height:0;padding:2px 8px;font-size:12px}.cfr button{flex:0 0 auto;min-height:40px;padding:6px 12px}.cfr .cfp{min-width:40px}
-.adfree input{width:auto;min-height:0;accent-color:var(--gold)}
-.adfree.tog{color:var(--ink);font-size:14.5px;font-weight:700;padding:12px 14px;border:1px solid rgba(226,181,82,.55);border-radius:14px;background:rgba(226,181,82,.1);cursor:pointer}
-.adfree.tog input{width:20px!important;height:20px;flex:none;cursor:pointer}
+.ckrow input{width:auto;min-height:0;accent-color:var(--gold)}
+.ckrow.tog{color:var(--ink);font-size:14.5px;font-weight:700;padding:12px 14px;border:1px solid rgba(226,181,82,.55);border-radius:14px;background:rgba(226,181,82,.1);cursor:pointer}
+.ckrow.tog input{width:20px!important;height:20px;flex:none;cursor:pointer}
 .mdsw{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid var(--line);border-radius:14px;background:var(--sub);margin-bottom:12px}.mdsw button{min-height:40px;border:0;border-radius:10px;background:transparent;color:var(--mut);font-weight:800;font-size:14px;cursor:pointer}.mdsw button.on{background:var(--gold);color:#2a1405}.mdsw .mnw{vertical-align:1px}
 .imn{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}.imn b{font-size:14px;min-width:96px;text-align:center}.imn button{min-height:38px}
 body:not(.imgm) .io{display:none!important}body.imgm .vo,body.imgm #pSrc,body.imgm #pOwn,body.imgm #pReel,body.imgm #pCard,body.imgm #pCover,body.imgm .pl{display:none!important}
 .sol{grid-template-columns:repeat(auto-fill,minmax(56px,1fr))}.sol .sw i{height:40px;border:1px solid rgba(127,127,127,.35)}.sol label.sw{position:relative;cursor:pointer}.sol label.sw input{position:absolute;inset:0;opacity:0;width:100%!important;height:100%;cursor:pointer}.sol .pk{background:conic-gradient(#f43f5e,#f59e0b,#84cc16,#06b6d4,#6366f1,#d946ef,#f43f5e)}
 .sol2{display:grid;gap:6px;margin-top:4px}.sor{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--line);border-radius:12px;background:var(--sub)}.sor:not(.on){opacity:.62}.sor b{font-size:13px;min-width:76px}.sor canvas{width:24px;height:24px;flex:none}.sor input[type=checkbox]{width:18px!important;height:18px;min-height:0;flex:none;accent-color:var(--gold);cursor:pointer}.sor input[type=text]{flex:1;min-width:0;width:auto;min-height:34px;padding:6px 10px;font-size:13px}.sor input[hidden]{display:none}.sor .sp{flex:1}.sor button{flex:none;width:30px;height:30px;min-height:0;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--ink);padding:0;cursor:pointer}.sor button:disabled{opacity:.3;cursor:default}
-.adfree.tog:has(input:checked){background:rgba(226,181,82,.2);border-color:rgba(226,181,82,.85)}
+.ckrow.tog:has(input:checked){background:rgba(226,181,82,.2);border-color:rgba(226,181,82,.85)}
 @media(min-width:920px){
 #vApp .w{max-width:1100px}
 #vApp header{padding:18px 0 4px}
@@ -1055,7 +1055,7 @@ body.fvon{overflow:hidden}
 <div class="adst" id="adS"></div>
 <section class="panel"><div class="chips" id="adTabs"><button class="chip on" data-t="req" type="button">Pengajuan Pro</button><button class="chip" data-t="usr" type="button">Pengguna</button><button class="chip" data-t="aff" type="button">Affiliate</button><button class="chip" data-t="com" type="button">Komisi</button><button class="chip" data-t="gen" type="button">Generate harian</button></div>
 <div class="fld" style="margin:14px 0 0"><input id="adQ" type="search" placeholder="Cari email..." autocomplete="off"></div>
-<label style="display:flex;gap:10px;align-items:center;margin-top:14px;font-size:13.5px;font-weight:600;color:var(--mut)"><input type="checkbox" id="adPromo" style="width:auto;min-height:0;accent-color:var(--gold)"><span id="adPromoT">Tandai sebagai pembeli promo</span></label><label class="adfree"><input type="checkbox" id="adFree"> Gratis / hadiah (tidak ada komisi affiliate)</label>
+<label style="display:flex;gap:10px;align-items:center;margin-top:14px;font-size:13.5px;font-weight:600;color:var(--mut)"><input type="checkbox" id="adPromo" style="width:auto;min-height:0;accent-color:var(--gold)"><span id="adPromoT">Tandai sebagai pembeli promo</span></label><label class="ckrow"><input type="checkbox" id="adFree"> Gratis / hadiah (tidak ada komisi affiliate)</label>
 <div class="adl" id="adList"></div><p class="msg" id="adM" role="status"></p></section>
 </div></div>
 <div id="vApp" hidden>
@@ -1100,7 +1100,7 @@ body.fvon{overflow:hidden}
 <h3>Potong (clipper)</h3>
 <p class="note" style="margin:0 0 8px">Pakai sebagian file saja, misalnya detik 10 sampai 20. Kosongkan untuk memakai semuanya. Tulis 10 untuk 10 detik, atau 1:30 / 1.30 untuk 1 menit 30 detik.</p>
 <div class="two" style="margin-top:0"><div><label for="oCs">Mulai dari</label><input id="oCs" type="text" inputmode="decimal" placeholder="0:00" autocomplete="off"></div><div><label for="oCe">Sampai</label><input id="oCe" type="text" inputmode="decimal" placeholder="akhir" autocomplete="off"></div></div>
-<label class="adfree"><input type="checkbox" id="oAo" style="width:auto;min-height:0;accent-color:var(--gold)"> Ambil suaranya saja (gambar memakai Latar video)</label>
+<label class="ckrow"><input type="checkbox" id="oAo" style="width:auto;min-height:0;accent-color:var(--gold)"> Ambil suaranya saja (gambar memakai Latar video)</label>
 <label style="margin-top:14px">Posisi video di layar</label><div class="chips" id="oFit"></div>
 <div class="rg"><label for="oDim">Gelapkan video</label><input type="range" id="oDim" min="0" max="0.8" step="0.05" value="0.3"><output id="o_oDim">30%</output></div>
 <div class="fld" style="margin-top:12px"><label for="oQ">Nama qari di video (opsional)</label><input id="oQ" type="text" placeholder="Contoh: Misyari Rasyid Alafasy" autocomplete="off"></div>
@@ -1134,7 +1134,7 @@ body.fvon{overflow:hidden}
 <details id="adj"><summary>Atur posisi tiap frasa</summary><p class="note" style="margin:8px 0">Putar videonya. Saat qari mulai membaca sebuah frasa, tekan <b>Mulai di sini</b>. Terjemahan tiap frasa juga bisa diubah.</p><div id="adjList"></div><div class="act" style="margin-top:8px"><button class="ghost sm" id="adjLoad" type="button">Tampilkan ayat yang sedang diputar</button><button class="ghost sm" id="adjReset" type="button">Kembalikan otomatis</button></div></details>
 <p class="note" style="margin-top:12px">Kata yang sedang dibaca berwarna emas (atur di Tampilan teks). Waktu kata diperkirakan dari panjang kata dan jeda di dalam suara. Teks telat? Geser waktu ke kiri. Makin lama makin tertinggal? Naikkan kecepatan teks. Pratinjau gaya ini tampil setelah kamu menekan Buat video.</p></div></section>
 <section class="panel" id="pCard"><h2>Kata pembuka dan penutup</h2>
-<label class="adfree tog" style="margin-top:0"><input type="checkbox" id="cfOn" style="width:auto;min-height:0;accent-color:var(--gold)"> Tambahkan kartu kata sebelum dan sesudah ayat</label>
+<label class="ckrow tog" style="margin-top:0"><input type="checkbox" id="cfOn" style="width:auto;min-height:0;accent-color:var(--gold)"> Tambahkan kartu kata sebelum dan sesudah ayat</label>
 <div id="cfx" hidden>
 <p class="note" style="margin-top:10px">Satu baris = satu kartu. Tiap kartu bisa memakai latar tema, latar yang sama dengan video, atau gambar/video sendiri. Beri tanda bintang pada kata yang ingin berwarna emas, contoh: Allah tidak *pernah* meninggalkanmu.</p>
 <h3>Pembuka</h3><div id="cfIn"></div><button class="ghost sm" id="cfAddIn" type="button">+ Tambah kartu pembuka</button>
@@ -1144,7 +1144,7 @@ body.fvon{overflow:hidden}
 <input type="file" id="cfF" accept="audio/*,.mp3,.m4a,.wav,.ogg,.opus,.aac" hidden><input type="file" id="cfMF" accept="image/*,video/*" hidden>
 <div class="fld" style="margin-top:14px"><label for="cfLb">Label kecil di atas kartu (opsional)</label><input id="cfLb" type="text" maxlength="30" placeholder="RENUNGAN" autocomplete="off"></div>
 <h3>Suara AI dari Google AI Studio</h3>
-<label class="adfree" style="margin-top:0"><input type="checkbox" id="cfTts" style="width:auto;min-height:0;accent-color:var(--gold)"> Bacakan kartu dengan suara AI</label>
+<label class="ckrow" style="margin-top:0"><input type="checkbox" id="cfTts" style="width:auto;min-height:0;accent-color:var(--gold)"> Bacakan kartu dengan suara AI</label>
 <div id="cfTx" hidden>
 <div class="fld" style="margin-top:12px"><label for="cfKey">API key Google AI Studio</label><input id="cfKey" type="password" autocomplete="off" spellcheck="false" placeholder="Tempel API key di sini"></div>
 <p class="note" style="margin-top:6px">Buat gratis di <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. Key hanya disimpan di browser ini dan dikirim langsung ke Google, tidak ke server Ayat Reels.</p>
@@ -1153,7 +1153,7 @@ body.fvon{overflow:hidden}
 <div class="act" style="margin-top:10px"><button class="ghost sm" id="cfTest" type="button">Tes suara</button></div><p class="note">Tombol &#9654; di tiap kartu memutar suara kartu itu. Suara yang sudah didengar langsung dipakai di video, tidak dibuat ulang.</p>
 </div></div></section>
 <section class="panel" id="pCover"><h2>Cover video</h2>
-<label class="adfree tog" style="margin-top:0"><input type="checkbox" id="cvOn" style="width:auto;min-height:0;accent-color:var(--gold)"> Pasang cover di awal video</label>
+<label class="ckrow tog" style="margin-top:0"><input type="checkbox" id="cvOn" style="width:auto;min-height:0;accent-color:var(--gold)"> Pasang cover di awal video</label>
 <div id="cvx" hidden>
 <p class="note" style="margin-top:10px">Cover jadi gambar pertama video, jadi TikTok, Instagram, dan Facebook biasanya langsung memakainya sebagai thumbnail tanpa perlu pasang manual.</p>
 <div class="cvm"><label><input type="radio" name="cvM" value="auto"> Dari video + judul</label><label><input type="radio" name="cvM" value="img"> Gambar sendiri</label></div>
@@ -1209,7 +1209,7 @@ body.fvon{overflow:hidden}
 <div class="act" style="margin-top:14px"><button class="ghost sm" id="stR" type="button">Atur ulang tampilan</button></div>
 <p class="note" style="margin-top:12px">Posisi teks menggeser Arab dan terjemahan bersama. Geser terjemahan hanya memindahkan terjemahan dari posisi yang dipilih, dan berhenti sebelum menimpa teks Arab. Ukuran Arab otomatis mengecil bila ayat panjang agar tidak terpotong. Sebelum video dibuat, pratinjau memakai ayat contoh.</p></section>
 <section class="panel" id="pSos"><h2>Akun media sosial <span class="mnw">Pro</span></h2>
-<label class="adfree tog" style="margin-top:0"><input type="checkbox" id="soOn" style="width:auto;min-height:0;accent-color:var(--gold)"> Tampilkan akun di video dan gambar</label>
+<label class="ckrow tog" style="margin-top:0"><input type="checkbox" id="soOn" style="width:auto;min-height:0;accent-color:var(--gold)"> Tampilkan akun di video dan gambar</label>
 <div id="sox" hidden>
 <div class="fld" style="margin-top:12px"><label for="soN">Nama akun</label><input id="soN" type="text" maxlength="40" autocomplete="off" placeholder="Contoh: @ayatharian"></div>
 <label class="lbl">Model ikon</label><div class="chips" id="soM"></div>
@@ -1708,16 +1708,28 @@ const yl=()=>new Promise(r=>{const c=new MessageChannel();c.port1.onmessage=()=>
 function seekV(el,t){return new Promise(res=>{const d=el.duration||1,tt=Math.min(t%d,d-.001);if(Math.abs(el.currentTime-tt)<.004){res();return}let dn=false,to=0;const fin=()=>{if(dn)return;dn=true;clearTimeout(to);el.removeEventListener("seeked",sk);res()};const sk=()=>{if(el.requestVideoFrameCallback){el.requestVideoFrameCallback(()=>fin());to=setTimeout(fin,90)}else{requestAnimationFrame(()=>requestAnimationFrame(fin))}};el.addEventListener("seeked",sk);to=setTimeout(fin,3000);el.currentTime=tt})} function seekV_lama(el,t){return new Promise(res=>{const d=el.duration||1,tt=t%d;if(Math.abs(el.currentTime-tt)<.01){res();return}let dn=false;const f=()=>{if(dn)return;dn=true;el.removeEventListener("seeked",f);res()};el.addEventListener("seeked",f);setTimeout(f,500);el.currentTime=tt})}
 /* Ekspor: video diputar cepat dan frame diambil saat tampil. Mencari (seek) per frame lambat
    karena browser harus mengurai ulang dari keyframe setiap kali. Cadangan: seekV per frame. */
-function vPlay(el){const d=el.duration||1,FT=1/30;let A=-1,lp=0,last=-1,live=true,wake=null,rg=false,ok=!!el.requestVideoFrameCallback;
- const cb=(now,md)=>{if(!live)return;const m=md.mediaTime;if(last>=0&&m<last-d/2)lp++;last=m;A=lp*d+m;if(wake){const w=wake;wake=null;w()}el.requestVideoFrameCallback(cb)};
+/* Ekspor video latar: video diputar normal dan SETIAP frame yang tampil disalin ke antrean (VideoFrame).
+   Frame ke-T diambil dari antrean, jadi tidak ada frame yang terlewat atau tertahan walau perangkat sedang sibuk.
+   Video dijeda kalau antrean penuh. Cadangan: seekV per frame. */
+let VFR=null;
+function vPlay(el){const d=el.duration||1,MAX=24;let A=-1,lp=0,last=-1,live=true,wake=null,rg=false,ok=!!(el.requestVideoFrameCallback&&window.VideoFrame),fi=1/30;const Q=[];
+ const grab=t=>{try{const f=new VideoFrame(el);/* waktu asli frame yang tersalin, lebih tepat dari mediaTime */const ft=f.timestamp/1e6;if(ft>=0&&ft<=d+.5&&Math.abs(ft-(t-lp*d))<.25)t=lp*d+ft;Q.push({t,f})}catch(e){ok=false}};
+ const clr=()=>{Q.forEach(q=>{try{q.f.close()}catch(e){}});Q.length=0;VFR=null};
+ const cb=(now,md)=>{if(!live)return;const m=md.mediaTime;if(last>=0&&m<last-d/2)lp++;else if(last>=0&&m-last>.004)fi=Math.min(fi,m-last);last=m;A=lp*d+m;grab(A);if(Q.length>=MAX)el.pause();if(wake){const w=wake;wake=null;w()}el.requestVideoFrameCallback(cb)};
  const nxt=ms=>new Promise(r=>{const to=setTimeout(()=>{wake=null;r(false)},ms);wake=()=>{clearTimeout(to);r(true)}});
- return{ok,async at(T,fps){if(!ok)return seekV(el,T);
-   if(A<0||T<A-1||T>A+3){el.pause();await seekV(el,T);lp=Math.floor(T/d);last=el.currentTime;A=lp*d+last;el.playbackRate=2;if(!rg){rg=true;el.requestVideoFrameCallback(cb)}return}
-   if(A>=T-FT/2){if(A>T+2/fps&&!el.paused)el.pause();return}
-   if(el.paused)el.play().catch(()=>{});
-   while(A<T-FT/2){if(!(await nxt(1500))){ok=false;el.pause();return seekV(el,T)}}
-   if(A>T+3/fps)el.playbackRate=Math.max(1,el.playbackRate-.25)},
-  stop(){live=false;try{el.pause();el.playbackRate=1}catch(e){}}}}
+ const drop=(T,h)=>{while(Q.length>1&&Q[1].t<=T+h){const q=Q.shift();try{q.f.close()}catch(e){}}};
+ return{get ok(){return ok},async at(T,fps){const h=.5/fps;
+   if(!ok){VFR=null;return seekV(el,T)}
+   if(A<0||T<(Q.length?Q[0].t:A)-h||T>A+3){el.pause();clr();await seekV(el,T);lp=Math.floor(T/d);last=el.currentTime;A=lp*d+last;el.playbackRate=1;grab(A);if(!rg){rg=true;el.requestVideoFrameCallback(cb)}}
+   drop(T,h);
+   while(ok&&A<T-h){if(el.paused&&Q.length<MAX)el.play().catch(()=>{});if(!(await nxt(2000))){el.pause();clr();ok=false;return seekV(el,T)}drop(T,h)}
+   if(!ok){VFR=null;return seekV(el,T)}
+   drop(T,h);
+   /* frame terlewat (browser kadang melompati frame saat video mulai diputar): cari frame ini dengan tepat */
+   if(Q.length&&T+h-Q[0].t>.95*fi){el.pause();clr();await seekV(el,T);lp=Math.floor(T/d);last=el.currentTime;A=lp*d+last;grab(A)}
+   VFR=Q.length?Q[0].f:null;
+   if(el.paused&&Q.length<MAX/2&&A<T+1)el.play().catch(()=>{})},
+  stop(){live=false;try{el.pause();el.playbackRate=1}catch(e){}clr()}}}
 async function loadMux(){if(window.Mp4Muxer)return true;for(const v of ["5.1.3","5.1.2","5.2.1","5.1.0"]){const ok=await new Promise(r=>{const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/mp4-muxer@"+v+"/build/mp4-muxer.js";sc.onload=()=>r(!!window.Mp4Muxer);sc.onerror=()=>{sc.remove();r(false)};document.head.appendChild(sc)});if(ok)return true}return false}
 async function pickEnc(){const SR=48000;let vc=null;
 for(const c of ["avc1.640028","avc1.4D0028","avc1.42E01F"]){try{const r=await VideoEncoder.isConfigSupported({codec:c,width:W,height:H,bitrate:6e6,framerate:30,avc:{format:"avc"}});if(r.supported){vc=c;break}}catch(e){}}
@@ -1853,8 +1865,8 @@ function smScene(c,sc,t,w,h){const land=w>h,gy=h*(land?.84:.82),cx=land?w*.14:w*
 let LBG=false,BGS=false;const lum=h=>{const n=parseInt(String(h).slice(1),16)||0;return((n>>16&255)*.299+(n>>8&255)*.587+(n&255)*.114)/255};
 const tA=()=>LBG&&lum(S.cA)>.6?"#1c1a16":S.cA,tT=()=>LBG&&lum(S.cT)>.6?"#2e2b26":S.cT,GLW=()=>LBG?"rgba(0,0,0,0)":"rgba(255,225,160,.4)";
 function bg(t){LBG=BGS=false;
-if(S.mode==="own"&&O.el&&!S.oAo&&!IMG){const el=O.el,w=el.videoWidth,h=el.videoHeight;g.fillStyle="#000";g.fillRect(0,0,W,H);if(w&&h){const r=(S.oFit==="contain"?Math.min:Math.max)(W/w,H/h);g.drawImage(el,(W-w*r)/2,(H-h*r)/2,w*r,h*r)}g.fillStyle="rgba(0,0,0,"+S.oDim+")";g.fillRect(0,0,W,H)}
-else if(M.on&&M.el){const el=M.el,w=M.v?el.videoWidth:el.naturalWidth,h=M.v?el.videoHeight:el.naturalHeight;g.fillStyle="#000";g.fillRect(0,0,W,H);if(w&&h)kbDraw(el,w,h,t,M.v||!S.km);cfApply();g.fillStyle="rgba(0,0,0,"+S.dim+")";g.fillRect(0,0,W,H)}
+if(S.mode==="own"&&O.el&&!S.oAo&&!IMG){const el=VFR||O.el,w=VFR?VFR.displayWidth:el.videoWidth,h=VFR?VFR.displayHeight:el.videoHeight;g.fillStyle="#000";g.fillRect(0,0,W,H);if(w&&h){const r=(S.oFit==="contain"?Math.min:Math.max)(W/w,H/h);g.drawImage(el,(W-w*r)/2,(H-h*r)/2,w*r,h*r)}g.fillStyle="rgba(0,0,0,"+S.oDim+")";g.fillRect(0,0,W,H)}
+else if(M.on&&M.el){const vf=M.v&&VFR,el=vf||M.el,w=vf?vf.displayWidth:M.v?el.videoWidth:el.naturalWidth,h=vf?vf.displayHeight:M.v?el.videoHeight:el.naturalHeight;g.fillStyle="#000";g.fillRect(0,0,W,H);if(w&&h)kbDraw(el,w,h,t,M.v||!S.km);cfApply();g.fillStyle="rgba(0,0,0,"+S.dim+")";g.fillRect(0,0,W,H)}
 else if(S.ph&&!phLock&&P.ok&&P.id===S.ph&&P.el){const el=P.el;g.fillStyle="#000";g.fillRect(0,0,W,H);if(lite()){const s=phSm(el);kbDraw(s,s.width,s.height,t,false)}else kbDraw(el,el.naturalWidth,el.naturalHeight,t,false);cfApply();g.fillStyle="rgba(0,0,0,"+S.pd+")";g.fillRect(0,0,W,H)}
 else if(cmIs(S.mo)&&!phLock){const lv=!playing&&!rnd,mt=lv?performance.now()/1e3:t;cmEnsure();if(!rnd)cmReq(mt,moInfo(mt,lv));if(CM.bmp)g.drawImage(CM.bmp,0,0,W,H);else{g.fillStyle="#0b1020";g.fillRect(0,0,W,H)}cfApply();if(S.md>0){g.fillStyle="rgba(0,0,0,"+S.md+")";g.fillRect(0,0,W,H)}}
 else if(S.mo&&!phLock&&window.moDraw){const lv=!playing&&!rnd,mt=lv?performance.now()/1e3:t;moDraw(g,S.mo,mt,W,H,moInfo(mt,lv));cfApply();if(S.md>0){g.fillStyle="rgba(0,0,0,"+S.md+")";g.fillRect(0,0,W,H)}}
@@ -2150,6 +2162,8 @@ const CSC=[["none","Tanpa ilustrasi"],["renung","Merenung"],["doa","Berdoa"],["n
 const GV=[["Charon","Laki-laki, tenang"],["Algieba","Laki-laki, lembut"],["Iapetus","Laki-laki, jernih"],["Orus","Laki-laki, tegas"],["Achird","Laki-laki, ramah"],["Sadaltager","Laki-laki, berwibawa"],["Enceladus","Laki-laki, berbisik"],["Fenrir","Laki-laki, bersemangat"],["Puck","Laki-laki, ceria"],["Sulafat","Perempuan, hangat"],["Vindemiatrix","Perempuan, lembut"],["Achernar","Perempuan, halus"],["Kore","Perempuan, tegas"],["Aoede","Perempuan, ringan"],["Leda","Perempuan, muda"]];
 let CF={on:false,label:"RENUNGAN",in:[{t:"Merasa sendirian dan *ditinggalkan*?",sc:"renung"},{t:"Allah tidak *pernah* meninggalkanmu.",sc:"doa"}],out:[{t:"Bagikan ke temanmu yang *sedang sendirian*.",sc:"jalan"}],tts:false,voice:"Charon",style:"Bacakan dengan suara yang lembut, hangat, dan menyentuh hati, seperti narator renungan islami. Tempo pelan dan tenang."};
 try{const o=JSON.parse(localStorage.getItem("ar-cards")||"null");if(o&&Array.isArray(o.in)&&Array.isArray(o.out))CF=Object.assign(CF,o)}catch(e){}
+/* kartu kata tidak menyala sendiri saat aplikasi dibuka; teksnya tetap tersimpan */
+CF.on=false;
 const cfSave=()=>{try{localStorage.setItem("ar-cards",JSON.stringify(CF))}catch(e){}};
 let CIN=0,COUT=0,CTL=[],CVD=0;
 const ci=()=>syncing?0:CVD+CIN,co=()=>syncing?0:COUT,TT=()=>ci()+total+co();
@@ -2285,6 +2299,7 @@ function drawAll(t){if(IMG){draw(0);return}if(ready&&!syncing&&CVD&&t<CVD){cover
 /* cover: frame pertama video + simpan JPG */
 let CV={on:false,mode:"auto",title:"",sub:"",dur:.5};
 try{const o=JSON.parse(localStorage.getItem("ar-cover")||"null");if(o)CV=Object.assign(CV,o)}catch(e){}
+CV.on=false;
 const cvSave=()=>{try{localStorage.setItem("ar-cover",JSON.stringify(CV))}catch(e){}};
 let CVI=null;
 function cvDef(){const s=cur&&cur();if(S.mode==="own"&&!s)return["",""];
