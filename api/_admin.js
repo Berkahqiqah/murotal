@@ -444,3 +444,25 @@ if (b.action === "com_void") {
     return out(500, { error: e.message || "Kesalahan server." });
   }
 };
+
+// ---------- AKTIVASI OTOMATIS (dipakai api/qris.js) ----------
+// Harga yang berlaku sekarang, sama dengan jadwal PSTAGE di index.html.
+module.exports.priceNow = () => Date.now() < Date.parse("2027-01-01T00:00:00+07:00")
+  ? { promo: promoTag(), price: priceOf(promoTag()) }
+  : { promo: null, price: PRICE_NORMAL };
+// Jadikan Pro setelah pembayaran QRIS lunas. Aman dipanggil berulang untuk invoice yang sama.
+module.exports.activatePro = async (uid, o) => {
+  if (!UUID.test(uid || "")) throw new Error("user_id tidak valid.");
+  const ur = await fetch(SB_URL + "/auth/v1/admin/users/" + uid, { headers: sh() });
+  if (!ur.ok) throw new Error("Gagal membaca pengguna (" + ur.status + ").");
+  const u = await ur.json(), am = u.app_metadata || {};
+  if (o.inv && am.qris_inv === o.inv) return { already: true };
+  if (planOf(u) === "pro") { await setPlan(uid, { qris_inv: o.inv || null, qris_dup: true }); return { already: true, note: "sudah Pro sebelumnya" }; }
+  const at = new Date().toISOString();
+  await setPlan(uid, { plan: "pro", pro_until: null, promo: o.promo || null, no_komisi: null, pro_at: at, paid_via: "qris", qris_inv: o.inv || null, paid_amount: o.amount || o.price });
+  try { await markRequests("user_id=eq." + uid + "&status=eq.pending", "approved"); } catch (e) { console.error("qris markRequests", e.message); }
+  const km = await createCommission(uid, o.price);
+  let mp = "";
+  try { const bu = Object.assign({}, u, { app_metadata: Object.assign({}, am, { pro_at: at }) }); mp = await metaPurchase(bu, o.price, at); if (/terkirim/.test(mp)) await markPurchase(bu); } catch (e) {}
+  return { ok: true, komisi: km, meta: mp };
+};

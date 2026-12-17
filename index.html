@@ -652,6 +652,7 @@ details>summary{cursor:pointer;font-weight:700;font-size:14px;margin-top:14px}
 .adjb output{font-size:12px;font-weight:800;min-width:56px;text-align:center}
 .adjb .ghost{min-height:36px;padding:6px 10px;font-size:12.5px}
 #rfx .rg{grid-template-columns:104px minmax(0,1fr) 92px}#rfx .rg output{white-space:nowrap;font-size:12px}
+.qrb{background:#fff;color:#16140f;border-radius:16px;padding:16px;margin:12px 0 4px;text-align:center}.qrb img{width:100%;max-width:260px;aspect-ratio:1;display:block;margin:0 auto}.qra{font-size:15px;margin-top:8px}.qra b{font-size:22px;display:block;letter-spacing:.5px}.qri{font-size:12.5px;line-height:1.5;margin:8px 0 10px;color:#4a463c}.qrb .ghost{color:#16140f;border-color:#c9c2b0}.qror{margin-top:10px}
 .ckrow{display:flex;gap:10px;align-items:center;margin-top:10px;font-size:13.5px;font-weight:600;color:var(--mut)}
 .cvm{display:flex;gap:16px;flex-wrap:wrap;margin:10px 0}.cvm label{display:flex;gap:6px;align-items:center}.cvm input{width:auto;min-height:0;accent-color:var(--gold)}
 .cfr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0;padding-bottom:10px;border-bottom:1px solid var(--line,rgba(255,255,255,.08))}.cfr input{flex:1 1 100%;min-width:0}.cfr select{flex:1 1 40%;min-width:0}.cfr .cfrec{color:#ff6b6b}.cfa{flex:1 1 100%;font-size:12px;opacity:.8;display:flex;gap:10px;align-items:center}.cfa button{min-height:0;padding:2px 8px;font-size:12px}.cfr button{flex:0 0 auto;min-height:40px;padding:6px 12px}.cfr .cfp{min-width:40px}
@@ -1300,7 +1301,8 @@ body.fvon{overflow:hidden}
 <span class="badge">Paket Pro</span><h2 id="pt">Upgrade ke Pro</h2>
 <div class="pr" id="payPrice"></div>
 <ul><li class="ck">Pro seumur hidup, bayar sekali (selama website ini tersedia)</li><li class="ck">Video dan ayat tanpa batas</li><li class="ck">Tanpa watermark</li><li class="ck">21 latar motion, 18 template, 100+ foto latar, dan karakter</li><li class="ck">Unggah latar, logo, dan video murotal sendiri</li><li class="ck">Simpan ayat jadi gambar, latar warna polos, dan akun media sosial</li><li class="ck">Bisa gabung grup WhatsApp khusus Pro</li></ul>
-<ol><li>Tekan tombol WhatsApp di bawah. Pesan ke admin sudah terisi otomatis, tinggal kirim.</li><li>Admin membalas dengan detail pembayaran (QRIS atau transfer). Bayar, lalu kirim bukti bayarnya.</li><li>Tekan "Saya sudah bayar, ajukan Pro" supaya pengajuanmu muncul di panel admin.</li><li>Setelah admin mengaktifkan Pro, tekan "Cek status Pro". Pro berlaku seumur hidup, selama website ini tersedia.</li></ol>
+<div id="qrW" hidden><button class="cta" id="payQr" type="button">Bayar pakai QRIS, Pro langsung aktif</button><div class="qrb" id="qrBox" hidden><img id="qrImg" alt="Kode QRIS pembayaran Ayat Reels Pro"><div class="qra">Bayar tepat <b id="qrAmt"></b></div><p class="qri" id="qrInfo"></p><a class="ghost" id="qrOpen" href="#" target="_blank" rel="noopener">Buka halaman bayar QRIS</a></div><p class="hint qror">Bisa dibayar dengan GoPay, OVO, DANA, ShopeePay, LinkAja, atau m-banking apa pun. Tidak punya QRIS? Beli lewat WhatsApp:</p></div>
+<ol id="payOl"><li>Tekan tombol WhatsApp di bawah. Pesan ke admin sudah terisi otomatis, tinggal kirim.</li><li>Admin membalas dengan detail pembayaran (QRIS atau transfer). Bayar, lalu kirim bukti bayarnya.</li><li>Tekan "Saya sudah bayar, ajukan Pro" supaya pengajuanmu muncul di panel admin.</li><li>Setelah admin mengaktifkan Pro, tekan "Cek status Pro". Pro berlaku seumur hidup, selama website ini tersedia.</li></ol>
 <a class="cta" id="payWa" href="#" target="_blank" rel="noopener">Beli lewat WhatsApp</a>
 <button class="ghost" id="payReq" type="button" hidden>Saya sudah bayar, ajukan Pro</button>
 <button class="ghost" id="payChk" type="button">Cek status Pro</button>
@@ -2712,8 +2714,26 @@ document.addEventListener("click",e=>{if(!$("#menu").hidden&&!e.target.closest("
 function openPro(){closeMenu();px("InitiateCheckout",{value:+String(PRICE_TEXT.split(" /")[0]).replace(/\D/g,"")||0,currency:"IDR",content_name:"Pro"});$("#payPrice").innerHTML=PRICE_TEXT.replace(" /","<small> /")+(PRICE_TEXT.includes(" /")?"</small>":"");
 const msg="Bismillah Admin, saya mau beli Ayat Reels Pro ("+PRICE_TEXT+"). Mohon kirim detail pembayarannya. Email akun saya: "+(user?user.email:"-");
 $("#payWa").hidden=!WA_NUMBER;if(WA_NUMBER)$("#payWa").setAttribute("href",CONTACT_URL+"?text="+encodeURIComponent(msg));
-$("#payNote").textContent=WA_NUMBER?"":"Nomor WhatsApp admin belum diisi (WA_NUMBER di index.html).";$("#payChk").hidden=!sb||!user;$("#payReq").hidden=!sb||!user;$("#vPay").hidden=false}
-function closePro(){$("#vPay").hidden=true}
+$("#payNote").textContent=WA_NUMBER?"":"Nomor WhatsApp admin belum diisi (WA_NUMBER di index.html).";$("#payChk").hidden=!sb||!user;$("#payReq").hidden=!sb||!user;qrUI();$("#vPay").hidden=false}
+function closePro(){$("#vPay").hidden=true;qrStop()}
+/* QRIS: invoice dibuat server (api/qris.js). Setelah lunas, Pro aktif otomatis lewat webhook atau saat status diperiksa di sini. */
+let QON=false,qrInv=null,qrTm=0;
+fetch("/api/qris").then(r=>r.json()).then(j=>{QON=!!j.on;if(!$("#vPay").hidden)qrUI()}).catch(()=>{});
+function qrUI(){const on=QON&&!!sb&&!!user;$("#qrW").hidden=!on;$("#payOl").hidden=on;$("#payWa").className=on?"ghost":"cta";$("#payWa").textContent=on?"Beli lewat WhatsApp":"Beli lewat WhatsApp";if(!on)qrStop()}
+function qrStop(){clearTimeout(qrTm);qrTm=0}
+async function qrApi(body){let t=tok;try{const r=await sb.auth.getSession();if(r.data.session)t=r.data.session.access_token}catch(e){}
+const res=await fetch("/api/qris",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+t},body:JSON.stringify(body)});let j={};try{j=await res.json()}catch(e){}if(!res.ok){const er=new Error(j.error||("Server membalas "+res.status));er.j=j;throw er}return j}
+function qrDone(){qrStop();$("#qrBox").hidden=true;$("#payNote").textContent="Pembayaran diterima. Pro aktif!";toast("Pembayaran QRIS diterima. Pro aktif!");$("#payChk").click()}
+function qrShow(j){qrInv=j;$("#qrBox").hidden=false;$("#qrImg").src=j.qr_svg_url||"";$("#qrAmt").textContent="Rp "+Number(j.amount).toLocaleString("id-ID");$("#qrOpen").href=j.pay_url||"#";
+const ex=new Date(j.expires_at),hm=ex.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"});
+$("#qrInfo").textContent="Nominal harus persis sampai 3 angka terakhir, supaya pembayaranmu dikenali otomatis. Berlaku sampai pukul "+hm+". Kalau membuka dari HP, simpan dulu gambar QR (tangkap layar), lalu pilih dari galeri di aplikasi e-wallet. Pro aktif sendiri beberapa detik setelah bayar.";
+$("#payQr").textContent="Buat ulang QR";qrStop();qrTm=setTimeout(qrPoll,5000)}
+async function qrPoll(){qrTm=0;if(!qrInv||$("#vPay").hidden)return;try{const j=await qrApi({action:"status",id:qrInv.id});if(j.pro||j.status==="paid")return qrDone();
+if(j.status!=="pending"){$("#qrBox").hidden=true;$("#payNote").textContent="QR sudah tidak berlaku. Tekan tombol QRIS lagi untuk membuat QR baru.";$("#payQr").textContent="Bayar pakai QRIS, Pro langsung aktif";return}}catch(e){}
+if(!$("#vPay").hidden)qrTm=setTimeout(qrPoll,5000)}
+$("#payQr").onclick=async()=>{const b=$("#payQr");b.disabled=true;$("#payNote").textContent="Menyiapkan QRIS...";
+try{const j=await qrApi({action:"create"});$("#payNote").textContent="";px("AddPaymentInfo",{value:j.price||0,currency:"IDR",content_name:"Pro QRIS"});qrShow(j)}
+catch(e){if(e.j&&e.j.pro){$("#payChk").click()}else $("#payNote").textContent=e.message||"Gagal menyiapkan QRIS."}b.disabled=false};
 $("#mUp").onclick=openPro;$("#xc").onclick=openPro;$("#payX").onclick=closePro;$("#vPay").onclick=e=>{if(e.target===$("#vPay"))closePro()};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){closePro();closeMenu()}});
 $("#payChk").onclick=async()=>{if(!sb)return;$("#payChk").disabled=true;$("#payNote").textContent="Memeriksa...";try{const{data,error}=await sb.auth.refreshSession();if(error)throw error;if(data.session)setUser(data.session);if(plan().t==="pro"){closePro();if(view==="exp")location.hash="#app";route();m("Pro aktif. Terima kasih!")}else $("#payNote").textContent="Belum aktif. Tunggu admin memverifikasi pembayaranmu, lalu coba lagi."}catch(e){$("#payNote").textContent="Gagal memeriksa. Coba lagi sebentar lagi."}$("#payChk").disabled=false};

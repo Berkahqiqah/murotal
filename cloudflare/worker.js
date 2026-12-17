@@ -5,8 +5,9 @@ import get from "../api/get.js";
 import promo from "../api/promo.js";
 import daftar from "../api/daftar.js";
 import admin from "../api/_admin.js";
+import qris from "../api/qris.js";
 
-const API = { "/api/get": get, "/api/promo": promo, "/api/daftar": daftar, "/api/admin": admin };
+const API = { "/api/get": get, "/api/promo": promo, "/api/daftar": daftar, "/api/admin": admin, "/api/qris": qris, "/api/qris-hook": qris };
 const CACHED = ["/api/get", "/api/promo"]; // publik, boleh disimpan sementara sesuai s-maxage
 
 const fail = (status, error) => Response.json({ error }, { status });
