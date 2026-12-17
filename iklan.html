@@ -187,8 +187,20 @@ function quick(q){let a,b=TODAY;if(q==="0")a=TODAY;else if(q==="m")a=TODAY.slice
 
 /* ---------- hitung ---------- */
 const sum=(a,f)=>a.reduce((t,x)=>t+(f(x)||0),0);
-/* kode di link iklan (?iklan=kode) -> [label, nama iklan persis di Ads Manager] */
-const IKLAN={"a-sales":["Iklan A (Sales)","Iklan A - Manual vs Ayat Reels (Sales)"],"a-traffic":["Iklan A (Traffic)","Iklan A - Manual vs Ayat Reels"],"b-traffic":["Iklan B (Traffic)","Iklan B - Amal Jariyah"],"c-traffic":["Iklan C (Traffic)","Iklan C - Hasil Dulu"],"1klik":["1 Klik (Traffic)","New Traffic Ad"],fb:["Facebook/IG tanpa kode",""]};
+/* kode di link iklan (?iklan=kode) -> [label, daftar nama iklan atau kampanye di Ads Manager] */
+const IKLAN={
+ "a-sales":["Iklan A (Sales)",["Iklan A - Manual vs Ayat Reels (Sales)","Ayat Reels - Iklan A (Sales - Pendaftaran)"]],
+ "a-traffic":["Iklan A (Traffic)",["Iklan A - Manual vs Ayat Reels"]],
+ "b-traffic":["Iklan B (Traffic)",["Iklan B - Amal Jariyah"]],
+ "c-traffic":["Iklan C (Traffic)",["Iklan C - Hasil Dulu"]],
+ "1klik":["Reels 1 Klik (Traffic)",["New Traffic Ad","Ayat Reels - Reels 1 Klik (Traffic)"]],
+ "reels1":["Reels 1 Klik (Traffic)",["Ayat Reels - Reels 1 Klik (Traffic)","New Traffic Ad"]],
+ "reels3":["Reels 3 Video ABC (Traffic)",["Ayat Reels - Reels 3 Video ABC (Traffic)"]],
+ "3video":["Reels 3 Video ABC (Traffic)",["Ayat Reels - Reels 3 Video ABC (Traffic)"]],
+ "10token":["Daftar Gratis 10 Token (Traffic)",["Ayat Reels - Daftar Gratis 10 Token (Traffic)"]],
+ fb:["Facebook/IG tanpa kode",[]]
+};
+function adSpend(k,rows){const v=(IKLAN[k]||[])[1],names=Array.isArray(v)?v:(v?[v]:[]);if(!names.length)return 0;const byAd=rows.filter(a=>names.includes(a.ad));return sum(byAd.length?byAd:rows.filter(a=>names.includes(a.campaign)),a=>a.spend)}
 const SRC_SINCE=Date.parse("2026-12-13T04:15:00Z"); /* akun sebelum ini belum punya catatan asal */
 const srcKey=(c,signup)=>c||(Date.parse(signup)<SRC_SINCE?"~lama":"~lain");
 const srcName=k=>k==="~lama"?"Sebelum pelacakan aktif":k==="~lain"?"Langsung / lainnya":(IKLAN[k]||[k])[0];
@@ -238,9 +250,16 @@ function render(){
  }
  if(signs>=10&&n/signs<.1)add("",`Baru ${pc(n,signs)} pendaftar yang membeli Pro.`,"Pendaftar sudah ada, closing kurang. Follow up via WhatsApp 1-2 hari setelah daftar, ingatkan masa trial habis, dan beri batas waktu promo.");
  if(ads.length){
-  const lv=$("#lv").value,g={};ads.forEach(a=>{const k=a[lv]||"-";const o=g[k]||(g[k]={n:k,spend:0,res:0});o.spend+=a.spend;o.res+=(a.lpv||a.clicks||a.res)});
-  const L=Object.values(g).filter(x=>x.spend>0),w=L.filter(x=>x.res>0).sort((a,b)=>a.spend/a.res-b.spend/b.res);
-  if(w.length>1)add("o",`Paling efisien: "${esc(w[0].n)}" (${rp(w[0].spend/w[0].res)} per kunjungan).`,`Paling mahal: "${esc(w[w.length-1].n)}" (${rp(w[w.length-1].spend/w[w.length-1].res)}). Pindahkan anggaran ke yang paling efisien.`);
+  const lv=$("#lv").value,g={};ads.forEach(a=>{const k=a[lv]||"-";const o=g[k]||(g[k]={n:k,spend:0,res:0,reg:0,pur:0});o.spend+=a.spend;o.res+=(a.lpv||a.clicks||a.res);o.reg+=(a.reg||0);o.pur+=(a.purchase||0)});
+  const L=Object.values(g).filter(x=>x.spend>0);
+  const byPur=L.filter(x=>x.pur>0).sort((a,b)=>a.spend/a.pur-b.spend/b.pur);
+  const byReg=L.filter(x=>x.reg>0).sort((a,b)=>a.spend/a.reg-b.spend/b.reg);
+  const w=L.filter(x=>x.res>0).sort((a,b)=>a.spend/a.res-b.spend/b.res);
+  const bestPur=byPur[0],bestReg=byReg[0];
+  if(byPur.length>1)add("o",`Pembelian (Pixel) termurah: "${esc(bestPur.n)}" (${rp(bestPur.spend/bestPur.pur)} per pembelian).`,`Paling mahal: "${esc(byPur[byPur.length-1].n)}" (${rp(byPur[byPur.length-1].spend/byPur[byPur.length-1].pur)} per pembelian). Prioritaskan anggaran pada yang biaya per pembeliannya paling rendah.`);
+  if(byReg.length>1)add("o",`Daftar (Pixel) termurah: "${esc(bestReg.n)}" (${rp(bestReg.spend/bestReg.reg)} per daftar).`,`Paling mahal: "${esc(byReg[byReg.length-1].n)}" (${rp(byReg[byReg.length-1].spend/byReg[byReg.length-1].reg)} per daftar).`);
+  if(w.length>1){const top=w[0],bot=w[w.length-1],prot=(bestPur&&bot.n===bestPur.n)||(bestReg&&bot.n===bestReg.n);
+   add(prot?"":"o",`Kunjungan termurah: "${esc(top.n)}" (${rp(top.spend/top.res)} per kunjungan).`,prot?`Kunjungan termahal: "${esc(bot.n)}" (${rp(bot.spend/bot.res)}), tetapi konversi daftar/pembeliannya justru paling murah — jangan dimatikan hanya karena biaya kunjungan.`:`Paling mahal: "${esc(bot.n)}" (${rp(bot.spend/bot.res)}). Pertimbangkan geser anggaran ke yang lebih efisien.`);}
   const z=L.filter(x=>!x.res&&x.spend>=Math.max(10000,spend*.1)).sort((a,b)=>b.spend-a.spend);
   if(z.length)add("b",`"${esc(z[0].n)}" menghabiskan ${rp(z[0].spend)} tanpa kunjungan.`,"Kandidat untuk dimatikan.");
  }
@@ -274,7 +293,7 @@ function render(){
  // asal pendaftar & closing
  const A={},as=k=>A[k]||(A[k]={k,sg:0,n:0,rev:0});
  SIGNS.forEach(s=>{if(inR(s.d))as(srcKey(s.src,s.at)).sg++});paid.forEach(s=>{const o=as(srcKey(s.src,s.signup));o.n++;o.rev+=s.price});
- $("#tsrc").innerHTML="<tr><th>Asal</th><th>Daftar</th><th>Closing</th><th>Omzet</th><th>Biaya iklan</th><th>Biaya/closing</th></tr>"+(Object.values(A).sort((a,b)=>(a.k[0]==="~")-(b.k[0]==="~")||b.n-a.n||b.sg-a.sg).map(o=>{const nm=(IKLAN[o.k]||[])[1],c=nm?sum(ads.filter(a=>a.ad===nm),a=>a.spend):0;return`<tr><td>${esc(srcName(o.k))}</td><td>${nf(o.sg)}</td><td>${nf(o.n)}</td><td>${rp(o.rev)}</td><td>${c?rp(c):"-"}</td><td>${c&&o.n?rp(c/o.n):"-"}</td></tr>`}).join("")||'<tr><td colspan="6" class="mut">Belum ada pendaftar di periode ini.</td></tr>');
+ $("#tsrc").innerHTML="<tr><th>Asal</th><th>Daftar</th><th>Closing</th><th>Omzet</th><th>Biaya iklan</th><th>Biaya/closing</th></tr>"+(Object.values(A).sort((a,b)=>(a.k[0]==="~")-(b.k[0]==="~")||b.n-a.n||b.sg-a.sg).map(o=>{const c=adSpend(o.k,ads);return`<tr><td>${esc(srcName(o.k))}</td><td>${nf(o.sg)}</td><td>${nf(o.n)}</td><td>${rp(o.rev)}</td><td>${c?rp(c):"-"}</td><td>${c&&o.n?rp(c/o.n):"-"}</td></tr>`}).join("")||'<tr><td colspan="6" class="mut">Belum ada pendaftar di periode ini.</td></tr>');
  // closing
  $("#tsl").innerHTML="<tr><th>Email</th><th>Tanggal closing</th><th>Daftar</th><th>Harga</th><th>Komisi</th><th>Jenis</th><th>Asal</th></tr>"+(sales.map(s=>`<tr><td>${esc(s.email)}</td><td><span class="po">${fmtD(s.d)}</span><input type="date" data-id="${esc(s.id)}" value="${s.d}" max="${TODAY}" aria-label="Ubah tanggal closing"> ${s.est?'<span class="tag w">perkiraan</span>':""}</td><td class="mut">${fmtD(s.su)}</td><td>${s.gratis?"gratis":rp(s.price)}</td><td>${s.komisi?rp(s.komisi):"-"}</td><td style="text-align:left">${s.gratis?"hadiah":PROMO[s.promo]||"normal"}${s.ref?' <span class="tag">affiliate '+esc(s.ref)+"</span>":""}</td><td style="text-align:left">${esc(srcName(srcKey(s.src,s.signup)))}</td></tr>`).join("")||`<tr><td colspan="7" class="mut">Belum ada closing di periode ini.</td></tr>`);
 }

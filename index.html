@@ -33,7 +33,14 @@
 !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,"script","https://connect.facebook.net/en_US/fbevents.js");
 fbq("init","1192152533160008");fbq("track","PageView");
 function px(ev,d,c){try{if(window.fbq)fbq(c?"trackCustom":"track",ev,d||{})}catch(e){}}</script>
-<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Scheherazade+New:wght@400;700&family=Noto+Naskh+Arabic:wght@400;700&family=Lateef&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Poppins:wght@400;500;600&family=Inter:wght@400;500;600&family=Montserrat:wght@400;500;600&family=Nunito:wght@400;500;600&family=Lora:wght@400;500;600&display=swap" rel="stylesheet">
+<script>/* tangkap ?iklan= / fbclid sedini mungkin di head agar tidak hilang bila user menutup cepat */
+const SRC_KEY="ar-src";
+function adSrc(made){try{const o=JSON.parse(localStorage.getItem(SRC_KEY)||"null");return o&&o.c&&Date.now()-o.t<7*864e5&&(!made||o.t<made+6e5)?o.c:""}catch(e){return""}}
+(function(){try{const q=new URLSearchParams(location.search),c=(q.get("iklan")||"").toLowerCase(),ok=/^[a-z0-9][a-z0-9_-]{1,39}$/.test(c);if(!ok&&!q.get("fbclid"))return;if(!ok&&adSrc())return;localStorage.setItem(SRC_KEY,JSON.stringify({c:ok?c:"fb",t:Date.now()}))}catch(e){}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Scheherazade+New:wght@400;700&family=Noto+Naskh+Arabic:wght@400;700&family=Lateef&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Poppins:wght@400;500;600&family=Inter:wght@400;500;600&family=Montserrat:wght@400;500;600&family=Nunito:wght@400;500;600&family=Lora:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Scheherazade+New:wght@400;700&family=Noto+Naskh+Arabic:wght@400;700&family=Lateef&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Poppins:wght@400;500;600&family=Inter:wght@400;500;600&family=Montserrat:wght@400;500;600&family=Nunito:wght@400;500;600&family=Lora:wght@400;500;600&display=swap" rel="stylesheet"></noscript>
 <style>
 :root{--bg:#060f12;--ink:#eef4f1;--mut:#8aa097;--line:rgba(255,255,255,.1);--glass:rgba(255,255,255,.055);--gold:#ffd27a;--peach:#ff9d72;--inp:rgba(0,0,0,.28);--sub:rgba(0,0,0,.2);--opt:#0d1a1d;--err:#ffb4a2;--goldtxt:#ffd27a;color-scheme:dark}
 :root[data-theme="light"]{--bg:#f3f7f5;--ink:#10201b;--mut:#566b62;--line:rgba(10,40,30,.15);--glass:rgba(255,255,255,.75);--gold:#d98a1c;--goldtxt:#9a5a08;--peach:#f07a4a;--inp:rgba(255,255,255,.95);--sub:rgba(255,255,255,.65);--opt:#ffffff;--err:#b3321a;color-scheme:light}
@@ -1360,13 +1367,7 @@ const refCode=()=>{try{const c=localStorage.getItem(REF_KEY)||"",at=refAt();retu
 const sk="ar-rc:"+p;if(sessionStorage.getItem(sk))return;sessionStorage.setItem(sk,"1");
 if(sb)Promise.resolve(sb.from("aff_clicks").insert({code:p,vid:localStorage.getItem("ar-vid")||""})).then(()=>{},()=>{})}catch(e){}})();
 
-/* ---------- asal iklan: tangkap kode ?iklan= (atau fbclid tanpa kode) ---------- */
-const SRC_KEY="ar-src";
-(function(){try{const q=new URLSearchParams(location.search),c=(q.get("iklan")||"").toLowerCase(),ok=/^[a-z0-9][a-z0-9_-]{1,39}$/.test(c);if(!ok&&!q.get("fbclid"))return;
-if(!ok&&adSrc())return;/* klik Facebook tanpa kode tidak menimpa kode iklan yang masih berlaku */
-localStorage.setItem(SRC_KEY,JSON.stringify({c:ok?c:"fb",t:Date.now()}))}catch(e){}})();
-/* berlaku 7 hari; made = waktu akun dibuat, klik sesudah akun ada tidak dihitung */
-function adSrc(made){try{const o=JSON.parse(localStorage.getItem("ar-src")||"null");return o&&o.c&&Date.now()-o.t<7*864e5&&(!made||o.t<made+6e5)?o.c:""}catch(e){return""}}
+/* ---------- asal iklan sudah ditangkap di <head> (SRC_KEY & adSrc) ---------- */
 
 const S={th:0,qari:0,dim:.35,ar:"9:16",mode:"qari",oDim:.3,oFit:"cover",oQ:""},M={el:null,v:false,on:false,url:"",name:""};
 const O={el:null,vbuf:null,abuf:null,url:"",name:"",aname:"",size:0,rows:[],map:new Map()};let OM=[],syncing=false,lastHi=-2;const PHC=new Map();let oUnit="frasa",ptr=0,ptrH=[];
