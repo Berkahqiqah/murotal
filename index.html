@@ -1732,6 +1732,46 @@ function vPlay(el){const d=el.duration||1,MAX=24;let A=-1,lp=0,last=-1,live=true
    VFR=Q.length?Q[0].f:null;
    if(el.paused&&Q.length<MAX/2&&A<T+1)el.play().catch(()=>{})},
   stop(){live=false;try{el.pause();el.playbackRate=1}catch(e){}clr()}}}
+/* Ekspor cepat untuk latar MP4: frame dibaca langsung dari file (mp4box + VideoDecoder), tidak menunggu video diputar.
+   Jauh lebih cepat dari waktu nyata dan setiap frame pasti ada. Gagal / bukan MP4 / video diputar (rotasi) -> vPlay. */
+async function loadBox(){if(window.MP4Box)return true;for(const v of ["0.5.2","0.5.3"]){const ok=await new Promise(r=>{const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/mp4box@"+v+"/dist/mp4box.all.min.js";sc.onload=()=>r(!!window.MP4Box);sc.onerror=()=>{sc.remove();r(false)};document.head.appendChild(sc)});if(ok)return true}return false}
+const DCC=new Map();
+async function mp4Read(url){if(DCC.has(url))return DCC.get(url);const p=(async()=>{
+ if(!window.VideoDecoder||!window.EncodedVideoChunk||!(await loadBox()))return null;
+ const buf=await (await fetch(url)).arrayBuffer();if(buf.byteLength>250e6)return null;
+ return await new Promise(res=>{const f=MP4Box.createFile();let tr=null,S=[];
+  f.onError=()=>res(null);
+  f.onReady=info=>{tr=info.videoTracks&&info.videoTracks[0];if(!tr){res(null);return}f.setExtractionOptions(tr.id,null,{nbSamples:1e9});f.start()};
+  f.onSamples=(id,u,ss)=>{for(const x of ss)S.push(x)};
+  buf.fileStart=0;try{f.appendBuffer(buf);f.flush()}catch(e){res(null);return}
+  if(!tr||!S.length){res(null);return}
+  const tk=f.getTrackById(tr.id),mx=tk.tkhd&&tk.tkhd.matrix;
+  if(mx&&!(mx[0]===65536&&mx[1]===0&&mx[3]===0&&mx[4]===65536)){res(null);return}/* video berotasi: pakai cara lama */
+  let desc;for(const e of tk.mdia.minf.stbl.stsd.entries){const b=e.avcC||e.hvcC||e.vpcC||e.av1C;if(b){const ds=new DataStream(undefined,0,DataStream.BIG_ENDIAN);b.write(ds);desc=new Uint8Array(ds.buffer,8);break}}
+  const ts=S[0].timescale,cfg={codec:tr.codec,codedWidth:tr.video.width,codedHeight:tr.video.height,hardwareAcceleration:"no-preference"};if(desc)cfg.description=desc;
+  const ch=S.map(x=>({key:x.is_sync,t:Math.round(x.cts*1e6/ts),d:Math.round(x.duration*1e6/ts),data:x.data}));
+  const t0=Math.min(...ch.map(c=>c.t));ch.forEach(c=>{c.t-=t0});/* MP4 dengan B-frame mulai dari cts > 0 */
+  const D=Math.max(...ch.map(c=>c.t+c.d))/1e6;
+  VideoDecoder.isConfigSupported(cfg).then(r=>res(r.supported?{cfg,ch,D,w:tr.video.width,h:tr.video.height}:null),()=>res(null))})})();
+ DCC.clear();DCC.set(url,p);/* hanya video terakhir yang disimpan di memori */p.then(v=>{if(!v)DCC.delete(url)});return p}
+async function vDec(el){let m=null;try{const u=el.currentSrc||el.src;if(u)m=await mp4Read(u)}catch(e){m=null}
+ if(!m||Math.abs(m.D-(el.duration||m.D))>.5)return null;
+ const Q=[];let dec=null,si=0,ended=false,wk=null,bad=false,last=-1;
+ const ins=f=>{const t=f.timestamp/1e6;let i=Q.length;while(i>0&&Q[i-1].t>t)i--;Q.splice(i,0,{t,f});if(wk){const w=wk;wk=null;w()}};
+ const clr=()=>{Q.forEach(q=>{try{q.f.close()}catch(e){}});Q.length=0};
+ const open=()=>{clr();try{if(dec&&dec.state!=="closed")dec.close()}catch(e){}dec=new VideoDecoder({output:ins,error:()=>{bad=true;if(wk){const w=wk;wk=null;w()}}});dec.configure(m.cfg);si=0;ended=false};
+ const wait=ms=>new Promise(r=>{wk=r;setTimeout(()=>{if(wk===r)wk=null;r()},ms)});
+ open();
+ return{async at(T,fps){if(bad)throw new Error("dekoder gagal");const h=.5/fps,tt=((T%m.D)+m.D)%m.D;
+   if(tt<last-h){open()}last=tt;
+   for(let g=0;g<5000;g++){if(bad)throw new Error("dekoder gagal");
+    while(Q.length>1&&Q[1].t<=tt+h){const q=Q.shift();try{q.f.close()}catch(e){}}
+    if(Q.length&&Q[Q.length-1].t>tt+h)break;
+    if(si<m.ch.length){const c=m.ch[si++];dec.decode(new EncodedVideoChunk({type:c.key?"key":"delta",timestamp:c.t,duration:c.d,data:c.data}));if(dec.decodeQueueSize>6)await wait(40)}
+    else if(!ended){ended=true;await dec.flush()}
+    else break}
+   VFR=Q.length?Q[0].f:null},
+  stop(){clr();VFR=null;try{if(dec&&dec.state!=="closed")dec.close()}catch(e){}}}}
 async function loadMux(){if(window.Mp4Muxer)return true;for(const v of ["5.1.3","5.1.2","5.2.1","5.1.0"]){const ok=await new Promise(r=>{const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/mp4-muxer@"+v+"/build/mp4-muxer.js";sc.onload=()=>r(!!window.Mp4Muxer);sc.onerror=()=>{sc.remove();r(false)};document.head.appendChild(sc)});if(ok)return true}return false}
 async function pickEnc(){const SR=48000;let vc=null;
 for(const c of ["avc1.640028","avc1.4D0028","avc1.42E01F"]){try{const r=await VideoEncoder.isConfigSupported({codec:c,width:W,height:H,bitrate:6e6,framerate:30,avc:{format:"avc"}});if(r.supported){vc=c;break}}catch(e){}}
@@ -1774,10 +1814,10 @@ ve.configure({codec:cfg.vc,width:EW,height:EH,bitrate:Q.br,framerate:FPS,avc:{fo
 ae=new AudioEncoder({output:(c,mt)=>{try{addAud(mux,c,mt,cfg.am,SR)}catch(e){err=e}},error:e=>{err=e}});
 ae.configure({codec:cfg.ac,sampleRate:SR,numberOfChannels:2,bitrate:128e3});
 let ap=0;const CH=4800,pushA=upto=>{while(ap<AL&&ap/SR<upto){const n=Math.min(CH,AL-ap),d=new Float32Array(n*2);d.set(c0.subarray(ap,ap+n),0);d.set(c1.subarray(ap,ap+n),n);const ad=new AudioData({format:"f32-planar",sampleRate:SR,numberOfFrames:n,numberOfChannels:2,timestamp:Math.round(ap/SR*1e6),data:d});ae.encode(ad);ad.close();ap+=n}};
-const vEl=VE();if(vEl)vEl.pause();const VP=vEl?vPlay(vEl):null;
+const vEl=VE();if(vEl)vEl.pause();let VP=null;if(vEl){svStage("rec","Memproses video "+S.ar+"...","Menyiapkan video latar...");VP=await vDec(vEl).catch(()=>null);if(!VP)VP=vPlay(vEl)}
 try{
 if(cmIs(S.mo)&&!phLock)await cmEnsure();
-for(let i=0;i<N;i++){if(expCancel||err)break;const t=i/FPS;if(vEl)await VP.at(vT(t),FPS);{const cvv=cardVid(Math.min(t,TT()));if(cvv)await seekV(cvv.el,cvv.lt)}if(cmIs(S.mo)&&!phLock&&CM.ok){const tt=Math.max(0,Math.min(t,TT())-ci());await cmFrame(tt,moInfo(tt,false))}drawAll(Math.min(t,TT()));
+for(let i=0;i<N;i++){if(expCancel||err)break;const t=i/FPS;if(vEl){try{await VP.at(vT(t),FPS)}catch(e){console.warn("vDec",e);VP.stop();VP=vPlay(vEl);await VP.at(vT(t),FPS)}}{const cvv=cardVid(Math.min(t,TT()));if(cvv)await seekV(cvv.el,cvv.lt)}if(cmIs(S.mo)&&!phLock&&CM.ok){const tt=Math.max(0,Math.min(t,TT())-ci());await cmFrame(tt,moInfo(tt,false))}drawAll(Math.min(t,TT()));
 if(sx)sx.drawImage(cv,0,0,EW,EH);const fr=new VideoFrame(sc||cv,{timestamp:Math.round(i*1e6/FPS),duration:Math.round(1e6/FPS)});ve.encode(fr,{keyFrame:i%(FPS*2)===0});fr.close();pushA(t+.5);
 while(!err&&!expCancel&&(ve.encodeQueueSize>8||ae.encodeQueueSize>30))await yl();
 if(i%5===0){const p=Math.min(99,Math.floor(i/N*100));$("#svBar").firstElementChild.style.width=p+"%";$("#svP").textContent=p+"%";$("#svS").textContent="Memproses video, sisa "+fmt(Math.max(0,TT()-t))+". Biarkan tab tetap terbuka.";await yl()}}
