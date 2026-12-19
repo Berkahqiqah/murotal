@@ -224,7 +224,6 @@ button.tag{background:var(--glass);font:inherit;font-size:12px;font-weight:800}
 .mb .cta{width:100%;text-decoration:none;display:flex;align-items:center;justify-content:center}
 .mb .ghost{width:100%;margin-top:10px}
 .pclose{position:absolute;top:14px;right:14px;width:38px;min-height:38px;padding:0;border-radius:12px;font-size:20px;line-height:1}
-.prWa{display:block;text-align:center;font-size:14px;font-weight:600;color:var(--mut);margin-top:12px;text-decoration:underline;text-underline-offset:3px}
 .wafab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:40;display:flex;align-items:center;gap:10px;padding:12px 18px 12px 14px;border-radius:99px;background:#25d366;color:#06361a;font-weight:800;font-size:14.5px;text-decoration:none;box-shadow:0 10px 28px rgba(37,211,102,.45),0 2px 8px rgba(0,0,0,.25);transition:transform .15s}
 .wafab[hidden]{display:none}
 .wafab:hover{transform:translateY(-2px)}.wafab:active{transform:scale(.96)}
@@ -1298,7 +1297,7 @@ body.fvon{overflow:hidden}
 <div class="pbar"><i id="prBar" style="width:100%"></i></div>
 <p class="ctr"><b id="prLeft"></b></p>
 <button class="cta" id="prGo" type="button">Ambil promo sekarang</button>
-<button class="ghost" id="prLater" type="button">Nanti saja</button><a class="prWa" id="prWa" href="#" target="_blank" rel="noopener" hidden>Ada pertanyaan? Chat admin di WhatsApp</a></div></div>
+<button class="ghost" id="prLater" type="button">Nanti saja</button></div></div>
 <button class="affp" id="affPill" type="button" hidden>Gabung affiliate &middot; komisi 40%</button>
 <div class="ov" id="vAff" hidden role="dialog" aria-modal="true" aria-labelledby="afT"><div class="mb">
 <button class="ghost pclose" id="afX" type="button" aria-label="Tutup">&times;</button>
@@ -2810,7 +2809,7 @@ if(v==="admin"&&!isAdmin()){location.hash=ok?"#app":"#masuk";return}
 if(v==="login"&&ok){location.hash="#app";return}
 if(v==="app"&&plan().t==="expired"){const p=plan();$("#xt").textContent=p.why+" sudah berakhir";$("#xp").textContent="Beli paket Pro untuk melanjutkan membuat video tanpa batas.";v="exp"}
 if(view==="app"&&v!=="app"){stopP();off=0}
-view=v;document.documentElement.dataset.v=v;$("#vLand").hidden=v!=="land";$("#vLogin").hidden=v!=="login";$("#vApp").hidden=v!=="app";$("#vExp").hidden=v!=="exp";$("#vReset").hidden=v!=="reset";$("#vAdmin").hidden=v!=="admin";$("#affPill").hidden=v!=="app"||!sb;$("#dev").hidden=!!sb||!LOCAL;if(!sb&&!LOCAL&&v==="login")lm(NOSB,1);if(v==="admin")adLoad();if(v==="app")setTimeout(grupMaybe,900);if(v==="app"||v==="exp")buyGo();
+view=v;document.documentElement.dataset.v=v;$("#vLand").hidden=v!=="land";$("#vLogin").hidden=v!=="login";$("#vApp").hidden=v!=="app";$("#vExp").hidden=v!=="exp";$("#vReset").hidden=v!=="reset";$("#vAdmin").hidden=v!=="admin";$("#affPill").hidden=v!=="app"||!sb;$("#dev").hidden=!!sb||!LOCAL;if(!sb&&!LOCAL&&v==="login")lm(NOSB,1);if(v==="admin")adLoad();if(v==="app")setTimeout(grupMaybe,900);
 if(v==="login")mode(h==="#daftar");if(v==="login"&&pendErr){lm(pendErr,1);pendErr=""}
 if(h==="#fitur"||h==="#harga"||h==="#solusi"||h==="#testimoni"||h==="#baru"||h==="#sosmed"){$("#vLand").hidden=false;$(h).scrollIntoView();return}
 window.scrollTo(0,0);if(v==="login")setTimeout(()=>$("#em").focus(),50)}
@@ -2960,8 +2959,7 @@ let nyT=0;function promoClose(){prE.hidden=true;clearInterval(nyT)}
 function nyTick(){const t=Math.max(0,PROMO_END-Date.now()),z=n=>String(n).padStart(2,"0");$("#cdD").textContent=Math.floor(t/864e5);$("#cdH").textContent=z(Math.floor(t/36e5)%24);$("#cdM").textContent=z(Math.floor(t/6e4)%60);$("#cdS").textContent=z(Math.floor(t/1e3)%60);
 $("#nyL").textContent=t<864e5?"Hari terakhir! Mulai "+PCUR.next+" harga jadi "+PROMO_NEXT+".":"lagi sebelum harga naik jadi "+PROMO_NEXT+", "+PCUR.next;if(!t)clearInterval(nyT)}
 function promoShow(){const d12=is12(),pk=d12?"ar-pr-1212":"ar-pr";try{if(sessionStorage.getItem(pk))return;sessionStorage.setItem(pk,"1")}catch(e){}
-if(!PROMO.on||view==="login"||view==="reset"||view==="admin"||plan().t==="pro"||isAdmin()||!$("#vPay").hidden)return;
-{const w=$("#prWa");w.hidden=!CONTACT_URL;if(CONTACT_URL)w.href=CONTACT_URL+"?text="+encodeURIComponent("Bismillah Admin Ayat Reels, saya mau tanya soal Pro ("+PROMO.price+").")}
+if(!PROMO.on||view==="login"||view==="reset"||view==="admin"||plan().t==="pro"||isAdmin())return;
 $("#prT").textContent=PROMO.unl?"Promo Pro cuma "+PROMO.price.split(" /")[0]:PROMO.quota+" pembeli pertama, Pro cuma "+PROMO.price.split(" /")[0];
 const dl=PROMO.unl&&isDl();if(dl)$("#prT").textContent="Promo akhir tahun, Pro cuma "+PROMO.price.split(" /")[0].replace(" ","\u00a0");
 prE.querySelector(".badge").textContent=dl?"Sampai "+PCUR.last:PROMO.unl?"Harga promo":"Promo terbatas";prE.querySelector(".pbar").hidden=PROMO.unl;$("#prLeft").hidden=PROMO.unl&&!dl;if(dl)$("#prLeft").textContent=dlTxt();
@@ -2975,11 +2973,7 @@ $("#prBar").style.width=Math.max(4,Math.round(PROMO.left/PROMO.quota*100))+"%"}p
 $("#prX").onclick=$("#prLater").onclick=promoClose;prE.onclick=e=>{if(e.target===prE)promoClose()};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!prE.hidden)promoClose()});
 $("#prGo").onclick=()=>{promoClose();if(user){openPro();return}
-buyMark();location.hash="#daftar";toast("Daftar gratis dulu, setelah itu halaman bayar QRIS langsung terbuka.")};
-/* niat beli dari popup: setelah daftar atau masuk, jendela Pro (QRIS) dibuka otomatis. Disimpan 3 jam (tautan konfirmasi email bisa terbuka di tab lain) */
-function buyMark(){try{localStorage.setItem("ar-buy",String(Date.now()))}catch(e){}}
-function buyGo(){if((view!=="app"&&view!=="exp")||!user)return;let t=0;try{t=+localStorage.getItem("ar-buy")||0;if(t)localStorage.removeItem("ar-buy")}catch(e){}
- if(!t||Date.now()-t>3*36e5||plan().t==="pro"||isAdmin())return;setTimeout(()=>{if((view==="app"||view==="exp")&&plan().t!=="pro"){promoClose();openPro()}},900)}
+if(CONTACT_URL)window.open(CONTACT_URL+"?text="+encodeURIComponent("Bismillah Admin Ayat Reels, saya mau ambil promo "+(is12()?"12.12 ":PROMO.unl?(isDl()?"akhir tahun ":""):PROMO.quota+" pembeli pertama ")+"Pro ("+PROMO.price+"). Mohon info cara pembayarannya."),"_blank","noopener");else location.hash="#daftar"};
 function promoWait(){if(view==="app"){setTimeout(promoShow,1500);return}
 const f=()=>{if(view==="land"&&scrollY>innerHeight*1.6){removeEventListener("scroll",f);promoShow()}};addEventListener("scroll",f,{passive:true})}
 (async function(){try{const r=await fetch("/api/promo");if(!r.ok)return;const j=await r.json();
