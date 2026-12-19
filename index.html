@@ -272,6 +272,8 @@ button.tag{background:var(--glass);font:inherit;font-size:12px;font-weight:800}
 #vPromo.onNY #prLeft{color:var(--mut);font-weight:600;font-size:13px}
 #vPromo.onNY h2{font-size:19px;margin:0 0 2px}#vPromo.onNY .pr{white-space:nowrap;font-size:28px;margin-bottom:10px}#vPromo.onNY ul{gap:6px;font-size:13.5px;margin-bottom:12px}#vPromo.onNY ul li:first-child{display:none}
 @media(max-width:420px){.dny{padding:26px 16px 18px}.dny>b span{font-size:66px}.dny .cd p{min-width:54px}.dny .cd p b{font-size:22px}}
+#vPromo.onLast .cd p:first-child,#vPromo.onLast ul li:nth-child(n+6){display:none}
+#vPromo.onLast .dny>b span{font-size:66px}
 @media(max-width:480px){#vPromo.onNY{padding:10px}
 #vPromo.onNY .mb{padding:18px 16px 14px;max-height:calc(100dvh - 20px);overflow-y:auto}
 #vPromo.onNY .dny{margin:-18px -16px 12px;padding:18px 12px 14px}
@@ -281,6 +283,7 @@ button.tag{background:var(--glass);font:inherit;font-size:12px;font-weight:800}
 #vPromo.onNY .dny .cd{gap:6px;margin-top:8px}
 #vPromo.onNY .dny .cd p{min-width:46px;padding:4px 2px 3px;border-radius:10px}
 #vPromo.onNY .dny .cd p b{font-size:18px}
+#vPromo.onLast .dny>b{gap:6px;white-space:nowrap}#vPromo.onLast .dny>b span{font-size:40px}
 #vPromo.onNY .dny .cd p small{font-size:9px}
 #vPromo.onNY .dny .cdl{margin-top:7px;font-size:11.5px}
 #vPromo.onNY .dny>i,#vPromo.onNY .ctr{display:none}
@@ -1290,7 +1293,7 @@ body.fvon{overflow:hidden}
 <div class="ov" id="vPromo" hidden role="dialog" aria-modal="true" aria-labelledby="prT"><div class="mb">
 <button class="ghost pclose" id="prX" type="button" aria-label="Tutup">&times;</button>
 <div class="d12" id="pr12" hidden><u style="left:6%;animation-delay:-0s"></u><u style="left:17%;animation-delay:-2.1s"></u><u style="left:27%;animation-delay:-1.1s"></u><u style="left:38%;animation-delay:-3.2s"></u><u style="left:62%;animation-delay:-0.6s"></u><u style="left:72%;animation-delay:-2.7s"></u><u style="left:82%;animation-delay:-1.6s"></u><u style="left:93%;animation-delay:-3.5s"></u><em>Promo spesial</em><b role="img" aria-label="12.12"><span>1</span><span>2</span><span>.</span><span>1</span><span>2</span></b><i id="pr12H"></i></div>
-<div class="dny" id="prNY" hidden><u style="left:5%;animation-delay:-0s"></u><u style="left:15%;animation-delay:-2.3s"></u><u style="left:26%;animation-delay:-1.2s"></u><u style="left:37%;animation-delay:-3.1s"></u><u style="left:63%;animation-delay:-.5s"></u><u style="left:74%;animation-delay:-2.6s"></u><u style="left:85%;animation-delay:-1.7s"></u><u style="left:95%;animation-delay:-3.6s"></u><s style="left:14%;top:26%"></s><s style="left:84%;top:20%"></s><s style="left:76%;top:62%"></s><em>PROMO AKHIR TAHUN</em><b>Pro diskon<span id="nyPct">49%</span></b><div class="cd" aria-live="off"><p><b id="cdD">0</b><small>HARI</small></p><p><b id="cdH">00</b><small>JAM</small></p><p><b id="cdM">00</b><small>MENIT</small></p><p><b id="cdS">00</b><small>DETIK</small></p></div><p class="cdl" id="nyL">lagi sebelum harga naik</p><i id="nyH"></i></div>
+<div class="dny" id="prNY" hidden><u style="left:5%;animation-delay:-0s"></u><u style="left:15%;animation-delay:-2.3s"></u><u style="left:26%;animation-delay:-1.2s"></u><u style="left:37%;animation-delay:-3.1s"></u><u style="left:63%;animation-delay:-.5s"></u><u style="left:74%;animation-delay:-2.6s"></u><u style="left:85%;animation-delay:-1.7s"></u><u style="left:95%;animation-delay:-3.6s"></u><s style="left:14%;top:26%"></s><s style="left:84%;top:20%"></s><s style="left:76%;top:62%"></s><em id="nyE">PROMO AKHIR TAHUN</em><b><i id="nyT1" style="all:unset">Pro diskon</i><span id="nyPct">49%</span></b><div class="cd" aria-live="off"><p><b id="cdD">0</b><small>HARI</small></p><p><b id="cdH">00</b><small>JAM</small></p><p><b id="cdM">00</b><small>MENIT</small></p><p><b id="cdS">00</b><small>DETIK</small></p></div><p class="cdl" id="nyL">lagi sebelum harga naik</p><i id="nyH"></i></div>
 <span class="badge">Promo terbatas</span><h2 id="prT">Promo pembeli pertama</h2>
 <div class="pr"><s id="prOld" style="font-size:18px;color:var(--mut);font-weight:600"></s> <span id="prNow"></span> <small>/ sekali bayar</small></div>
 <ul><li class="ck">Pro seumur hidup, bayar sekali (selama website ini tersedia)</li><li class="ck">Video dan ayat tanpa batas</li><li class="ck">Tanpa watermark</li><li class="ck">21 latar motion, 18 template, 100+ foto latar, dan karakter</li><li class="ck">Unggah latar, logo, dan video murotal sendiri</li><li class="ck">Simpan ayat jadi gambar, latar warna polos, dan akun media sosial</li><li class="ck">Bisa gabung grup WhatsApp khusus Pro</li></ul>
@@ -2956,8 +2959,11 @@ function dlTxt(){const d=Math.ceil((PROMO_END-Date.now())/864e5);return d<=1?"Ha
 const is12=()=>{const n=Date.now();return n>=Date.parse("2026-12-12T00:00:00+07:00")&&n<Date.parse("2026-12-13T00:00:00+07:00")};
 const prE=$("#vPromo");
 let nyT=0;function promoClose(){prE.hidden=true;clearInterval(nyT)}
+/* hari terakhir sebuah tahap harga: judul, tombol, dan daftar manfaat dipersingkat */
+function nyLast(){const a=PROMO.price.split(" /")[0].replace(" ","");prE.classList.add("onLast");$("#nyE").textContent="HARI TERAKHIR";$("#nyT1").textContent="Harga Pro";$("#nyPct").textContent=a;prE.querySelector(".badge").textContent="Tutup malam ini, 23.59 WIB";$("#prLeft").textContent="Besok, "+PCUR.next+", harga jadi "+PROMO_NEXT.replace(" ","")+".";$("#prGo").textContent="Ambil "+a+(user||!CONTACT_URL?" sekarang":" lewat WhatsApp")}
 function nyTick(){const t=Math.max(0,PROMO_END-Date.now()),z=n=>String(n).padStart(2,"0");$("#cdD").textContent=Math.floor(t/864e5);$("#cdH").textContent=z(Math.floor(t/36e5)%24);$("#cdM").textContent=z(Math.floor(t/6e4)%60);$("#cdS").textContent=z(Math.floor(t/1e3)%60);
-$("#nyL").textContent=t<864e5?"Hari terakhir! Mulai "+PCUR.next+" harga jadi "+PROMO_NEXT+".":"lagi sebelum harga naik jadi "+PROMO_NEXT+", "+PCUR.next;if(!t)clearInterval(nyT)}
+if(t<=864e5&&prE.classList.contains("onNY")&&!prE.classList.contains("onLast"))nyLast();
+ $("#nyL").textContent=t<=864e5?"Besok harga jadi "+PROMO_NEXT.replace(" ",""):"lagi sebelum harga naik jadi "+PROMO_NEXT+", "+PCUR.next;if(!t)clearInterval(nyT)}
 function promoShow(){const d12=is12(),pk=d12?"ar-pr-1212":"ar-pr";try{if(sessionStorage.getItem(pk))return;sessionStorage.setItem(pk,"1")}catch(e){}
 if(!PROMO.on||view==="login"||view==="reset"||view==="admin"||plan().t==="pro"||isAdmin())return;
 $("#prT").textContent=PROMO.unl?"Promo Pro cuma "+PROMO.price.split(" /")[0]:PROMO.quota+" pembeli pertama, Pro cuma "+PROMO.price.split(" /")[0];
@@ -2965,7 +2971,7 @@ const dl=PROMO.unl&&isDl();if(dl)$("#prT").textContent="Promo akhir tahun, Pro c
 prE.querySelector(".badge").textContent=dl?"Sampai "+PCUR.last:PROMO.unl?"Harga promo":"Promo terbatas";prE.querySelector(".pbar").hidden=PROMO.unl;$("#prLeft").hidden=PROMO.unl&&!dl;if(dl)$("#prLeft").textContent=dlTxt();
 const ny=dl&&!d12;prE.classList.toggle("onNY",ny);$("#prNY").hidden=!ny;
 if(ny){const rp=s=>+s.replace(/\D/g,""),a=rp(PROMO.price.split(" /")[0]),bs=rp(PROMO.base);$("#nyPct").textContent=Math.round((bs-a)/bs*100)+"%";$("#nyH").textContent="Hemat Rp "+(bs-a).toLocaleString("id-ID");$("#prT").textContent="Pro seumur hidup, bayar sekali saja";$("#prLeft").textContent="Harga "+PROMO.price.split(" /")[0]+" hanya sampai "+PCUR.last+".";nyTick();clearInterval(nyT);nyT=setInterval(nyTick,1000)}
-prE.classList.toggle("on12",d12);$("#pr12").hidden=!d12;$("#prGo").textContent=d12?"Ambil promo 12.12":ny?"Ambil "+PROMO.price.split(" /")[0]+" sebelum naik":"Ambil promo sekarang";
+prE.classList.toggle("on12",d12);$("#pr12").hidden=!d12;$("#prGo").textContent=d12?"Ambil promo 12.12":ny?"Ambil "+PROMO.price.split(" /")[0]+" sebelum naik":"Ambil promo sekarang";if(ny&&PROMO_END-Date.now()<=864e5)nyLast();
 if(d12){const rp=s=>+s.replace(/\D/g,""),a=PROMO.price.split(" /")[0];$("#prT").textContent="Pro seumur hidup";$("#pr12H").textContent="Hemat Rp "+(rp(PROMO.base)-rp(a)).toLocaleString("id-ID")}
 $("#prOld").textContent=PROMO.base;$("#prNow").textContent=PROMO.price.split(" /")[0];
 if(!PROMO.unl){$("#prLeft").textContent="Sisa "+PROMO.left+" dari "+PROMO.quota+" slot";
