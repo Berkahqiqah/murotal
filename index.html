@@ -272,6 +272,10 @@ button.tag{background:var(--glass);font:inherit;font-size:12px;font-weight:800}
 #vPromo.onNY #prLeft{color:var(--mut);font-weight:600;font-size:13px}
 #vPromo.onNY h2{font-size:19px;margin:0 0 2px}#vPromo.onNY .pr{white-space:nowrap;font-size:28px;margin-bottom:10px}#vPromo.onNY ul{gap:6px;font-size:13.5px;margin-bottom:12px}#vPromo.onNY ul li:first-child{display:none}
 @media(max-width:420px){.dny{padding:26px 16px 18px}.dny>b span{font-size:66px}.dny .cd p{min-width:54px}.dny .cd p b{font-size:22px}}
+#vPromo.onNY .pr{display:none}.nyc{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin:10px 0 12px}
+.nyc p{margin:0;padding:9px 8px;border-radius:14px;text-align:center;border:1px solid var(--line)}.nyc small{display:block;font-size:12px;font-weight:700;color:var(--mut)}.nyc b{display:block;font-size:20px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.nyc p:first-child{border:2px solid #ffb938;background:rgba(255,185,56,.14)}.nyc p:last-child b{color:var(--mut)}.nyc>span{font-size:18px;font-weight:800;color:var(--mut)}
+#vPromo.onNY .dny>b span{font-size:64px;white-space:nowrap}
 #vPromo.onLast .cd p:first-child,#vPromo.onLast ul li:nth-child(n+6){display:none}
 #vPromo.onLast .dny>b span{font-size:66px}
 #vPromo.onNY .mb{max-height:calc(100dvh - 36px);overflow-y:auto}
@@ -285,14 +289,13 @@ button.tag{background:var(--glass);font:inherit;font-size:12px;font-weight:800}
 #vPromo.onNY .dny{margin:-18px -16px 12px;padding:18px 12px 14px}
 #vPromo.onNY .dny em{font-size:10.5px;padding:3px 10px;margin-bottom:4px}
 #vPromo.onNY .dny>b{font-size:15px;display:flex;align-items:baseline;justify-content:center;gap:8px}
-#vPromo.onNY .dny>b span{display:inline;font-size:46px}
+#vPromo.onNY .dny>b{flex-direction:column;align-items:center;gap:0}#vPromo.onNY .dny>b span{display:block;font-size:50px}.nyc{margin:8px 0 10px}.nyc p{padding:7px 4px}.nyc b{font-size:18px}
 #vPromo.onNY .dny .cd{gap:6px;margin-top:8px}
 #vPromo.onNY .dny .cd p{min-width:46px;padding:4px 2px 3px;border-radius:10px}
 #vPromo.onNY .dny .cd p b{font-size:18px}
-#vPromo.onLast .dny>b{gap:6px;white-space:nowrap}#vPromo.onLast .dny>b span{font-size:40px}
 #vPromo.onNY .dny .cd p small{font-size:9px}
 #vPromo.onNY .dny .cdl{margin-top:7px;font-size:11.5px}
-#vPromo.onNY .dny>i,#vPromo.onNY .ctr{display:none}
+#vPromo.onNY .dny>i,#vPromo.onLast .ctr{display:none}#vPromo.onNY .ctr{margin-bottom:8px}
 #vPromo.onNY h2{font-size:16px}
 #vPromo.onNY .pr{font-size:25px;margin-bottom:8px}
 #vPromo.onNY ul{font-size:13px;gap:3px;margin-bottom:12px}
@@ -1303,6 +1306,7 @@ body.fvon{overflow:hidden}
 <div class="dny" id="prNY" hidden><u style="left:5%;animation-delay:-0s"></u><u style="left:15%;animation-delay:-2.3s"></u><u style="left:26%;animation-delay:-1.2s"></u><u style="left:37%;animation-delay:-3.1s"></u><u style="left:63%;animation-delay:-.5s"></u><u style="left:74%;animation-delay:-2.6s"></u><u style="left:85%;animation-delay:-1.7s"></u><u style="left:95%;animation-delay:-3.6s"></u><s style="left:14%;top:26%"></s><s style="left:84%;top:20%"></s><s style="left:76%;top:62%"></s><em id="nyE">PROMO AKHIR TAHUN</em><b><i id="nyT1" style="all:unset">Pro diskon</i><span id="nyPct">49%</span></b><div class="cd" aria-live="off"><p><b id="cdD">0</b><small>HARI</small></p><p><b id="cdH">00</b><small>JAM</small></p><p><b id="cdM">00</b><small>MENIT</small></p><p><b id="cdS">00</b><small>DETIK</small></p></div><p class="cdl" id="nyL">lagi sebelum harga naik</p><i id="nyH"></i></div>
 <span class="badge">Promo terbatas</span><h2 id="prT">Promo pembeli pertama</h2>
 <div class="pr"><s id="prOld" style="font-size:18px;color:var(--mut);font-weight:600"></s> <span id="prNow"></span> <small>/ sekali bayar</small></div>
+<div class="nyc" id="nyC" hidden><p><small id="nyC1"></small><b id="nyP1"></b></p><span aria-hidden="true">&rarr;</span><p><small id="nyC2"></small><b id="nyP2"></b></p></div>
 <ul><li class="ck">Pro seumur hidup, bayar sekali (selama website ini tersedia)</li><li class="ck">Video dan ayat tanpa batas</li><li class="ck">Tanpa watermark</li><li class="ck">21 latar motion, 18 template, 100+ foto latar, dan karakter</li><li class="ck">Unggah latar, logo, dan video murotal sendiri</li><li class="ck">Simpan ayat jadi gambar, latar warna polos, dan akun media sosial</li><li class="ck">Bisa gabung grup WhatsApp khusus Pro</li></ul>
 <div class="pbar"><i id="prBar" style="width:100%"></i></div>
 <p class="ctr"><b id="prLeft"></b></p>
@@ -2776,7 +2780,7 @@ $("#payNote").textContent=WA_NUMBER?"":"Nomor WhatsApp admin belum diisi (WA_NUM
 function closePro(){$("#vPay").hidden=true;qrStop()}
 /* QRIS: invoice dibuat server (api/qris.js). Setelah lunas, Pro aktif otomatis lewat webhook atau saat status diperiksa di sini. */
 let QON=false,POPCO=false,qrInv=null,qrTm=0;/* POPCO: tombol popup pengunjung baru ke /checkout, diatur di Panel Admin */
-fetch("/api/qris").then(r=>r.json()).then(j=>{QON=!!j.on;POPCO=QON&&j.popup==="checkout";if(!$("#vPromo").hidden&&$("#vPromo").classList.contains("onLast"))nyLast();if(!$("#vPay").hidden)qrUI()}).catch(()=>{});
+fetch("/api/qris").then(r=>r.json()).then(j=>{QON=!!j.on;POPCO=QON&&j.popup==="checkout";if(!$("#vPromo").hidden&&$("#vPromo").classList.contains("onNY"))nyCmp();if(!$("#vPromo").hidden&&$("#vPromo").classList.contains("onLast"))nyLast();if(!$("#vPay").hidden)qrUI()}).catch(()=>{});
 function qrUI(){const on=QON&&!!sb&&!!user;$("#qrW").hidden=!on;$("#payOl").hidden=on;$("#payWa").className=on?"ghost":"cta";$("#payWa").textContent=on?"Beli lewat WhatsApp":"Beli lewat WhatsApp";if(!on)qrStop()}
 function qrStop(){clearTimeout(qrTm);qrTm=0}
 async function qrApi(body){let t=tok;try{const r=await sb.auth.getSession();if(r.data.session)t=r.data.session.access_token}catch(e){}
@@ -2972,7 +2976,8 @@ const is12=()=>{const n=Date.now();return n>=Date.parse("2026-12-12T00:00:00+07:
 const prE=$("#vPromo");
 let nyT=0;function promoClose(){prE.hidden=true;clearInterval(nyT)}
 /* hari terakhir sebuah tahap harga: judul, tombol, dan daftar manfaat dipersingkat */
-function nyLast(){const a=PROMO.price.split(" /")[0].replace(" ","");prE.classList.add("onLast");$("#nyE").textContent="HARI TERAKHIR";$("#nyT1").textContent="Harga Pro";$("#nyPct").textContent=a;prE.querySelector(".badge").textContent="Tutup malam ini, 23.59 WIB";$("#prLeft").textContent="Besok, "+PCUR.next+", harga jadi "+PROMO_NEXT.replace(" ","")+".";$("#prGo").textContent="Ambil "+a+(user||POPCO||!CONTACT_URL?" sekarang":" lewat WhatsApp")}
+function nyCmp(){const l=PROMO_END-Date.now()<=864e5,f=s=>s.replace(" ","");$("#nyC1").textContent=l?"Hari ini":"Sekarang";$("#nyP1").textContent=f(PROMO.price.split(" /")[0]);$("#nyC2").textContent=l?"Mulai besok":"Mulai "+PCUR.next.replace(" 2027","").replace(/^\w+, /,"");$("#nyP2").textContent=f(PROMO_NEXT);if(!l)$("#prLeft").textContent=(user||POPCO)&&QON?"Bayar pakai QRIS, akun langsung jadi Pro.":"Sekali bayar, tanpa langganan."}
+function nyLast(){nyCmp();const a=PROMO.price.split(" /")[0].replace(" ","");prE.classList.add("onLast");$("#nyE").textContent="HARI TERAKHIR";$("#nyT1").textContent="Harga Pro";$("#nyPct").textContent=a;prE.querySelector(".badge").textContent="Tutup malam ini, 23.59 WIB";$("#prLeft").textContent="Besok, "+PCUR.next+", harga jadi "+PROMO_NEXT.replace(" ","")+".";$("#prGo").textContent="Ambil "+a+(user||POPCO||!CONTACT_URL?" sekarang":" lewat WhatsApp")}
 function nyTick(){const t=Math.max(0,PROMO_END-Date.now()),z=n=>String(n).padStart(2,"0");$("#cdD").textContent=Math.floor(t/864e5);$("#cdH").textContent=z(Math.floor(t/36e5)%24);$("#cdM").textContent=z(Math.floor(t/6e4)%60);$("#cdS").textContent=z(Math.floor(t/1e3)%60);
 if(t<=864e5&&prE.classList.contains("onNY")&&!prE.classList.contains("onLast"))nyLast();
  $("#nyL").textContent=t<=864e5?"Besok harga jadi "+PROMO_NEXT.replace(" ",""):"lagi sebelum harga naik jadi "+PROMO_NEXT+", "+PCUR.next;if(!t)clearInterval(nyT)}
@@ -2981,8 +2986,8 @@ if(!PROMO.on||view==="login"||view==="reset"||view==="admin"||plan().t==="pro"||
 $("#prT").textContent=PROMO.unl?"Promo Pro cuma "+PROMO.price.split(" /")[0]:PROMO.quota+" pembeli pertama, Pro cuma "+PROMO.price.split(" /")[0];
 const dl=PROMO.unl&&isDl();if(dl)$("#prT").textContent="Promo akhir tahun, Pro cuma "+PROMO.price.split(" /")[0].replace(" ","\u00a0");
 prE.querySelector(".badge").textContent=dl?"Sampai "+PCUR.last:PROMO.unl?"Harga promo":"Promo terbatas";prE.querySelector(".pbar").hidden=PROMO.unl;$("#prLeft").hidden=PROMO.unl&&!dl;if(dl)$("#prLeft").textContent=dlTxt();
-const ny=dl&&!d12;prE.classList.toggle("onNY",ny);$("#prNY").hidden=!ny;
-if(ny){const rp=s=>+s.replace(/\D/g,""),a=rp(PROMO.price.split(" /")[0]),bs=rp(PROMO.base);$("#nyPct").textContent=Math.round((bs-a)/bs*100)+"%";$("#nyH").textContent="Hemat Rp "+(bs-a).toLocaleString("id-ID");$("#prT").textContent="Pro seumur hidup, bayar sekali saja";$("#prLeft").textContent="Harga "+PROMO.price.split(" /")[0]+" hanya sampai "+PCUR.last+".";nyTick();clearInterval(nyT);nyT=setInterval(nyTick,1000)}
+const ny=dl&&!d12;prE.classList.toggle("onNY",ny);$("#prNY").hidden=$("#nyC").hidden=!ny;
+if(ny){const rp=s=>+s.replace(/\D/g,""),a=rp(PROMO.price.split(" /")[0]),bs=rp(PROMO.base);$("#nyE").textContent="PROMO AKHIR TAHUN";$("#nyT1").textContent="Pro cuma";$("#nyPct").textContent=PROMO.price.split(" /")[0].replace(" ","");$("#nyH").textContent="Hemat Rp "+(bs-a).toLocaleString("id-ID");$("#prT").textContent="Pro seumur hidup, bayar sekali saja";nyCmp();nyTick();clearInterval(nyT);nyT=setInterval(nyTick,1000)}
 prE.classList.toggle("on12",d12);$("#pr12").hidden=!d12;$("#prGo").textContent=d12?"Ambil promo 12.12":ny?"Ambil "+PROMO.price.split(" /")[0]+" sebelum naik":"Ambil promo sekarang";if(ny&&PROMO_END-Date.now()<=864e5)nyLast();
 if(d12){const rp=s=>+s.replace(/\D/g,""),a=PROMO.price.split(" /")[0];$("#prT").textContent="Pro seumur hidup";$("#pr12H").textContent="Hemat Rp "+(rp(PROMO.base)-rp(a)).toLocaleString("id-ID")}
 $("#prOld").textContent=PROMO.base;$("#prNow").textContent=PROMO.price.split(" /")[0];
