@@ -189,7 +189,11 @@ function quick(q){let a,b=TODAY;if(q==="0")a=TODAY;else if(q==="m")a=TODAY.slice
 const sum=(a,f)=>a.reduce((t,x)=>t+(f(x)||0),0);
 /* kode di link iklan (?iklan=kode) -> [label, daftar nama iklan atau kampanye di Ads Manager] */
 const IKLAN={
- "a-sales":["Iklan A (Sales)",["Iklan A - Manual vs Ayat Reels (Sales)","Ayat Reels - Iklan A (Sales - Pendaftaran)"]],
+ "a-sales":["Iklan A (Sales)",["Iklan A - Manual vs Ayat Reels (Sales)","Iklan A35 - Manual vs Ayat Reels Rp35rb (Sales)","Ayat Reels - Iklan A (Sales - Pendaftaran)"]],
+ "a35-traffic":["Iklan A35 (Traffic)",["Iklan A35 - Manual vs Ayat Reels Rp35rb"]],
+ "k35-traffic":["Iklan K35 (Traffic)",["Iklan K35 - Kenalin Ayat Reels Rp35rb"]],
+ "r35-traffic":["Iklan R35 (Traffic)",["Iklan R35 - Rutin Bikin Murottal Rp35rb"]],
+ "m35-traffic":["Iklan M35 (Traffic)",["Iklan M35 - Masih Manual Capek Rp35rb"]],
  "a-traffic":["Iklan A (Traffic)",["Iklan A - Manual vs Ayat Reels"]],
  "b-traffic":["Iklan B (Traffic)",["Iklan B - Amal Jariyah"]],
  "c-traffic":["Iklan C (Traffic)",["Iklan C - Hasil Dulu"]],
