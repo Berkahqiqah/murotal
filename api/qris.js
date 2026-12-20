@@ -4,7 +4,9 @@
 //   QRIS_WHSEC    = signing secret webhook (whsec_...). Saat rotasi, isi QRIS_WHSEC_OLD dengan secret lama selama masa transisi.
 // Callback URL di dashboard QRIS: https://ayatreels.biz.id/api/qris-hook
 //
-// GET  /api/qris                       -> { on } apakah QRIS sudah dipasang
+// GET  /api/qris                       -> { on, popup, price, base } apakah QRIS sudah dipasang, tujuan tombol popup, harga sekarang
+// POST /api/qris {action:"checkout"}   -> halaman /checkout: buat akun (belum aktif) + invoice, tanpa login
+// POST /api/qris {action:"costatus"}   -> status invoice checkout memakai tiket; bila lunas, akun aktif, Pro, dan dapat token masuk
 // POST /api/qris {action:"create"}     -> buat / pakai ulang invoice untuk akun yang login
 // POST /api/qris {action:"status",id}  -> baca status invoice; bila lunas, Pro langsung diaktifkan
 // POST /api/qris-hook                  -> webhook invoice.paid / invoice.expired (lihat hook di bawah)
@@ -50,8 +52,97 @@ async function settle(inv) {
   if (!uid || !String(inv.ref || "").startsWith("pro-" + uid + "-")) throw new Error("Invoice bukan untuk Pro Ayat Reels.");
   const price = Number(md.price) || 0;
   if (!price || Number(inv.base_amount) !== price) throw new Error("Nominal invoice tidak cocok.");
-  const r = await core.activatePro(uid, { price, promo: md.promo || null, inv: inv.id, amount: inv.amount });
+  const r = await core.activatePro(uid, { price, promo: md.promo || null, inv: inv.id, amount: inv.amount, via: md.co ? "checkout" : "qris" });
+  if (md.co) r.email = await core.confirmBuyer(uid); // akun dari halaman checkout baru bisa dipakai masuk setelah lunas
   return Object.assign({ paid: true }, r);
+}
+
+async function makeInvoice(uid, name, extra) {
+  const { price, promo } = core.priceNow();
+  // ref tetap selama satu jam per akun dan harga, jadi membuka popup berulang memakai invoice yang sama.
+  // Invoice berlaku 2 jam, sehingga QR yang tampil selalu masih berlaku minimal 1 jam.
+  const ref = "pro-" + uid + "-" + price + "-" + Math.floor(Date.now() / HOUR);
+  const c = await qapi("/v1/invoices", { method: "POST", body: JSON.stringify({
+    amount: price, ref, description: "Ayat Reels Pro (seumur hidup)", customer_name: String(name).slice(0, 100),
+    metadata: Object.assign({ user_id: uid, price, promo }, extra || {}), expires_in: 7200, return_url: SITE + (extra && extra.co ? "checkout" : "#app")
+  }) });
+  if (c.ok) return Object.assign(view(c.j), { price });
+  const code = (c.j.error || {}).code || c.status;
+  console.error("qris create", code, (c.j.error || {}).message);
+  return { error: code === "no_slot" || code === 429 || code === "rate_limited" ? "QRIS sedang ramai. Coba lagi beberapa menit lagi, atau beli lewat WhatsApp."
+    : "QRIS sedang tidak bisa dipakai. Silakan beli lewat WhatsApp." };
+}
+
+// ---------- CHECKOUT TANPA LOGIN ----------
+// Tiket = bukti bahwa browser inilah yang mengisi formulir checkout. Dipakai memeriksa status dan masuk otomatis setelah lunas.
+const mac = s => crypto.createHmac("sha256", process.env.SUPABASE_SERVICE_ROLE_KEY || "").update("checkout-v1:" + s).digest("hex");
+const ticketFor = uid => { const p = uid + "." + (Date.now() + 24 * HOUR); return p + "." + mac(p); };
+function readTicket(t) {
+  const m = /^([0-9a-f-]{36})\.(\d{13})\.([0-9a-f]{64})$/.exec(String(t || ""));
+  if (!m || !process.env.SUPABASE_SERVICE_ROLE_KEY || Number(m[2]) < Date.now()) return null;
+  return crypto.timingSafeEqual(Buffer.from(m[3], "hex"), Buffer.from(mac(m[1] + "." + m[2]), "hex")) ? m[1] : null;
+}
+// Rem sederhana per alamat IP (per server Cloudflare). Longgar, karena satu IP operator seluler dipakai banyak orang.
+const hits = new Map();
+function tooMany(ip) {
+  const now = Date.now();
+  if (hits.size > 5000) hits.clear();
+  const a = (hits.get(ip) || []).filter(t => now - t < 6e5);
+  a.push(now); hits.set(ip, a);
+  return a.length > 30;
+}
+const cookie = (req, k) => { const m = (req.headers.cookie || "").match(new RegExp("(?:^|;\\s*)" + k + "=([^;]+)")); try { return m ? decodeURIComponent(m[1]) : ""; } catch (e) { return ""; } };
+
+async function checkout(req, out, b) {
+  if (!process.env.QRIS_WHSEC || !process.env.SUPABASE_SERVICE_ROLE_KEY) return out(503, { error: "Checkout belum dipasang. Silakan beli lewat WhatsApp." });
+  const name = String(b.name || "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 80);
+  const email = String(b.email || "").trim().toLowerCase(), pw = String(b.password || "");
+  if (name.length < 2) return out(400, { error: "Isi nama lengkapmu dulu.", field: "name" });
+  if (email.length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return out(400, { error: "Isi email yang valid dulu.", field: "email" });
+  if (pw.length < 6 || pw.length > 72) return out(400, { error: "Kata sandi 6 sampai 72 karakter.", field: "password" });
+  const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim();
+  if (tooMany(ip)) return out(429, { error: "Terlalu banyak percobaan. Tunggu 10 menit, atau beli lewat WhatsApp." });
+
+  // Penanda iklan dan affiliate, sama seperti pendaftaran biasa (lihat api/daftar.js).
+  const am = { co: true }, mx = {};
+  const src = String(b.src || "").toLowerCase(); if (/^[a-z0-9][a-z0-9_-]{1,39}$/.test(src)) am.src = src;
+  const fbp = cookie(req, "_fbp"), fbc = cookie(req, "_fbc") || (/^fb\.1\.\d+\./.test(b.fbc || "") ? String(b.fbc).slice(0, 300) : "");
+  if (fbp) mx.fbp = fbp; if (fbc) mx.fbc = fbc; if (ip) mx.ip = ip;
+  const ua = String(req.headers["user-agent"] || "").slice(0, 200); if (ua) mx.ua = ua;
+  am.mx = mx;
+  const um = { full_name: name }, ref = String(b.ref || "").toUpperCase(); if (/^[A-Z0-9]{3,20}$/.test(ref)) um.ref = ref;
+
+  const c = await core.createBuyer(email, pw, um, am);
+  if (c.error) return out(400, { error: c.error, field: /sandi/.test(c.error) ? "password" : "email" });
+  let uid = c.id;
+  if (c.exists) {
+    // Akun aktif harus masuk dulu di browser (halaman checkout mencobanya sendiri). Yang belum aktif boleh lanjut bila kata sandinya cocok.
+    if (!b.resume) return out(409, { error: "Email ini sudah terdaftar.", exists: true });
+    const r = await fetch(SB_URL + "/auth/v1/token?grant_type=password", { method: "POST", headers: { apikey: ANON, "Content-Type": "application/json" }, body: JSON.stringify({ email, password: pw }) });
+    const j = await r.json().catch(() => ({}));
+    if (j.error_code !== "email_not_confirmed") return out(409, { error: "Email ini sudah terdaftar dengan kata sandi lain.", wrong: true, field: "password" });
+    const u = await core.findByEmail(email);
+    if (!u) return out(409, { error: "Akun tidak ditemukan. Coba lagi." });
+    uid = u.id;
+  }
+  const inv = await makeInvoice(uid, name, { co: 1 });
+  if (inv.error) return out(502, { error: inv.error });
+  return out(200, Object.assign(inv, { ticket: ticketFor(uid) }));
+}
+
+async function coStatus(out, b) {
+  const uid = readTicket(b.ticket);
+  if (!uid) return out(401, { error: "Sesi checkout sudah berakhir. Isi formulirnya lagi." });
+  if (!/^inv_[\w-]+$/.test(String(b.id || ""))) return out(400, { error: "Invoice tidak valid." });
+  const g = await qapi("/v1/invoices/" + encodeURIComponent(b.id));
+  if (!g.ok) return out(502, { error: "Gagal memeriksa pembayaran. Coba lagi." });
+  const md = g.j.metadata || {};
+  if (md.user_id !== uid || !md.co) return out(404, { error: "Invoice tidak ditemukan." });
+  if (g.j.status !== "paid") return out(200, Object.assign(view(g.j), { pro: false }));
+  const s = await settle(g.j);
+  let login = null;
+  try { login = await core.loginToken(s.email); } catch (e) { console.error("checkout login", e.message); } // gagal: halaman memakai kata sandi
+  return out(200, Object.assign(view(g.j), { pro: true, login }));
 }
 
 function verifySig(header, raw) {
@@ -87,32 +178,22 @@ async function hook(req, res) {
 
 async function main(req, res) {
   const out = (c, o) => res.status(c).json(o);
-  if (req.method === "GET") return out(200, { on: !!(KEY() && process.env.QRIS_WHSEC) });
+  if (req.method === "GET") {
+    const on = !!(KEY() && process.env.QRIS_WHSEC);
+    return out(200, { on, popup: on ? await core.popupMode() : "wa", price: core.priceNow().price, base: core.PRICE_NORMAL });
+  }
   if (req.method !== "POST") return out(405, { error: "Metode tidak diizinkan." });
   if (!KEY()) return out(503, { error: "Pembayaran QRIS belum dipasang. Silakan beli lewat WhatsApp." });
+  const b = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
+  if (b.action === "checkout") return checkout(req, out, b);
+  if (b.action === "costatus") return coStatus(out, b);
   const u = await userOf(req);
   if (!u) return out(401, { error: "Masuk dulu ke akunmu untuk membayar." });
-  const b = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
 
   if (b.action === "create") {
     if (isPro(u)) return out(409, { error: "Akunmu sudah Pro.", pro: true });
-    const { price, promo } = core.priceNow();
-    // ref tetap selama satu jam per akun dan harga, jadi membuka popup berulang memakai invoice yang sama.
-    // Invoice berlaku 2 jam, sehingga QR yang tampil selalu masih berlaku minimal 1 jam.
-    const ref = "pro-" + u.id + "-" + price + "-" + Math.floor(Date.now() / HOUR);
-    const c = await qapi("/v1/invoices", { method: "POST", body: JSON.stringify({
-      amount: price, ref, description: "Ayat Reels Pro (seumur hidup)",
-      customer_name: String(u.email).split("@")[0].slice(0, 100),
-      metadata: { user_id: u.id, price, promo }, expires_in: 7200, return_url: SITE + "#app"
-    }) });
-    if (!c.ok) {
-      const code = (c.j.error || {}).code || c.status;
-      console.error("qris create", code, (c.j.error || {}).message);
-      const msg = code === "no_slot" || code === 429 || code === "rate_limited" ? "QRIS sedang ramai. Coba lagi beberapa menit lagi, atau beli lewat WhatsApp."
-        : "QRIS sedang tidak bisa dipakai. Silakan beli lewat WhatsApp.";
-      return out(502, { error: msg });
-    }
-    return out(200, Object.assign(view(c.j), { price }));
+    const inv = await makeInvoice(u.id, String(u.email).split("@")[0]);
+    return inv.error ? out(502, { error: inv.error }) : out(200, inv);
   }
 
   if (b.action === "status") {

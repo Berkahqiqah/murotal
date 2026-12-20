@@ -249,6 +249,18 @@ async function affOverview() {
   return { affiliates, commissions };
 }
 
+// ---------- TUJUAN TOMBOL POPUP PROMO ----------
+// "wa" = chat WhatsApp, "checkout" = halaman /checkout (QRIS otomatis). Disimpan di biz_docs, diubah dari Panel Admin.
+let popC = { v: "wa", t: 0 };
+async function popupMode() {
+  if (Date.now() - popC.t < 30e3) return popC.v;
+  try {
+    const r = await rest("biz_docs?select=data&key=eq.setelan");
+    if (r.ok) { const d = (await r.json())[0]; popC = { v: d && d.data && d.data.popup === "checkout" ? "checkout" : "wa", t: Date.now() }; }
+  } catch (e) { console.error("popupMode", e.message); }
+  return popC.v;
+}
+
 module.exports = async (req, res) => {
   const out = (code, obj) => res.status(code).json(obj);
   try {
@@ -268,7 +280,8 @@ module.exports = async (req, res) => {
       try { const v = await rest("rpc/visit_stats", { method: "POST", body: "{}" }); if (v.ok) vs = await v.json(); } catch (e) {}
       const rows = users.map(u => ({
         id: u.id, email: u.email, created_at: u.created_at, last_sign_in_at: u.last_sign_in_at, plan: planOf(u),
-        promo: (u.app_metadata || {}).promo === promoTag() && planOf(u) === "pro"
+        promo: (u.app_metadata || {}).promo === promoTag() && planOf(u) === "pro",
+        co: !!(u.app_metadata || {}).co, co_paid: (u.app_metadata || {}).paid_via === "checkout"
       })).sort((a, c) => new Date(c.created_at) - new Date(a.created_at));
       const cnt = k => rows.filter(u => u.plan === k).length;
       const stats = {
@@ -276,10 +289,23 @@ module.exports = async (req, res) => {
         users: rows.length, new7: rows.filter(u => Date.now() - new Date(u.created_at) < 7 * DAY).length,
         pro: cnt("pro"), trial: cnt("trial"), expired: cnt("expired"),
         pending: requests.filter(r => r.status === "pending").length,
-        promo: rows.filter(u => u.promo).length, quota: QUOTA
+        promo: rows.filter(u => u.promo).length, quota: QUOTA,
+        co: rows.filter(u => u.co || u.co_paid).length, co_paid: rows.filter(u => u.co_paid).length
       };
       const gens = await rpc("gen_daily", { days: 30 }); // null = migrasi 2026-12-08 belum dijalankan
-      return out(200, { stats, users: rows, requests, gens });
+      popC.t = 0; // admin selalu melihat nilai terbaru
+      return out(200, { stats, users: rows, requests, gens, popup: await popupMode(), qris: !!(process.env.QRIS_API_KEY && process.env.QRIS_WHSEC) });
+    }
+    if (b.action === "set_popup") {
+      if (!["wa", "checkout"].includes(b.popup)) return out(400, { error: "Pilihan tidak dikenal." });
+      if (b.popup === "checkout" && !(process.env.QRIS_API_KEY && process.env.QRIS_WHSEC)) return out(409, { error: "QRIS belum dipasang, checkout belum bisa dipakai." });
+      const w = await rest("biz_docs?on_conflict=key", {
+        method: "POST", headers: sh({ Prefer: "resolution=merge-duplicates,return=minimal" }),
+        body: JSON.stringify({ key: "setelan", data: { popup: b.popup }, updated_at: new Date().toISOString() })
+      });
+      if (!w.ok) throw new Error("Gagal menyimpan setelan (" + w.status + ").");
+      popC = { v: b.popup, t: Date.now() };
+      return out(200, { ok: true, popup: b.popup });
     }
 
     if (b.action === "approve" || b.action === "grant") {
@@ -306,7 +332,7 @@ module.exports = async (req, res) => {
       let sent = 0, fail = 0, err = "";
       for (const u of us) { const m = await metaPurchase(u, priceOf((u.app_metadata || {}).promo), u.app_metadata.pro_at); if (/terkirim/.test(m)) { sent++; await markPurchase(u); } else { fail++; err = err || m; } }
       const crypto = require("crypto"), H = s => crypto.createHash("sha256").update(String(s)).digest("hex");
-      const regs = (await listUsers()).filter(u => !(u.app_metadata || {}).reg_sent && Date.parse(u.created_at) > lim);
+      const regs = (await listUsers()).filter(u => !(u.app_metadata || {}).reg_sent && !((u.app_metadata || {}).co && planOf(u) !== "pro") && Date.parse(u.created_at) > lim);
       let rs = 0;
       for (let i = 0; i < regs.length; i += 50) {
         const part = regs.slice(i, i + 50);
@@ -459,10 +485,37 @@ module.exports.activatePro = async (uid, o) => {
   if (o.inv && am.qris_inv === o.inv) return { already: true };
   if (planOf(u) === "pro") { await setPlan(uid, { qris_inv: o.inv || null, qris_dup: true }); return { already: true, note: "sudah Pro sebelumnya" }; }
   const at = new Date().toISOString();
-  await setPlan(uid, { plan: "pro", pro_until: null, promo: o.promo || null, no_komisi: null, pro_at: at, paid_via: "qris", qris_inv: o.inv || null, paid_amount: o.amount || o.price });
+  await setPlan(uid, { plan: "pro", pro_until: null, promo: o.promo || null, no_komisi: null, pro_at: at, paid_via: o.via || "qris", qris_inv: o.inv || null, paid_amount: o.amount || o.price });
   try { await markRequests("user_id=eq." + uid + "&status=eq.pending", "approved"); } catch (e) { console.error("qris markRequests", e.message); }
   const km = await createCommission(uid, o.price);
   let mp = "";
   try { const bu = Object.assign({}, u, { app_metadata: Object.assign({}, am, { pro_at: at }) }); mp = await metaPurchase(bu, o.price, at); if (/terkirim/.test(mp)) await markPurchase(bu); } catch (e) {}
   return { ok: true, komisi: km, meta: mp };
+};
+
+// ---------- CHECKOUT TANPA LOGIN (dipakai api/qris.js) ----------
+module.exports.popupMode = popupMode;
+module.exports.PRICE_NORMAL = PRICE_NORMAL;
+// Buat akun yang emailnya belum dikonfirmasi: belum bisa dipakai masuk sampai pembayarannya lunas. Tidak ada email yang terkirim.
+module.exports.createBuyer = async (email, password, um, am) => {
+  const r = await fetch(SB_URL + "/auth/v1/admin/users", { method: "POST", headers: sh(), body: JSON.stringify({ email, password, email_confirm: false, user_metadata: um, app_metadata: am }) });
+  const j = await r.json().catch(() => ({}));
+  if (r.ok && j.id) return { id: j.id };
+  if (j.error_code === "email_exists" || /already.*(registered|exists)/i.test(j.msg || j.message || "")) return { exists: true };
+  if (j.error_code === "weak_password") return { error: "Kata sandi terlalu lemah. Pakai minimal 6 karakter." };
+  if (/email/i.test(j.error_code || "") || r.status === 422) return { error: "Email tidak bisa dipakai. Periksa lagi penulisannya." };
+  throw new Error("Gagal membuat akun (" + r.status + ").");
+};
+module.exports.findByEmail = async email => (await listUsers()).find(u => String(u.email || "").toLowerCase() === email) || null;
+module.exports.confirmBuyer = async uid => {
+  const r = await fetch(SB_URL + "/auth/v1/admin/users/" + uid, { method: "PUT", headers: sh(), body: JSON.stringify({ email_confirm: true }) });
+  if (!r.ok) throw new Error("Gagal mengaktifkan akun (" + r.status + ").");
+  return (await r.json()).email;
+};
+// Token masuk sekali pakai untuk pembeli yang baru lunas. Tidak ada email yang terkirim.
+module.exports.loginToken = async email => {
+  const r = await fetch(SB_URL + "/auth/v1/admin/generate_link", { method: "POST", headers: sh(), body: JSON.stringify({ type: "magiclink", email }) });
+  if (!r.ok) throw new Error("Gagal membuat token masuk (" + r.status + ").");
+  const j = await r.json(), p = j.properties || j;
+  return p.hashed_token ? { token_hash: p.hashed_token, type: p.verification_type || "magiclink" } : null;
 };

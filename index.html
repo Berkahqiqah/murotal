@@ -1064,6 +1064,7 @@ body.fvon{overflow:hidden}
 <div><h1>Panel Admin</h1><p class="sub">Pantau pendaftar, pengajuan Pro, dan viewers.</p></div>
 <div class="usr"><button class="ghost sm" id="adRf" type="button">Muat ulang</button><button class="ghost sm" id="adBack" type="button">Buka aplikasi</button><button class="ghost sm" id="adOut" type="button">Keluar</button></div></header>
 <div class="adst" id="adS"></div>
+<section class="panel" id="adPop" hidden><h2 style="margin:0 0 4px">Tombol popup promo</h2><p class="hint" style="margin:0 0 12px">Tujuan tombol untuk pengunjung yang belum masuk. Member yang sudah masuk tetap membayar lewat QRIS di aplikasi.</p><div class="chips" id="adPopC"><button class="chip" data-p="wa" type="button">Chat WhatsApp</button><button class="chip" data-p="checkout" type="button">Halaman checkout QRIS</button></div><p class="msg" id="adPopM" role="status"></p></section>
 <section class="panel"><div class="chips" id="adTabs"><button class="chip on" data-t="req" type="button">Pengajuan Pro</button><button class="chip" data-t="usr" type="button">Pengguna</button><button class="chip" data-t="aff" type="button">Affiliate</button><button class="chip" data-t="com" type="button">Komisi</button><button class="chip" data-t="gen" type="button">Generate harian</button></div>
 <div class="fld" style="margin:14px 0 0"><input id="adQ" type="search" placeholder="Cari email..." autocomplete="off"></div>
 <label style="display:flex;gap:10px;align-items:center;margin-top:14px;font-size:13.5px;font-weight:600;color:var(--mut)"><input type="checkbox" id="adPromo" style="width:auto;min-height:0;accent-color:var(--gold)"><span id="adPromoT">Tandai sebagai pembeli promo</span></label><label class="ckrow"><input type="checkbox" id="adFree"> Gratis / hadiah (tidak ada komisi affiliate)</label>
@@ -2768,8 +2769,8 @@ $("#payWa").hidden=!WA_NUMBER;if(WA_NUMBER)$("#payWa").setAttribute("href",CONTA
 $("#payNote").textContent=WA_NUMBER?"":"Nomor WhatsApp admin belum diisi (WA_NUMBER di index.html).";$("#payChk").hidden=!sb||!user;$("#payReq").hidden=!sb||!user;qrUI();$("#vPay").hidden=false}
 function closePro(){$("#vPay").hidden=true;qrStop()}
 /* QRIS: invoice dibuat server (api/qris.js). Setelah lunas, Pro aktif otomatis lewat webhook atau saat status diperiksa di sini. */
-let QON=false,qrInv=null,qrTm=0;
-fetch("/api/qris").then(r=>r.json()).then(j=>{QON=!!j.on;if(!$("#vPay").hidden)qrUI()}).catch(()=>{});
+let QON=false,POPCO=false,qrInv=null,qrTm=0;/* POPCO: tombol popup pengunjung baru ke /checkout, diatur di Panel Admin */
+fetch("/api/qris").then(r=>r.json()).then(j=>{QON=!!j.on;POPCO=QON&&j.popup==="checkout";if(!$("#vPromo").hidden&&$("#vPromo").classList.contains("onLast"))nyLast();if(!$("#vPay").hidden)qrUI()}).catch(()=>{});
 function qrUI(){const on=QON&&!!sb&&!!user;$("#qrW").hidden=!on;$("#payOl").hidden=on;$("#payWa").className=on?"ghost":"cta";$("#payWa").textContent=on?"Beli lewat WhatsApp":"Beli lewat WhatsApp";if(!on)qrStop()}
 function qrStop(){clearTimeout(qrTm);qrTm=0}
 async function qrApi(body){let t=tok;try{const r=await sb.auth.getSession();if(r.data.session)t=r.data.session.access_token}catch(e){}
@@ -2880,7 +2881,7 @@ h+=days.map(x=>'<div class="adr"><div class="ti" style="min-width:120px"><b>'+fm
 return h}
 const adF=n=>Number(n||0).toLocaleString("id-ID");
 const adD=s=>s?new Date(s).toLocaleString("id-ID",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}):"-";
-function adStats(s){const it=[["Total viewers",s.views],["Viewers unik",s.unique],["Viewers hari ini",s.today],["Total pendaftar",s.users],["Daftar 7 hari terakhir",s.new7],["Pro aktif",s.pro],["Trial aktif",s.trial],["Berakhir",s.expired],["Pengajuan menunggu",s.pending],["Orang generate hari ini",s.genToday],["Video hari ini",s.genVideos],[s.quota>0?"Slot promo terpakai":"Pembeli promo",s.promo==null?null:s.quota>0?s.promo+" / "+s.quota:s.promo]];
+function adStats(s){const it=[["Total viewers",s.views],["Viewers unik",s.unique],["Viewers hari ini",s.today],["Total pendaftar",s.users],["Daftar 7 hari terakhir",s.new7],["Pro aktif",s.pro],["Trial aktif",s.trial],["Berakhir",s.expired],["Pengajuan menunggu",s.pending],["Checkout: lunas / mulai",s.co==null?null:s.co_paid+" / "+s.co],["Orang generate hari ini",s.genToday],["Video hari ini",s.genVideos],[s.quota>0?"Slot promo terpakai":"Pembeli promo",s.promo==null?null:s.quota>0?s.promo+" / "+s.quota:s.promo]];
 $("#adS").innerHTML=it.map(i=>'<div class="st"><span>'+i[0]+'</span><b>'+(i[1]==null?"-":typeof i[1]==="string"?i[1]:adF(i[1]))+'</b></div>').join("")}
 const adRp=n=>"Rp"+adF(n);
 function adAffHtml(q){const rows=adA.filter(a=>!q||(a.email||"").toLowerCase().includes(q)||(a.code||"").toLowerCase().includes(q)).sort((a,b)=>(a.status==="pending"?0:1)-(b.status==="pending"?0:1));
@@ -2896,17 +2897,22 @@ h=rows.map(r=>{const st=r.status,bd=st==="pending"?'<span class="bg">Menunggu</s
 const btn=st==="pending"?'<div class="bt"><button class="cta" data-a="approve" data-u="'+esc(r.user_id)+'" data-r="'+esc(r.id)+'" data-e="'+esc(r.email)+'" type="button">Setujui</button><button class="ghost" data-a="reject" data-r="'+esc(r.id)+'" data-e="'+esc(r.email)+'" type="button">Tolak</button></div>':"";
 return '<div class="adr"><div class="ti"><b>'+esc(r.email)+'</b><small>Diajukan '+adD(r.created_at)+'</small></div>'+bd+btn+'</div>'}).join("")||'<p class="empty">Belum ada pengajuan.</p>'}
 else{const rows=adU.filter(u=>!q||(u.email||"").toLowerCase().includes(q));
-h=rows.map(u=>{const pl=u.plan,bd=pl==="pro"?'<span class="bg pro">Pro'+(u.promo?" Promo":"")+'</span>':pl==="trial"?'<span class="bg">Trial</span>':'<span class="bg no">Berakhir</span>';
+h=rows.map(u=>{const pl=u.plan,bd=pl!=="pro"&&u.co?'<span class="bg no">Checkout belum bayar</span>':pl==="pro"?'<span class="bg pro">Pro'+(u.promo?" Promo":"")+'</span>':pl==="trial"?'<span class="bg">Trial</span>':'<span class="bg no">Berakhir</span>';
 const btn=pl==="pro"?'<button class="ghost" data-a="revoke" data-u="'+esc(u.id)+'" data-e="'+esc(u.email)+'" type="button">Cabut Pro</button>':'<button class="cta" data-a="grant" data-u="'+esc(u.id)+'" data-e="'+esc(u.email)+'" type="button">Jadikan Pro</button>';
 return '<div class="adr"><div class="ti"><b>'+esc(u.email)+'</b><small>Daftar '+adD(u.created_at)+' | login terakhir '+adD(u.last_sign_in_at)+'</small></div>'+bd+'<div class="bt">'+btn+'</div></div>'}).join("")||'<p class="empty">Tidak ada pengguna.</p>'}
 box.innerHTML=h}
 async function adLoad(){const mm=$("#adM");mm.textContent="Memuat data...";mm.classList.remove("err");
-try{const j=await adApi({action:"overview"});adU=j.users||[];adR=j.requests||[];const s=j.stats||{};adG=j.gens===undefined?null:j.gens;{const td=new Date(Date.now()+7*36e5).toISOString().slice(0,10),g=(adG||[]).find(x=>x.day===td);s.genToday=adG==null?null:g?+g.users:0;s.genVideos=adG==null?null:g?+g.videos:0}adStats(s);{const pc=$("#adPromo"),full=s.quota>0&&s.promo>=s.quota;pc.checked=!full&&isDl();pc.disabled=full;$("#adPromoT").textContent=full?"Slot promo habis ("+s.promo+" / "+s.quota+")":"Tandai sebagai pembeli promo "+PCUR.price.split(" /")[0]+(s.quota>0?" (sisa "+(s.quota-s.promo)+" slot)":"")}
+try{const j=await adApi({action:"overview"});adU=j.users||[];adR=j.requests||[];const s=j.stats||{};adG=j.gens===undefined?null:j.gens;{const td=new Date(Date.now()+7*36e5).toISOString().slice(0,10),g=(adG||[]).find(x=>x.day===td);s.genToday=adG==null?null:g?+g.users:0;s.genVideos=adG==null?null:g?+g.videos:0}adStats(s);adPopShow(j.popup,j.qris);{const pc=$("#adPromo"),full=s.quota>0&&s.promo>=s.quota;pc.checked=!full&&isDl();pc.disabled=full;$("#adPromoT").textContent=full?"Slot promo habis ("+s.promo+" / "+s.quota+")":"Tandai sebagai pembeli promo "+PCUR.price.split(" /")[0]+(s.quota>0?" (sisa "+(s.quota-s.promo)+" slot)":"")}
 document.querySelector('#adTabs [data-t="req"]').textContent="Pengajuan Pro"+(s.pending?" ("+s.pending+")":"");document.querySelector('#adTabs [data-t="usr"]').textContent="Pengguna ("+adU.length+")";document.querySelector('#adTabs [data-t="gen"]').textContent="Generate harian"+(s.genToday?" ("+s.genToday+" hari ini)":"");
 try{const j2=await adApi({action:"aff_overview"});adA=j2.affiliates||[];adC=j2.commissions||[]}catch(e){adA=[];adC=[]}
 {const pn=adA.filter(a=>a.status==="pending").length;document.querySelector('#adTabs [data-t="aff"]').textContent="Affiliate"+(pn?" ("+pn+")":"");document.querySelector('#adTabs [data-t="com"]').textContent="Komisi ("+adC.length+")"}
 adRender();mm.textContent=(s.views==null?"Catatan: data viewers belum aktif, jalankan file SQL di Supabase. ":"")+"Diperbarui "+new Date().toLocaleTimeString("id-ID")}
 catch(e){mm.textContent=e.message+(/404/.test(e.message)?" (file api/admin.js belum ter-deploy)":"");mm.classList.add("err")}}
+/* tujuan tombol popup: WhatsApp atau halaman checkout */
+function adPopShow(v,on){if(!v)return;$("#adPop").hidden=false;[...$("#adPopC").children].forEach(x=>{x.classList.toggle("on",x.dataset.p===v);x.setAttribute("aria-pressed",String(x.dataset.p===v));x.disabled=x.dataset.p==="checkout"&&!on});
+$("#adPopM").textContent=!on?"QRIS belum dipasang, checkout belum bisa dipakai.":v==="checkout"?"Aktif: pengunjung baru dibawa ke halaman checkout.":"Aktif: pengunjung baru dibawa ke chat WhatsApp."}
+$("#adPopC").onclick=async e=>{const b=e.target.closest("button[data-p]");if(!b||b.classList.contains("on"))return;const all=[...$("#adPopC").children];all.forEach(x=>x.disabled=true);$("#adPopM").textContent="Menyimpan...";
+try{const j=await adApi({action:"set_popup",popup:b.dataset.p});adPopShow(j.popup,true);toast("Tombol popup diubah. Berlaku untuk pengunjung baru dalam 1 menit.")}catch(x){all.forEach(y=>y.disabled=false);$("#adPopM").textContent=x.message;toast(x.message,1)}};
 $("#adTabs").onclick=e=>{const b=e.target.closest("button[data-t]");if(!b)return;adT=b.dataset.t;[...$("#adTabs").children].forEach(x=>x.classList.toggle("on",x===b));adRender()};
 $("#adQ").addEventListener("input",adRender);
 $("#adRf").onclick=adLoad;$("#adBack").onclick=()=>{location.hash="#app"};$("#adOut").onclick=()=>$("#out").click();
@@ -2960,7 +2966,7 @@ const is12=()=>{const n=Date.now();return n>=Date.parse("2026-12-12T00:00:00+07:
 const prE=$("#vPromo");
 let nyT=0;function promoClose(){prE.hidden=true;clearInterval(nyT)}
 /* hari terakhir sebuah tahap harga: judul, tombol, dan daftar manfaat dipersingkat */
-function nyLast(){const a=PROMO.price.split(" /")[0].replace(" ","");prE.classList.add("onLast");$("#nyE").textContent="HARI TERAKHIR";$("#nyT1").textContent="Harga Pro";$("#nyPct").textContent=a;prE.querySelector(".badge").textContent="Tutup malam ini, 23.59 WIB";$("#prLeft").textContent="Besok, "+PCUR.next+", harga jadi "+PROMO_NEXT.replace(" ","")+".";$("#prGo").textContent="Ambil "+a+(user||!CONTACT_URL?" sekarang":" lewat WhatsApp")}
+function nyLast(){const a=PROMO.price.split(" /")[0].replace(" ","");prE.classList.add("onLast");$("#nyE").textContent="HARI TERAKHIR";$("#nyT1").textContent="Harga Pro";$("#nyPct").textContent=a;prE.querySelector(".badge").textContent="Tutup malam ini, 23.59 WIB";$("#prLeft").textContent="Besok, "+PCUR.next+", harga jadi "+PROMO_NEXT.replace(" ","")+".";$("#prGo").textContent="Ambil "+a+(user||POPCO||!CONTACT_URL?" sekarang":" lewat WhatsApp")}
 function nyTick(){const t=Math.max(0,PROMO_END-Date.now()),z=n=>String(n).padStart(2,"0");$("#cdD").textContent=Math.floor(t/864e5);$("#cdH").textContent=z(Math.floor(t/36e5)%24);$("#cdM").textContent=z(Math.floor(t/6e4)%60);$("#cdS").textContent=z(Math.floor(t/1e3)%60);
 if(t<=864e5&&prE.classList.contains("onNY")&&!prE.classList.contains("onLast"))nyLast();
  $("#nyL").textContent=t<=864e5?"Besok harga jadi "+PROMO_NEXT.replace(" ",""):"lagi sebelum harga naik jadi "+PROMO_NEXT+", "+PCUR.next;if(!t)clearInterval(nyT)}
@@ -2979,6 +2985,7 @@ $("#prBar").style.width=Math.max(4,Math.round(PROMO.left/PROMO.quota*100))+"%"}p
 $("#prX").onclick=$("#prLater").onclick=promoClose;prE.onclick=e=>{if(e.target===prE)promoClose()};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!prE.hidden)promoClose()});
 $("#prGo").onclick=()=>{promoClose();if(user){openPro();return}
+if(POPCO){location.href="/checkout";return}
 if(CONTACT_URL)window.open(CONTACT_URL+"?text="+encodeURIComponent("Bismillah Admin Ayat Reels, saya mau ambil promo "+(is12()?"12.12 ":PROMO.unl?(isDl()?"akhir tahun ":""):PROMO.quota+" pembeli pertama ")+"Pro ("+PROMO.price+"). Mohon info cara pembayarannya."),"_blank","noopener");else location.hash="#daftar"};
 function promoWait(){if(view==="app"){setTimeout(promoShow,1500);return}
 const f=()=>{if(view==="land"&&scrollY>innerHeight*1.6){removeEventListener("scroll",f);promoShow()}};addEventListener("scroll",f,{passive:true})}

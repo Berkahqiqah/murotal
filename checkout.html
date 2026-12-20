@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0a08">
+<meta name="robots" content="noindex">
+<title>Checkout Ayat Reels Pro</title>
+<meta name="description" content="Bayar Ayat Reels Pro dengan QRIS. Akun langsung aktif setelah pembayaran diterima.">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon.png">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("ar-theme3")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
+<script>/* Meta Pixel "Murotal One", sama dengan index.html */
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,"script","https://connect.facebook.net/en_US/fbevents.js");
+fbq("init","1192152533160008");fbq("track","PageView");
+function px(ev,d){try{if(window.fbq)fbq("track",ev,d||{})}catch(e){}}</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+:root{--bg:#0b0a08;--card:#15120c;--ink:#f6f0e2;--mut:#b3a991;--line:rgba(232,196,110,.2);--inp:#0e0c08;--gold:#e2b552;--goldtxt:#ebc672;--sel:rgba(226,181,82,.1);--err:#ff9a86;--ok:#7fd6a0;color-scheme:dark}
+:root[data-theme="light"]{--bg:#faf7f0;--card:#fff;--ink:#17140e;--mut:#6b6352;--line:rgba(70,52,12,.18);--inp:#fff;--gold:#d4a23a;--goldtxt:#85590c;--sel:#fff6df;--err:#b3261e;--ok:#1c7a43;color-scheme:light}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:500px;margin:0 auto;padding:22px 16px calc(40px + env(safe-area-inset-bottom))}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;color:inherit;text-decoration:none;margin-bottom:18px}
+.logo{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(135deg,#ffe3a0,#d09b32)}.logo svg{width:21px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px 18px}
+h1{font-size:25px;line-height:1.2;margin:0 0 6px;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:16px;margin:24px 0 10px}
+p{margin:0}.mut{color:var(--mut);font-size:14px}
+.pr{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:14px 0 2px}.pr b{font-size:34px;line-height:1.1;color:var(--goldtxt);letter-spacing:-.02em}.pr s{color:var(--mut)}
+ul{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:6px;font-size:14.5px}ul li{padding-left:24px;position:relative}ul li:before{content:"";position:absolute;left:3px;top:.42em;width:11px;height:6px;border:solid var(--gold);border-width:0 0 2px 2px;transform:rotate(-45deg)}
+label{display:block;font-weight:700;font-size:14px;margin:14px 0 6px}
+input{width:100%;min-height:50px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--inp);color:var(--ink);font:inherit}
+input[aria-invalid="true"]{border-color:var(--err)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.pw{position:relative}.pw input{padding-right:104px}.pw button{position:absolute;right:4px;top:4px;height:42px;padding:0 12px;border:0;background:none;color:var(--goldtxt);font-family:inherit;font-weight:700;font-size:13px;cursor:pointer}
+.met{display:flex;align-items:center;gap:12px;border:2px solid var(--gold);background:var(--sel);border-radius:14px;padding:13px 14px}
+.met i{width:20px;height:20px;border-radius:50%;border:6px solid var(--gold);flex:none}.met b{display:block}.met span{font-size:13px;color:var(--mut)}
+.qr{margin-left:auto;background:#fff;color:#111;font-weight:900;border-radius:7px;padding:4px 8px;font-size:13px;letter-spacing:.04em;flex:none}
+.ord{border-top:1px solid var(--line);margin-top:4px;padding-top:12px;font-size:15px}.ord div{display:flex;justify-content:space-between;gap:14px;padding:4px 0}.ord .t{font-weight:800;border-top:1px solid var(--line);margin-top:8px;padding-top:12px}.ord b,.ord div>span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.cta,.ghost{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;border-radius:14px;font-family:inherit;font-weight:800;font-size:16.5px;line-height:1.25;padding:12px 16px;cursor:pointer;text-decoration:none;text-align:center;margin-top:16px}
+.cta{border:0;background:linear-gradient(135deg,#ffe3a0,#dba740);color:#2a1a02}.cta:disabled{opacity:.65;cursor:progress}
+.ghost{border:1px solid var(--line);background:none;color:var(--ink);font-size:15px;min-height:48px;margin-top:10px}
+.msg{font-size:14.5px;margin-top:12px;min-height:1.5em}.msg.err{color:var(--err);font-weight:600}.msg a{color:inherit}
+.fine{font-size:13px;color:var(--mut);margin-top:12px;text-align:center}.fine a{color:var(--goldtxt)}
+.who{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:18px;font-size:14.5px;overflow-wrap:anywhere}
+.qrb{background:#fff;color:#16140f;border-radius:18px;padding:18px;text-align:center;margin-top:16px}.qrb img{display:block;width:100%;max-width:290px;aspect-ratio:1;margin:0 auto}.qrb small{display:block;margin-top:10px;font-size:14px}.qrb b{font-size:30px;line-height:1.2;letter-spacing:.01em}
+ol{margin:16px 0 0;padding-left:20px;font-size:14.5px;display:grid;gap:6px}
+.wait{display:flex;align-items:center;gap:10px;margin-top:16px;font-weight:700;font-size:15px}.wait i{width:18px;height:18px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--gold);animation:r 1s linear infinite;flex:none}@keyframes r{to{transform:rotate(1turn)}}
+.okc{width:64px;height:64px;border-radius:50%;background:var(--ok);display:grid;place-items:center;margin:4px 0 14px}.okc svg{width:34px}
+@media(prefers-reduced-motion:reduce){.wait i{animation-duration:4s}}
+</style></head><body><main>
+<a class="brand" href="/"><span class="logo"><svg viewBox="0 0 24 24" fill="#2a1405" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg></span>Ayat Reels</a>
+
+<section class="card" id="sForm">
+<h1>Ayat Reels Pro</h1><p class="mut">Bayar sekali, dipakai seumur hidup (selama website ini tersedia).</p>
+<div class="pr"><s id="pOld" hidden></s><b id="pNow">&nbsp;</b></div>
+<ul><li>Video dan ayat tanpa batas, tanpa watermark</li><li>Semua latar, template, dan karakter</li><li>Bisa gabung grup WhatsApp khusus Pro</li></ul>
+<form id="f" novalidate>
+<div class="who" id="who" hidden>Pro akan aktif di akun <b id="whoE"></b></div>
+<div id="flds"><h2>Data akun</h2>
+<label for="nm" style="margin-top:0">Nama lengkap</label><input id="nm" name="name" autocomplete="name" maxlength="80">
+<label for="em">Email</label><input id="em" name="email" type="email" inputmode="email" autocomplete="username" maxlength="200">
+<label for="pw">Buat kata sandi</label><div class="pw"><input id="pw" name="password" type="password" autocomplete="new-password" maxlength="72" aria-describedby="pwh"><button type="button" id="eye">Tampilkan</button></div>
+<p class="mut" id="pwh" style="margin-top:6px">Minimal 6 karakter. Dipakai untuk masuk ke Ayat Reels.</p></div>
+<h2>Metode pembayaran</h2>
+<div class="met"><i aria-hidden="true"></i><div><b>QRIS</b><span>GoPay, OVO, DANA, ShopeePay, dan semua m-banking</span></div><em class="qr" style="font-style:normal" aria-hidden="true">QRIS</em></div>
+<h2>Rincian pesanan</h2>
+<div class="ord"><div><span>Ayat Reels Pro, seumur hidup</span><span id="o1">&nbsp;</span></div><div class="t"><span>Total</span><b id="o2">&nbsp;</b></div></div>
+<button class="cta" id="go" type="submit">Bayar dengan QRIS</button>
+<p class="msg" id="m" role="alert"></p>
+</form>
+<p class="fine">Dengan membayar, kamu menyetujui <a href="/ketentuan.html" target="_blank">Syarat</a> dan <a href="/privasi.html" target="_blank">Kebijakan Privasi</a>.</p>
+</section>
+
+<section class="card" id="sPay" hidden>
+<h1>Scan untuk membayar</h1><p class="mut">Pro untuk <b id="payE"></b> aktif sendiri setelah pembayaran diterima.</p>
+<div class="qrb"><img id="qi" alt="Kode QRIS pembayaran Ayat Reels Pro"><small>Bayar tepat</small><b id="amt"></b></div>
+<div class="wait" role="status"><i aria-hidden="true"></i><span id="wt">Menunggu pembayaran</span></div>
+<ol><li>Dari HP ini: simpan gambar QR, lalu di aplikasi e-wallet atau m-banking pilih scan QRIS dari galeri.</li><li>Nominalnya harus persis sampai 3 angka terakhir supaya dikenali otomatis.</li><li>Kembali ke halaman ini. Kamu langsung masuk sebagai member Pro.</li></ol>
+<button class="cta" id="sv" type="button">Simpan gambar QR</button>
+<button class="ghost" id="ck" type="button">Saya sudah bayar, cek sekarang</button>
+<p class="msg" id="m2" role="status"></p>
+<p class="fine">QR berlaku sampai pukul <span id="ex"></span>. <a href="#" id="re">Ganti data atau buat QR baru</a></p>
+</section>
+
+<section class="card" id="sOk" hidden>
+<div class="okc"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+<h1 id="okT">Pembayaran diterima. Pro aktif!</h1><p class="mut" id="okS">Membuka aplikasi...</p>
+<a class="cta" id="okG" href="/#app">Buka Ayat Reels</a>
+</section>
+<p class="fine">Ada kendala? <a id="wa" href="#" target="_blank" rel="noopener">Chat admin di WhatsApp</a></p>
+</main>
+<script src="/js/supabase.js?v=2"></script>
+<script>(function(){"use strict";
+const $=q=>document.querySelector(q),WA="https://wa.me/6282321614708",KEY="ar-co",DAY=864e5;
+const sb=window.supabase?window.supabase.createClient("https://amktgzdvkuiachxwrcsi.supabase.co","sb_publishable_dzsT6aE7JIY3-C9nR71Ldw_sbhjhnMD"):null;
+const ls={get(k){try{return localStorage.getItem(k)||""}catch(e){return""}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+const rp=n=>"Rp"+Number(n).toLocaleString("id-ID");
+let ses=null,inv=null,ticket="",pw="",mail="",price=0,tm=0,busy=false,done=false;
+/* tangkap ?iklan=, fbclid, dan ?ref= bila iklan langsung menuju halaman ini (aturan sama dengan index.html) */
+const Q=new URLSearchParams(location.search);
+const src=()=>{try{const o=JSON.parse(ls.get("ar-src")||"null");return o&&o.c&&Date.now()-o.t<7*DAY?o.c:""}catch(e){return""}};
+{const c=(Q.get("iklan")||"").toLowerCase(),ok=/^[a-z0-9][a-z0-9_-]{1,39}$/.test(c);if(ok||(Q.get("fbclid")&&!src()))ls.set("ar-src",JSON.stringify({c:ok?c:"fb",t:Date.now()}));
+const r=(Q.get("ref")||"").toUpperCase();if(/^[A-Z0-9]{3,20}$/.test(r)){if(ls.get("ar-ref")!==r||!ls.get("ar-ref-at"))ls.set("ar-ref-at",String(Date.now()));ls.set("ar-ref",r)}}
+const ref=()=>{const at=+ls.get("ar-ref-at");return at&&Date.now()-at<30*DAY?ls.get("ar-ref"):""};
+
+function show(id){["sForm","sPay","sOk"].forEach(x=>$("#"+x).hidden=x!==id);scrollTo(0,0)}
+function msg(t,err,html){const e=$("#m");e.classList.toggle("err",!!err);if(html)e.innerHTML=html;else e.textContent=t||""}
+function wa(){$("#wa").href=WA+"?text="+encodeURIComponent("Bismillah Admin, saya mau beli Ayat Reels Pro"+(price?" ("+rp(price)+")":"")+" dan butuh bantuan di halaman checkout."+(mail?" Email saya: "+mail:""))}
+function setPrice(p,base){price=p;$("#pNow").textContent=$("#o1").textContent=$("#o2").textContent=rp(p);$("#pOld").hidden=!(base>p);if(base>p)$("#pOld").textContent=rp(base);$("#go").textContent="Bayar "+rp(p)+" dengan QRIS";wa()}
+async function api(body,auth){const h={"Content-Type":"application/json"};if(auth){const r=await sb.auth.getSession();if(r.data.session)h.Authorization="Bearer "+r.data.session.access_token}
+let r;try{r=await fetch("/api/qris",{method:"POST",headers:h,body:JSON.stringify(body)})}catch(e){throw Object.assign(new Error("Koneksi terputus. Periksa internet, lalu coba lagi."),{j:{}})}
+let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw Object.assign(new Error(j.error||"Server membalas "+r.status+". Coba lagi."),{j});return j}
+
+function member(s){ses=s||null;$("#flds").hidden=!!ses;$("#who").hidden=!ses;if(ses){mail=ses.user.email;$("#whoE").textContent=mail;wa()}}
+const isPro=u=>((u||{}).app_metadata||{}).plan==="pro";
+function already(){done=true;ls.set(KEY,null);$("#okT").textContent="Akunmu sudah Pro";$("#okS").textContent="Tidak perlu membayar lagi.";show("sOk")}
+
+function pay(j){inv=j;if(j.ticket)ticket=j.ticket;if(ticket)ls.set(KEY,JSON.stringify({id:j.id,ticket,mail,t:Date.now()}));
+$("#qi").src=j.qr_svg_url||"";$("#amt").textContent=rp(j.amount);$("#payE").textContent=mail;$("#ex").textContent=new Date(j.expires_at).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"});$("#m2").textContent="";show("sPay");next(4000)}
+function next(ms){clearTimeout(tm);if(!done&&inv)tm=setTimeout(check,ms)}
+async function check(man){if(busy||done||!inv)return;busy=true;clearTimeout(tm);
+try{const j=await api(ticket?{action:"costatus",id:inv.id,ticket}:{action:"status",id:inv.id},!ticket);
+if(j.pro){await finish(j.login);return}
+if(j.status!=="pending"){inv=null;ls.set(KEY,null);show("sForm");msg("QR sebelumnya sudah tidak berlaku. Tekan tombol bayar untuk membuat QR baru.",1);return}
+if(man)$("#m2").textContent="Pembayaran belum masuk. Biasanya perlu beberapa detik setelah kamu bayar."}
+catch(e){if(man)$("#m2").textContent=e.message;if(/Sesi checkout/.test(e.message)){inv=null;ls.set(KEY,null);show("sForm");msg(e.message,1);return}}
+finally{busy=false;next(document.hidden?15000:4000)}}
+
+/* lunas: masuk otomatis dengan token sekali pakai; cadangannya kata sandi yang tadi diketik */
+async function finish(login){done=true;clearTimeout(tm);ls.set(KEY,null);show("sOk");let ok=false;
+try{if(!ticket){const r=await sb.auth.refreshSession();ok=!r.error&&!!r.data.session}
+else{if(login){const r=await sb.auth.verifyOtp(login);ok=!r.error&&!!(r.data&&r.data.session)}
+if(!ok&&pw){const r=await sb.auth.signInWithPassword({email:mail,password:pw});ok=!r.error}}}catch(e){}
+pw="";if(ok){setTimeout(()=>{location.href="/#app"},1200);return}
+$("#okS").textContent="Silakan masuk dengan email "+mail+" dan kata sandi yang tadi kamu buat.";$("#okG").textContent="Masuk sekarang";$("#okG").href="/#masuk"}
+
+const F={name:"#nm",email:"#em",password:"#pw"};
+function bad(f,t,html){msg(t,1,html);const e=F[f]&&$(F[f]);if(e){e.setAttribute("aria-invalid","true");e.focus()}}
+Object.values(F).forEach(q=>$(q).addEventListener("input",()=>{$(q).removeAttribute("aria-invalid")}));
+$("#eye").onclick=()=>{const p=$("#pw"),s=p.type==="password";p.type=s?"text":"password";$("#eye").textContent=s?"Sembunyikan":"Tampilkan"};
+const exists='Email ini sudah terdaftar dengan kata sandi lain. Pakai kata sandi akunmu, atau <a href="/#masuk">masuk dulu di sini</a> (bisa dengan Google atau Lupa kata sandi), lalu pilih Upgrade ke Pro.';
+
+$("#f").onsubmit=async e=>{e.preventDefault();if(!sb){msg("Halaman belum termuat lengkap. Muat ulang, lalu coba lagi.",1);return}
+const b=$("#go"),tx=b.textContent;
+try{let j;
+if(!ses){const name=$("#nm").value.trim(),email=$("#em").value.trim().toLowerCase(),p=$("#pw").value;
+if(name.length<2)return bad("name","Isi nama lengkapmu dulu.");
+if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))return bad("email","Isi email yang valid dulu.");
+if(p.length<6)return bad("password","Kata sandi minimal 6 karakter.");
+b.disabled=true;b.textContent="Menyiapkan QRIS...";msg("");mail=email;pw=p;wa();
+const fc=Q.get("fbclid"),body={action:"checkout",name,email,password:p,src:src(),ref:ref(),fbc:fc?"fb.1."+Date.now()+"."+fc:""};
+try{j=await api(body)}catch(x){if(!x.j.exists)throw x;
+/* email sudah ada: akun aktif langsung masuk, akun yang belum aktif melanjutkan checkout */
+const r=await sb.auth.signInWithPassword({email,password:p});
+if(r.data&&r.data.session)member(r.data.session);
+else if(/confirm/i.test((r.error||{}).message||""))j=await api(Object.assign(body,{resume:true}));
+else return bad("password","",exists)}}
+if(ses){b.disabled=true;b.textContent="Menyiapkan QRIS...";msg("");if(isPro(ses.user))return already();ticket="";j=await api({action:"create"},true)}
+px("AddPaymentInfo",{value:j.price||price,currency:"IDR",content_name:"Pro QRIS"});if(j.price&&j.price!==price)setPrice(j.price,0);pay(j)}
+catch(x){if((x.j||{}).pro)return already();if((x.j||{}).wrong)return bad("password","",exists);bad((x.j||{}).field,x.message||"Gagal menyiapkan QRIS. Coba lagi.")}
+finally{b.disabled=false;b.textContent=price?"Bayar "+rp(price)+" dengan QRIS":tx}};
+
+$("#ck").onclick=()=>{$("#m2").textContent="Memeriksa...";check(true)};
+$("#re").onclick=e=>{e.preventDefault();clearTimeout(tm);inv=null;ticket="";ls.set(KEY,null);msg("");show("sForm")};
+$("#sv").onclick=async()=>{const n=$("#m2");try{const t=await(await fetch($("#qi").src)).blob(),u=URL.createObjectURL(t.type.includes("svg")?t:new Blob([t],{type:"image/svg+xml"})),im=new Image();
+await new Promise((a,z)=>{im.onload=a;im.onerror=z;im.src=u});const c=document.createElement("canvas");c.width=c.height=1000;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,1000,1000);x.drawImage(im,60,60,880,880);URL.revokeObjectURL(u);
+const a=document.createElement("a");a.download="qris-ayat-reels.png";a.href=c.toDataURL("image/png");a.click();n.textContent="Gambar QR tersimpan. Buka aplikasi e-wallet, pilih scan dari galeri."}
+catch(e){n.textContent="Tidak bisa menyimpan otomatis. Ambil tangkapan layar halaman ini, lalu pilih dari galeri di aplikasi e-wallet."}};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&inv&&!done)check()});
+
+wa();
+fetch("/api/qris").then(r=>r.json()).then(j=>{if(j.price&&!price)setPrice(j.price,j.base);px("InitiateCheckout",{value:j.price||0,currency:"IDR",content_name:"Pro"});if(!j.on)msg("Pembayaran QRIS sedang tidak tersedia. Silakan beli lewat WhatsApp di bawah.",1)}).catch(()=>{});
+(async()=>{if(sb){try{const r=await sb.auth.getSession();if(r.data.session){member(r.data.session);if(isPro(ses.user))return already()}}catch(e){}}
+/* lanjutkan checkout yang tertunda, misalnya browser memuat ulang halaman saat pembeli membuka e-wallet */
+if(!ses){try{const o=JSON.parse(ls.get(KEY)||"null");if(o&&o.ticket&&Date.now()-o.t<DAY){ticket=o.ticket;mail=o.mail;const j=await api({action:"costatus",id:o.id,ticket});if(j.pro)finish(j.login);else if(j.status==="pending")pay(j);else{ticket="";ls.set(KEY,null)}}}catch(e){ticket="";inv=null}}})();
+})();</script></body></html>

@@ -4,5 +4,8 @@
 /iklan
   X-Robots-Tag: noindex
 
+/checkout
+  X-Robots-Tag: noindex
+
 https://:project.:account.workers.dev/*
   X-Robots-Tag: noindex
