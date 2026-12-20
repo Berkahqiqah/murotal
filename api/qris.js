@@ -64,7 +64,7 @@ async function makeInvoice(uid, name, extra) {
   // Invoice berlaku 2 jam, sehingga QR yang tampil selalu masih berlaku minimal 1 jam.
   const ref = "pro-" + uid + "-" + price + "-" + Math.floor(Date.now() / HOUR);
   const c = await qapi("/v1/invoices", { method: "POST", body: JSON.stringify({
-    amount: price, ref, description: "Ayat Reels Pro (seumur hidup)", customer_name: String(name).slice(0, 100),
+    amount: price, ref, description: "Ayat Reels Pro (lifetime)", customer_name: String(name).slice(0, 100),
     metadata: Object.assign({ user_id: uid, price, promo }, extra || {}), expires_in: 7200, return_url: SITE + (extra && extra.co ? "checkout" : "#app")
   }) });
   if (c.ok) return Object.assign(view(c.j), { price });
