@@ -7,6 +7,7 @@
 // GET  /api/qris                       -> { on, popup, price, base } apakah QRIS sudah dipasang, tujuan tombol popup, harga sekarang
 // POST /api/qris {action:"checkout"}   -> halaman /checkout: buat akun (belum aktif) + invoice, tanpa login
 // POST /api/qris {action:"costatus"}   -> status invoice checkout memakai tiket; bila lunas, akun aktif, Pro, dan dapat token masuk
+// GET  /api/qris?qr=inv_...            -> isi SVG kode QR invoice yang belum dibayar, untuk tombol Simpan gambar QR
 // POST /api/qris {action:"create"}     -> buat / pakai ulang invoice untuk akun yang login
 // POST /api/qris {action:"status",id}  -> baca status invoice; bila lunas, Pro langsung diaktifkan
 // POST /api/qris-hook                  -> webhook invoice.paid / invoice.expired (lihat hook di bawah)
@@ -178,6 +179,17 @@ async function hook(req, res) {
 
 async function main(req, res) {
   const out = (c, o) => res.status(c).json(o);
+  if (req.method === "GET" && req.query && req.query.qr) {
+    // Gambar QR lewat server sendiri, supaya halaman checkout bisa menyimpannya (server QRIS tidak mengizinkan akses lintas situs).
+    // Sengaja dikirim sebagai teks biasa agar tidak pernah dijalankan browser sebagai halaman.
+    if (!/^inv_[\w-]+$/.test(String(req.query.qr))) return out(400, { error: "Invoice tidak valid." });
+    const g = await qapi("/v1/invoices/" + encodeURIComponent(req.query.qr));
+    if (!g.ok || g.j.status !== "pending" || !/^https?:\/\//.test(g.j.qr_svg_url || "")) return out(404, { error: "QR tidak tersedia." });
+    const r = await fetch(g.j.qr_svg_url), svg = r.ok ? await r.text() : "";
+    if (!/<svg[\s>]/.test(svg)) return out(502, { error: "Gagal mengambil gambar QR." });
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    return res.status(200).send(svg);
+  }
   if (req.method === "GET") {
     const on = !!(KEY() && process.env.QRIS_WHSEC);
     return out(200, { on, popup: on ? await core.popupMode() : "wa", price: core.priceNow().price, base: core.PRICE_NORMAL });

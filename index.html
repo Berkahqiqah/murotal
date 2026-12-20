@@ -274,6 +274,12 @@ button.tag{background:var(--glass);font:inherit;font-size:12px;font-weight:800}
 @media(max-width:420px){.dny{padding:26px 16px 18px}.dny>b span{font-size:66px}.dny .cd p{min-width:54px}.dny .cd p b{font-size:22px}}
 #vPromo.onLast .cd p:first-child,#vPromo.onLast ul li:nth-child(n+6){display:none}
 #vPromo.onLast .dny>b span{font-size:66px}
+#vPromo.onNY .mb{max-height:calc(100dvh - 36px);overflow-y:auto}
+/* layar lebar: dua kolom, harga di kiri dan isi di kanan, supaya popup tidak memanjang */
+@media(min-width:760px){#vPromo.onNY .mb{max-width:800px;min-height:390px;padding:30px 30px 22px 400px;display:flex;flex-direction:column;justify-content:center}
+#vPromo.onNY .dny{position:absolute;left:0;top:0;bottom:0;width:370px;margin:0;padding:20px;border-radius:25px 0 0 25px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#vPromo.onNY #prX{background:none;color:var(--mut);border-color:var(--line)}#vPromo.onNY h2{padding-right:44px}
+#vPromo.onNY .ctr{text-align:left;margin-bottom:12px}#vPromo.onNY #prLater{min-height:0;padding:8px;margin-top:6px;border:0;background:none;box-shadow:none;color:var(--mut);font-size:14px}}
 @media(max-width:480px){#vPromo.onNY{padding:10px}
 #vPromo.onNY .mb{padding:18px 16px 14px;max-height:calc(100dvh - 20px);overflow-y:auto}
 #vPromo.onNY .dny{margin:-18px -16px 12px;padding:18px 12px 14px}

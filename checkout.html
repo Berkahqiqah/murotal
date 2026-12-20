@@ -116,7 +116,7 @@ const isPro=u=>((u||{}).app_metadata||{}).plan==="pro";
 function already(){done=true;ls.set(KEY,null);$("#okT").textContent="Akunmu sudah Pro";$("#okS").textContent="Tidak perlu membayar lagi.";show("sOk")}
 
 function pay(j){inv=j;if(j.ticket)ticket=j.ticket;if(ticket)ls.set(KEY,JSON.stringify({id:j.id,ticket,mail,t:Date.now()}));
-$("#qi").src=j.qr_svg_url||"";$("#amt").textContent=rp(j.amount);$("#payE").textContent=mail;$("#ex").textContent=new Date(j.expires_at).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"});$("#m2").textContent="";show("sPay");next(4000)}
+$("#qi").src=j.qr_svg_url||"";$("#amt").textContent=rp(j.amount);$("#payE").textContent=mail;$("#ex").textContent=new Date(j.expires_at).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"});$("#m2").textContent="";show("sPay");prep(j.id).catch(()=>{});next(4000)}
 function next(ms){clearTimeout(tm);if(!done&&inv)tm=setTimeout(check,ms)}
 async function check(man){if(busy||done||!inv)return;busy=true;clearTimeout(tm);
 try{const j=await api(ticket?{action:"costatus",id:inv.id,ticket}:{action:"status",id:inv.id},!ticket);
@@ -162,10 +162,23 @@ finally{b.disabled=false;b.textContent=price?"Bayar "+rp(price)+" dengan QRIS":t
 
 $("#ck").onclick=()=>{$("#m2").textContent="Memeriksa...";check(true)};
 $("#re").onclick=e=>{e.preventDefault();clearTimeout(tm);inv=null;ticket="";ls.set(KEY,null);msg("");show("sForm")};
-$("#sv").onclick=async()=>{const n=$("#m2");try{const t=await(await fetch($("#qi").src)).blob(),u=URL.createObjectURL(t.type.includes("svg")?t:new Blob([t],{type:"image/svg+xml"})),im=new Image();
-await new Promise((a,z)=>{im.onload=a;im.onerror=z;im.src=u});const c=document.createElement("canvas");c.width=c.height=1000;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,1000,1000);x.drawImage(im,60,60,880,880);URL.revokeObjectURL(u);
-const a=document.createElement("a");a.download="qris-ayat-reels.png";a.href=c.toDataURL("image/png");a.click();n.textContent="Gambar QR tersimpan. Buka aplikasi e-wallet, pilih scan dari galeri."}
-catch(e){n.textContent="Tidak bisa menyimpan otomatis. Ambil tangkapan layar halaman ini, lalu pilih dari galeri di aplikasi e-wallet."}};
+/* gambar PNG disiapkan begitu QR tampil, jadi tombol simpan langsung bekerja dan QR di layar bisa ditekan lama */
+let png=null;const UA=navigator.userAgent,IOS=/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1),INAPP=/FBAN|FBAV|FB_IAB|Instagram|; wv\)/.test(UA);
+async function prep(id){png=null;const r=await fetch("/api/qris?qr="+encodeURIComponent(id));if(!r.ok)throw 0;let t=await r.text();
+if(!/<svg[^>]*\swidth=/.test(t))t=t.replace(/<svg/,'<svg width="880" height="880"');
+const u=URL.createObjectURL(new Blob([t],{type:"image/svg+xml"})),im=new Image();await new Promise((a,z)=>{im.onload=a;im.onerror=z;im.src=u});
+const c=document.createElement("canvas");c.width=1000;c.height=1120;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,1000,1120);x.imageSmoothingEnabled=false;x.drawImage(im,60,50,880,880);URL.revokeObjectURL(u);
+const q=document.createElement("canvas");q.width=q.height=1000;q.getContext("2d").drawImage(c,0,10);const scr=q.toDataURL("image/png");
+x.fillStyle="#16140f";x.textAlign="center";x.font="800 76px 'Plus Jakarta Sans',system-ui,sans-serif";x.fillText($("#amt").textContent,500,1040);
+const b=await new Promise(a=>c.toBlob(a,"image/png"));if(!b||!inv||inv.id!==id)return;png=new File([b],"qris-ayat-reels.png",{type:"image/png"});
+/* QR di layar jadi PNG juga, agar bisa disimpan dengan tekan lama di dalam Facebook/Instagram */
+$("#qi").src=scr}
+$("#sv").onclick=async()=>{const n=$("#m2"),b=$("#sv");n.textContent="Menyiapkan gambar...";b.disabled=true;
+try{if(!png)await prep(inv.id);if(!png)throw 0;
+if(INAPP){n.textContent="Tekan lama kode QR di atas, lalu pilih Simpan gambar. Bisa juga dengan tangkapan layar.";return}
+if(IOS&&navigator.canShare&&navigator.canShare({files:[png]})){await navigator.share({files:[png]});n.textContent="Pilih Simpan Gambar, lalu buka aplikasi e-wallet dan scan dari galeri.";return}
+const u=URL.createObjectURL(png),a=document.createElement("a");a.download=png.name;a.href=u;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4);n.textContent="Gambar QR tersimpan. Buka aplikasi e-wallet, lalu scan dari galeri."}
+catch(e){n.textContent=e&&e.name==="AbortError"?"":"Tidak bisa menyimpan otomatis. Ambil tangkapan layar halaman ini, lalu pilih dari galeri di aplikasi e-wallet."}finally{b.disabled=false}};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&inv&&!done)check()});
 
 wa();
