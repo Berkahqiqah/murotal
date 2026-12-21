@@ -62,7 +62,7 @@ ol{margin:16px 0 0;padding-left:20px;font-size:14.5px;display:grid;gap:6px}
 <label for="pw">Buat kata sandi</label><div class="pw"><input id="pw" name="password" type="password" autocomplete="new-password" maxlength="72" aria-describedby="pwh"><button type="button" id="eye">Tampilkan</button></div>
 <p class="mut" id="pwh" style="margin-top:6px">Minimal 6 karakter. Dipakai untuk masuk ke Ayat Reels.</p></div>
 <div id="waB" hidden><label for="wa1">Nomor WhatsApp</label><input id="wa1" name="wa" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="081234567890" aria-describedby="wah">
-<p class="mut" id="wah" style="margin-top:6px">Kode QRIS dan konfirmasi pembayaran dikirim ke WhatsApp ini.</p></div>
+<p class="mut" id="wah" style="margin-top:6px">Konfirmasi pembayaran lunas dikirim ke WhatsApp ini.</p></div>
 <h2>Metode pembayaran</h2>
 <div class="met"><i aria-hidden="true"></i><div><b>QRIS</b><span>GoPay, OVO, DANA, ShopeePay, dan semua m-banking</span></div><em class="qr" style="font-style:normal" aria-hidden="true">QRIS</em></div>
 <h2>Rincian pesanan</h2>
@@ -118,7 +118,7 @@ const isPro=u=>((u||{}).app_metadata||{}).plan==="pro";
 function already(){done=true;ls.set(KEY,null);$("#okT").textContent="Akunmu sudah Pro";$("#okS").textContent="Tidak perlu membayar lagi.";show("sOk")}
 
 function pay(j){inv=j;if(j.ticket)ticket=j.ticket;if(ticket)ls.set(KEY,JSON.stringify({id:j.id,ticket,mail,t:Date.now()}));
-$("#qi").src=j.qr_svg_url||"";$("#amt").textContent=rp(j.amount);$("#payE").textContent=mail;$("#ex").textContent=new Date(j.expires_at).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"});$("#m2").textContent="";show("sPay");prep(j.id).catch(()=>{}).then(()=>waSend(j.id));next(4000)}
+$("#qi").src=j.qr_svg_url||"";$("#amt").textContent=rp(j.amount);$("#payE").textContent=mail;$("#ex").textContent=new Date(j.expires_at).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"});$("#m2").textContent="";show("sPay");prep(j.id).catch(()=>{});next(4000)}
 function next(ms){clearTimeout(tm);if(!done&&inv)tm=setTimeout(check,ms)}
 async function check(man){if(busy||done||!inv)return;busy=true;clearTimeout(tm);
 try{const j=await api(ticket?{action:"costatus",id:inv.id,ticket}:{action:"status",id:inv.id},!ticket);
@@ -139,9 +139,6 @@ $("#okS").textContent="Silakan masuk dengan email "+mail+" dan kata sandi yang t
 const F={name:"#nm",email:"#em",password:"#pw",wa:"#wa1"};
 const hp=()=>{let d=$("#wa1").value.replace(/\D/g,"");if(d[0]==="0")d="62"+d.slice(1);else if(d[0]==="8")d="62"+d;return/^628\d{7,12}$/.test(d)?d:""};
 /* QR (gambar PNG yang sama dengan tombol Simpan) dikirim ke WhatsApp pembeli, sekali per invoice */
-async function waSend(id){if(!waOn||ls.get("ar-wa")===id)return;let img="";
-try{if(png)img=await new Promise(a=>{const r=new FileReader();r.onload=()=>a(r.result);r.onerror=()=>a("");r.readAsDataURL(png)})}catch(e){}
-try{const j=await api(ticket?{action:"wa",id,ticket,img}:{action:"wa",id,img},!ticket);if(j.sent){ls.set("ar-wa",id);if(inv&&inv.id===id&&!done)$("#m2").textContent="Kode QRIS juga sudah dikirim ke WhatsApp "+String(j.to).replace(/^62/,"0")+"."}}catch(e){}}
 function bad(f,t,html){msg(t,1,html);const e=F[f]&&$(F[f]);if(e){e.setAttribute("aria-invalid","true");e.focus()}}
 Object.values(F).forEach(q=>$(q).addEventListener("input",()=>{$(q).removeAttribute("aria-invalid")}));
 $("#eye").onclick=()=>{const p=$("#pw"),s=p.type==="password";p.type=s?"text":"password";$("#eye").textContent=s?"Sembunyikan":"Tampilkan"};

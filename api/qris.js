@@ -10,7 +10,7 @@
 // GET  /api/qris?qr=inv_...            -> isi SVG kode QR invoice yang belum dibayar, untuk tombol Simpan gambar QR
 // POST /api/qris {action:"create"}     -> buat / pakai ulang invoice untuk akun yang login
 // POST /api/qris {action:"status",id}  -> baca status invoice; bila lunas, Pro langsung diaktifkan
-// POST /api/qris {action:"wa",id,img}  -> kirim gambar QR + link bayar ke WhatsApp pembeli lewat Fonnte (secret FONNTE_TOKEN)
+// Setelah lunas, pembeli yang mengisi nomor WA dapat pesan konfirmasi lewat Fonnte (secret FONNTE_TOKEN)
 // POST /api/qris-hook                  -> webhook invoice.paid / invoice.expired (lihat hook di bawah)
 const crypto = require("crypto");
 const core = require("./_admin.js");
@@ -26,21 +26,15 @@ const HOUR = 3600e3;
 // Secret FONNTE_TOKEN (token device dari dashboard fonnte.com). Kosong = fitur mati, checkout tetap jalan seperti biasa.
 const FON = () => process.env.FONNTE_TOKEN || "";
 function hp(v) { let d = String(v || "").replace(/\D/g, ""); if (d.startsWith("0")) d = "62" + d.slice(1); else if (d.startsWith("8")) d = "62" + d; return /^628\d{7,12}$/.test(d) ? d : ""; }
-async function fonnte(target, message, png) {
-  const send = async withFile => {
-    const f = new FormData(); f.append("target", target); f.append("message", message); f.append("countryCode", "62");
-    if (withFile) f.append("file", new Blob([png], { type: "image/png" }), "qris-ayat-reels.png");
-    const r = await fetch("https://api.fonnte.com/send", { method: "POST", headers: { Authorization: FON() }, body: f });
-    const j = await r.json().catch(() => ({}));
-    return { ok: r.ok && j.status === true, why: j.reason || j.detail || r.status };
-  };
-  let r = png ? await send(true) : { ok: false };
-  if (!r.ok) { if (png) console.error("fonnte file", r.why); r = await send(false); } // paket tanpa lampiran: kirim teks + link saja
-  if (!r.ok) console.error("fonnte", r.why);
-  return r.ok;
+// Hanya teks (paket gratis Fonnte tidak bisa lampiran). Dipakai untuk notif setelah lunas.
+async function fonnte(target, message) {
+  const f = new FormData(); f.append("target", target); f.append("message", message); f.append("countryCode", "62");
+  const r = await fetch("https://api.fonnte.com/send", { method: "POST", headers: { Authorization: FON() }, body: f });
+  const j = await r.json().catch(() => ({}));
+  const ok = r.ok && j.status === true;
+  if (!ok) console.error("fonnte", j.reason || j.detail || r.status);
+  return ok;
 }
-const jam = t => new Date(t).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" }) + " WIB";
-const waSent = new Map();
 
 async function qapi(path, opt) {
   const r = await fetch(BASE + path, Object.assign({}, opt || {}, {
@@ -174,29 +168,6 @@ async function coStatus(out, b) {
   return out(200, Object.assign(view(g.j), { pro: true, login }));
 }
 
-// Kirim QR ke WhatsApp pembeli. Nomor diambil dari invoice (bukan dari browser), dan tiap invoice hanya dikirim sekali.
-async function sendQr(out, b, uid, co) {
-  if (!uid) return out(401, { error: "Sesi checkout sudah berakhir." });
-  if (!FON()) return out(200, { sent: false });
-  const id = String(b.id || "");
-  if (!/^inv_[\w-]+$/.test(id)) return out(400, { error: "Invoice tidak valid." });
-  if (waSent.has(id)) return out(200, { sent: true, to: waSent.get(id) });
-  const g = await qapi("/v1/invoices/" + encodeURIComponent(id));
-  if (!g.ok) return out(502, { error: "Gagal membaca invoice." });
-  const md = g.j.metadata || {};
-  if (md.user_id !== uid || (co && !md.co)) return out(404, { error: "Invoice tidak ditemukan." });
-  if (!md.wa || g.j.status !== "pending") return out(200, { sent: false });
-  let png = null;
-  const m = /^data:image\/png;base64,([A-Za-z0-9+/=]+)$/.exec(String(b.img || ""));
-  if (m && m[1].length < 7e5) png = Buffer.from(m[1], "base64");
-  const amt = "Rp" + Number(g.j.amount).toLocaleString("id-ID");
-  const msg = "Assalamu'alaikum" + (md.nm ? " " + md.nm : "") + ",\n\nIni kode QRIS untuk Ayat Reels Pro (lifetime).\n\nTotal bayar: *" + amt + "*\nNominal harus persis sampai 3 angka terakhir supaya terbaca otomatis.\nBerlaku sampai pukul " + jam(g.j.expires_at) + ".\n\nCara bayar: simpan gambar QR ini, buka e-wallet atau m-banking, lalu pilih scan QRIS dari galeri." + (g.j.pay_url ? "\n\nAtau buka halaman bayar: " + g.j.pay_url : "") + "\n\nSetelah lunas, akun Pro aktif otomatis dan kamu akan dapat pesan konfirmasi di sini.";
-  waSent.set(id, md.wa);
-  const ok = await fonnte(md.wa, msg, png);
-  if (!ok) { waSent.delete(id); return out(200, { sent: false }); }
-  return out(200, { sent: true, to: md.wa });
-}
-
 function verifySig(header, raw) {
   const p = {};
   String(header || "").split(",").forEach(x => { const i = x.indexOf("="); if (i > 0) p[x.slice(0, i).trim()] = x.slice(i + 1).trim(); });
@@ -250,7 +221,6 @@ async function main(req, res) {
   const b = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
   if (b.action === "checkout") return checkout(req, out, b);
   if (b.action === "costatus") return coStatus(out, b);
-  if (b.action === "wa" && b.ticket) return sendQr(out, b, readTicket(b.ticket), true);
   const u = await userOf(req);
   if (!u) return out(401, { error: "Masuk dulu ke akunmu untuk membayar." });
 
@@ -261,7 +231,6 @@ async function main(req, res) {
     return inv.error ? out(502, { error: inv.error }) : out(200, inv);
   }
 
-  if (b.action === "wa") return sendQr(out, b, u.id, false);
   if (b.action === "status") {
     if (!/^inv_[\w-]+$/.test(String(b.id || ""))) return out(400, { error: "Invoice tidak valid." });
     const g = await qapi("/v1/invoices/" + encodeURIComponent(b.id));

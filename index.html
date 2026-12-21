@@ -3041,7 +3041,10 @@ if(up&&!data.session){mode(false);lm("");$("#pw").value="";mlOpen(em);return}
 $("#pw").value="";lm("");setUser(data.session);location.hash="#app"};
 (async()=>{if(sb){try{const{data}=await sb.auth.getSession();setUser(data.session)}catch(e){}
 if(authErr){pendErr="Tautan sudah kedaluwarsa atau tidak valid. Coba Masuk untuk mengirim ulang email verifikasi, atau minta tautan baru lewat Lupa kata sandi.";history.replaceState(null,"",location.pathname);location.hash="#masuk"}else if(user&&isRecovery)location.hash="#reset";else if(user&&hashAuth){location.hash="#app";if(isSignup)verOpen()}
-sb.auth.onAuthStateChange((ev,ss)=>{setUser(ss);if(ev==="SIGNED_IN"&&ss&&/[?&]code=/.test(location.search)){history.replaceState(null,"",location.pathname+"#app");route()}if(ev==="PASSWORD_RECOVERY"){location.hash="#reset";toast("Tautan valid. Silakan buat kata sandi baru.")}if(!ss&&(view==="app"||view==="admin"))location.hash="#masuk"})}
+sb.auth.onAuthStateChange((ev,ss)=>{setUser(ss);if(ev==="SIGNED_IN"&&ss&&/[?&]code=/.test(location.search)){history.replaceState(null,"",location.pathname+"#app");route()}if(ev==="PASSWORD_RECOVERY"){location.hash="#reset";toast("Tautan valid. Silakan buat kata sandi baru.")}if(!ss&&(view==="app"||view==="admin"))location.hash="#masuk"});
+// Status Pro dibaca dari sesi tersimpan. Akun yang belum Pro mengambil sesi baru dari server saat halaman dibuka dan saat tab kembali aktif, jadi Pro langsung aktif tanpa logout.
+let proT=0;const proChk=()=>{if(!user||isRecovery||plan().t==="pro"||Date.now()-proT<30000)return;proT=Date.now();sb.auth.refreshSession().then(({data})=>{if(data&&data.session&&(data.session.user.app_metadata||{}).plan==="pro"){setUser(data.session);toast("Alhamdulillah, akun Pro kamu sudah aktif.");if(view==="exp")route()}}).catch(()=>{})};
+proChk();document.addEventListener("visibilitychange",()=>{if(!document.hidden)proChk()})}
 route()})();
 
 /* layar penuh untuk demo */
