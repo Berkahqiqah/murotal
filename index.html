@@ -1843,13 +1843,20 @@ if(expCancel){try{ve.close();ae.close()}catch(e){}svE.hidden=true;m("Penyimpanan
 pushA(1e9);svStage("fin","Menyusun file video...","Hampir selesai, sedang menyimpan file.");$("#svP").textContent="99%";
 await ve.flush();await ae.flush();if(err)throw err;ve.close();ae.close();mux.finalize();
 const nm="ayat-reels-"+cur().englishName.replace(/[^\w]+/g,"-")+"-"+S.ar.replace(":","x")+".mp4";
-svUrl=URL.createObjectURL(new Blob([mux.target.buffer],{type:"video/mp4"}));const a=document.createElement("a");a.href=svUrl;a.download=nm;a.click();
-$("#svDl").href=svUrl;$("#svDl").setAttribute("download",nm);
-svStage("done","Video tersimpan","File "+nm+" ada di folder unduhan. Kalau belum terunduh, tekan Unduh lagi. Format MP4 H.264"+(cfg.am==="aac"?" + AAC, siap diunggah ke TikTok, Reels, dan YouTube.":" + Opus. Audio Opus kadang ditolak TikTok. Kalau gagal, coba Chrome atau Edge terbaru di laptop."));
+const inF=await svSave(new Blob([mux.target.buffer],{type:"video/mp4"}),nm);
+svStage("done","Video tersimpan","File "+nm+(inF?" sudah tersimpan di folder yang kamu pilih.":" ada di folder unduhan.")+" Kalau belum terunduh, tekan Unduh lagi. Format MP4 H.264"+(cfg.am==="aac"?" + AAC, siap diunggah ke TikTok, Reels, dan YouTube.":" + Opus. Audio Opus kadang ditolak TikTok. Kalau gagal, coba Chrome atau Edge terbaru di laptop."));
 m("Selesai. Video tersimpan di folder unduhan.");toast("Video berhasil disimpan.");logGen();if(isTrial())addUse();expOn=false;return true
 }catch(e){console.warn("expWC",e);try{if(ve&&ve.state!=="closed")ve.close()}catch(x){}try{if(ae&&ae.state!=="closed")ae.close()}catch(x){}return false}
 finally{rnd=false;busy(0);{const vx=VE();if(vx)try{vx.currentTime=0}catch(e){}}}}
-$("#exp").onclick=async()=>{if(expOn)return;if(S.ph&&!M.on&&P.pr)await P.pr;if(expOn)return;if(isTrial()&&FREE_EXPORTS_PER_DAY>0&&exportsLeft()<=0){m("Limit hari ini habis ("+FREE_EXPORTS_PER_DAY+" video). Upgrade ke Pro untuk tanpa batas, atau coba lagi besok.",1);openPro();return}expOn=true;expCancel=false;svUrl="";
+/* Laptop (Chrome/Edge): tempat simpan dipilih saat tombol ditekan, jadi file langsung ditulis ke sana.
+   Unduhan otomatis setelah proses panjang bisa diblokir Chrome (izin "download multiple files"), terutama untuk video kedua. */
+let svFH=null;
+const svName=ext=>{try{return"ayat-reels-"+cur().englishName.replace(/[^\w]+/g,"-")+"-"+S.ar.replace(":","x")+"."+ext}catch(e){return"ayat-reels."+ext}};
+async function svSave(blob,nm){svUrl=URL.createObjectURL(blob);$("#svDl").href=svUrl;$("#svDl").setAttribute("download",nm);
+if(svFH){const h=svFH;svFH=null;try{const w=await h.createWritable();await w.write(blob);await w.close();return true}catch(e){console.warn("svSave",e)}}
+const a=document.createElement("a");a.href=svUrl;a.download=nm;document.body.appendChild(a);a.click();a.remove();return false}
+$("#exp").onclick=async()=>{if(expOn)return;if(S.ph&&!M.on&&P.pr)await P.pr;if(expOn)return;if(isTrial()&&FREE_EXPORTS_PER_DAY>0&&exportsLeft()<=0){m("Limit hari ini habis ("+FREE_EXPORTS_PER_DAY+" video). Upgrade ke Pro untuk tanpa batas, atau coba lagi besok.",1);openPro();return}expOn=true;expCancel=false;svUrl="";svFH=null;
+if(window.showSaveFilePicker&&!/Android|iPhone|iPad|Mobi/i.test(navigator.userAgent)&&window.self===window.top){try{svFH=await showSaveFilePicker({suggestedName:svName("mp4"),types:[{description:"Video MP4",accept:{"video/mp4":[".mp4"]}}]})}catch(e){if(e&&e.name==="AbortError"){expOn=false;m("Penyimpanan dibatalkan.");return}svFH=null}}
 if(S.mode==="own"&&ready&&ownMissing().length)ready=false;
 if(!ready){svStage("prep","Menyiapkan audio...","Mengunduh audio dan teks ayat. Ini hanya sebentar.");await prep()}
 if(!ready){expOn=false;svStage("err","Belum bisa menyimpan",$("#m").textContent||"Gagal menyiapkan audio.");return}
@@ -1861,9 +1868,9 @@ if(!mt){ext="webm";mt=["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus"
 const ch=[],r=new MediaRecorder(st,mt?{mimeType:mt,videoBitsPerSecond:5e6}:{videoBitsPerSecond:5e6});rec=r;
 r.ondataavailable=e=>e.data.size&&ch.push(e.data);
 r.onerror=()=>{expOn=false;onEnd=null;stopP();busy(0);svStage("err","Perekaman gagal","Terjadi kesalahan saat merekam. Coba lagi dengan Chrome.")};
-r.onstop=()=>{expOn=false;busy(0);if(expCancel){svE.hidden=true;m("Penyimpanan dibatalkan.");return}
-const nm="ayat-reels-"+cur().englishName.replace(/[^\w]+/g,"-")+"-"+S.ar.replace(":","x")+"."+ext;svUrl=URL.createObjectURL(new Blob(ch,{type:(mt||"video/webm").split(";")[0]}));const a=document.createElement("a");a.href=svUrl;a.download=nm;a.click();
-$("#svDl").href=svUrl;$("#svDl").setAttribute("download",nm);logGen();svStage("done","Video tersimpan","File "+nm+" ada di folder unduhan. Kalau belum terunduh, tekan Unduh lagi."+(ext==="webm"?" Browser ini belum bisa merekam MP4, jadi file berformat WebM. Pakai Chrome atau Edge terbaru, atau Safari, untuk hasil MP4.":"")+" Catatan: mode rekam cadangan ini kadang menghasilkan file yang ditolak TikTok atau YouTube. Pakai Chrome atau Edge terbaru agar file dibuat dengan format yang kompatibel.");m("Selesai. Video tersimpan di folder unduhan.");toast("Video berhasil disimpan.");if(isTrial())addUse()};
+r.onstop=async()=>{expOn=false;busy(0);if(expCancel){svE.hidden=true;m("Penyimpanan dibatalkan.");return}
+const nm="ayat-reels-"+cur().englishName.replace(/[^\w]+/g,"-")+"-"+S.ar.replace(":","x")+"."+ext;if(ext!=="mp4")svFH=null;const inF=await svSave(new Blob(ch,{type:(mt||"video/webm").split(";")[0]}),nm);
+logGen();svStage("done","Video tersimpan","File "+nm+(inF?" sudah tersimpan di folder yang kamu pilih.":" ada di folder unduhan.")+" Kalau belum terunduh, tekan Unduh lagi."+(ext==="webm"?" Browser ini belum bisa merekam MP4, jadi file berformat WebM. Pakai Chrome atau Edge terbaru, atau Safari, untuk hasil MP4.":"")+" Catatan: mode rekam cadangan ini kadang menghasilkan file yang ditolak TikTok atau YouTube. Pakai Chrome atau Edge terbaru agar file dibuat dengan format yang kompatibel.");m("Selesai. Video tersimpan di folder unduhan.");toast("Video berhasil disimpan.");if(isTrial())addUse()};
 busy(1);m("Merekam format "+S.ar+"... biarkan tab ini terbuka.");svStage("rec","Merekam video "+S.ar+"...","Biarkan tab tetap terbuka.");r.start();
 onEnd=()=>{svStage("fin","Menyusun file video...","Hampir selesai, sedang menyimpan file.");$("#svP").textContent="99%";$("#svBar").classList.remove("ind");$("#svBar").firstElementChild.style.width="99%";setTimeout(()=>r.stop(),400)};play(0)};
 
