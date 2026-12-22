@@ -1770,12 +1770,14 @@ async function mp4Read(url){if(DCC.has(url))return DCC.get(url);const p=(async()
   const D=Math.max(...ch.map(c=>c.t+c.d))/1e6;
   VideoDecoder.isConfigSupported(cfg).then(r=>res(r.supported?{cfg,ch,D,w:tr.video.width,h:tr.video.height}:null),()=>res(null))})})();
  DCC.clear();DCC.set(url,p);/* hanya video terakhir yang disimpan di memori */p.then(v=>{if(!v)DCC.delete(url)});return p}
-async function vDec(el){let m=null;try{const u=el.currentSrc||el.src;if(u)m=await mp4Read(u)}catch(e){m=null}
+async function vDec(el,soft){let m=null;try{const u=el.currentSrc||el.src;if(u)m=await mp4Read(u)}catch(e){m=null}
  if(!m||Math.abs(m.D-(el.duration||m.D))>.5)return null;
+/* percobaan ulang: dekoder perangkat lunak, tidak bergantung pada chip video HP */
+ let dc=m.cfg;if(soft){dc=Object.assign({},m.cfg,{hardwareAcceleration:"prefer-software"});try{if(!(await VideoDecoder.isConfigSupported(dc)).supported)return null}catch(e){return null}}
  const Q=[];let dec=null,si=0,ended=false,wk=null,bad=false,last=-1;
  const ins=f=>{const t=f.timestamp/1e6;let i=Q.length;while(i>0&&Q[i-1].t>t)i--;Q.splice(i,0,{t,f});if(wk){const w=wk;wk=null;w()}};
  const clr=()=>{Q.forEach(q=>{try{q.f.close()}catch(e){}});Q.length=0};
- const open=()=>{clr();try{if(dec&&dec.state!=="closed")dec.close()}catch(e){}dec=new VideoDecoder({output:ins,error:()=>{bad=true;if(wk){const w=wk;wk=null;w()}}});dec.configure(m.cfg);si=0;ended=false};
+ const open=()=>{clr();try{if(dec&&dec.state!=="closed")dec.close()}catch(e){}dec=new VideoDecoder({output:ins,error:()=>{bad=true;if(wk){const w=wk;wk=null;w()}}});dec.configure(dc);si=0;ended=false};
  const wait=ms=>new Promise(r=>{wk=r;setTimeout(()=>{if(wk===r)wk=null;r()},ms)});
  open();
  return{async at(T,fps){if(bad)throw new Error("dekoder gagal");const h=.5/fps,tt=((T%m.D)+m.D)%m.D;
@@ -1789,10 +1791,12 @@ async function vDec(el){let m=null;try{const u=el.currentSrc||el.src;if(u)m=awai
    VFR=Q.length?Q[0].f:null},
   stop(){clr();VFR=null;try{if(dec&&dec.state!=="closed")dec.close()}catch(e){}}}}
 async function loadMux(){if(window.Mp4Muxer)return true;for(const v of ["5.1.3","5.1.2","5.2.1","5.1.0"]){const ok=await new Promise(r=>{const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/mp4-muxer@"+v+"/build/mp4-muxer.js";sc.onload=()=>r(!!window.Mp4Muxer);sc.onerror=()=>{sc.remove();r(false)};document.head.appendChild(sc)});if(ok)return true}return false}
-async function pickEnc(){const SR=48000;let vc=null;
-for(const c of ["avc1.640028","avc1.4D0028","avc1.42E01F"]){try{const r=await VideoEncoder.isConfigSupported({codec:c,width:W,height:H,bitrate:6e6,framerate:30,avc:{format:"avc"}});if(r.supported){vc=c;break}}catch(e){}}
+/* safe: percobaan ulang setelah gagal/macet, memakai enkoder perangkat lunak kalau ada, lalu profil paling sederhana */
+async function pickEnc(w,h,br,fps,safe){const SR=48000;let vc=null,hw="no-preference";
+const L=["avc1.640028","avc1.4D0028","avc1.42E01F"],C=safe?[["avc1.42E01F","prefer-software"],["avc1.640028","prefer-software"],["avc1.42E01F",hw],["avc1.4D0028",hw],["avc1.640028",hw]]:L.map(c=>[c,hw]);
+for(const x of C){try{const r=await VideoEncoder.isConfigSupported({codec:x[0],width:w,height:h,bitrate:br,framerate:fps,hardwareAcceleration:x[1],avc:{format:"avc"}});if(r.supported){vc=x[0];hw=x[1];break}}catch(e){}}
 if(!vc)return null;
-for(const x of [["mp4a.40.2","aac"],["opus","opus"]]){try{const r=await AudioEncoder.isConfigSupported({codec:x[0],sampleRate:SR,numberOfChannels:2,bitrate:128e3});if(r.supported)return{vc,ac:x[0],am:x[1],SR}}catch(e){}}
+for(const x of [["mp4a.40.2","aac"],["opus","opus"]]){try{const r=await AudioEncoder.isConfigSupported({codec:x[0],sampleRate:SR,numberOfChannels:2,bitrate:128e3});if(r.supported)return{vc,hw,ac:x[0],am:x[1],SR}}catch(e){}}
 return null}
 /* Safari/iOS (bug WebKit 302253): keterangan AAC dari AudioEncoder berisi kotak "esds", bukan AudioSpecificConfig,
    sehingga suara di file MP4 tidak bisa diputar. Keterangan yang tidak sah diganti dengan buatan sendiri (AAC-LC). */
@@ -1814,40 +1818,56 @@ async function mixAudio(SR){const o=new OfflineAudioContext(2,Math.max(1,Math.ce
 const EQ={c:{k:.75,fps:24,br:25e5},s:{k:1,fps:24,br:4e6},t:{k:1,fps:30,br:8e6}};
 try{const q0=localStorage.getItem("ar-q");if(EQ[q0])$("#expQ").value=q0}catch(e){}
 $("#expQ").onchange=()=>{try{localStorage.setItem("ar-q",$("#expQ").value)}catch(e){}};
-async function expWC(){
+/* layar HP dijaga tetap menyala selama menyimpan; dilepas sendiri begitu selesai */
+let wkL=null,wkT=0,expHid=0;
+async function wkOn(){if(!navigator.wakeLock||wkL||document.hidden||!expOn)return;try{const l=await navigator.wakeLock.request("screen");if(!expOn){l.release().catch(()=>{});return}wkL=l;l.addEventListener("release",()=>{if(wkL===l)wkL=null})}catch(e){}}
+function wkGo(){wkOn();clearInterval(wkT);wkT=setInterval(()=>{if(expOn){wkOn();return}clearInterval(wkT);if(wkL){const l=wkL;wkL=null;l.release().catch(()=>{})}},1000)}
+document.addEventListener("visibilitychange",()=>{if(!expOn)return;if(!document.hidden){expHid=Date.now();wkOn()}});
+/* pengawas: menolak kalau tidak ada kemajuan 15 detik. Waktu saat tab tersembunyi / HP tertidur tidak dihitung */
+const STALL=15000;
+function expWatch(){let last=Date.now(),tk=last,iv=0;return{hit(){last=Date.now()},p:new Promise((_,no)=>{iv=setInterval(()=>{const n=Date.now();if(document.hidden||n-tk>4000)last=n;tk=n;if(expCancel&&n-last>1500)no(new Error("batal"));else if(n-last>STALL)no(new Error("macet"))},500)}),stop(){clearInterval(iv)}}}
+let expFail=false;
+async function expWC(safe){expFail=false;
 if(!(await loadMux()))return false;
-const cfg=await pickEnc();if(!cfg)return false;
+const Q=EQ[$("#expQ").value]||EQ.s,FPS=safe?24:Q.fps,A16=x=>Q.k<1?Math.round(x*Q.k/16)*16:Math.round(x/2)*2,EW=A16(W),EH=A16(H);/* kelipatan 16: 540 bermasalah di sebagian enkoder HP */
+const cfg=await pickEnc(EW,EH,Q.br,FPS,safe);if(!cfg)return false;
 if(!(await audTest(cfg)))return false;
-const Q=EQ[$("#expQ").value]||EQ.s,FPS=Q.fps,N=Math.ceil(TT()*FPS),SR=cfg.SR,EW=Math.round(W*Q.k/2)*2,EH=Math.round(H*Q.k/2)*2;let ve=null,ae=null,err=null,sc=null,sx=null;if(Q.k<1){sc=document.createElement("canvas");sc.width=EW;sc.height=EH;sx=sc.getContext("2d");sx.imageSmoothingQuality="high"}
+const N=Math.ceil(TT()*FPS),SR=cfg.SR,EK=Math.max(EW/W,EH/H);let ve=null,ae=null,err=null,sc=null,sx=null;if(Q.k<1){sc=document.createElement("canvas");sc.width=EW;sc.height=EH;sx=sc.getContext("2d");sx.imageSmoothingQuality="high"}
+const ttl=safe?"Mencoba ulang dengan cara aman...":"Memproses video "+S.ar+"...";let WD=null;
 rnd=true;pSet(1);busy(1);rec=null;
 try{
-svStage("rec","Memproses video "+S.ar+"...","Video disusun ke MP4 (H.264 + "+(cfg.am==="aac"?"AAC":"Opus")+") supaya bisa diunggah ke TikTok dan YouTube. Biarkan tab terbuka.");
+svStage("rec",ttl,"Video disusun ke MP4 (H.264 + "+(cfg.am==="aac"?"AAC":"Opus")+") supaya bisa diunggah ke TikTok dan YouTube. Biarkan tab terbuka.");
 await ldFonts();
 const ab=await mixAudio(SR),c0=ab.getChannelData(0),c1=ab.numberOfChannels>1?ab.getChannelData(1):c0,AL=ab.length;
 const mux=new Mp4Muxer.Muxer({target:new Mp4Muxer.ArrayBufferTarget(),video:{codec:"avc",width:EW,height:EH,frameRate:FPS},audio:{codec:cfg.am,numberOfChannels:2,sampleRate:SR},fastStart:"in-memory",firstTimestampBehavior:"offset"});
-ve=new VideoEncoder({output:(c,mt)=>mux.addVideoChunk(c,mt),error:e=>{err=e}});
-ve.configure({codec:cfg.vc,width:EW,height:EH,bitrate:Q.br,framerate:FPS,avc:{format:"avc"}});
-ae=new AudioEncoder({output:(c,mt)=>{try{addAud(mux,c,mt,cfg.am,SR)}catch(e){err=e}},error:e=>{err=e}});
+ve=new VideoEncoder({output:(c,mt)=>{if(WD)WD.hit();mux.addVideoChunk(c,mt)},error:e=>{err=e}});
+ve.configure({codec:cfg.vc,width:EW,height:EH,bitrate:Q.br,framerate:FPS,hardwareAcceleration:cfg.hw,avc:{format:"avc"}});
+ae=new AudioEncoder({output:(c,mt)=>{if(WD)WD.hit();try{addAud(mux,c,mt,cfg.am,SR)}catch(e){err=e}},error:e=>{err=e}});
 ae.configure({codec:cfg.ac,sampleRate:SR,numberOfChannels:2,bitrate:128e3});
 let ap=0;const CH=4800,pushA=upto=>{while(ap<AL&&ap/SR<upto){const n=Math.min(CH,AL-ap),d=new Float32Array(n*2);d.set(c0.subarray(ap,ap+n),0);d.set(c1.subarray(ap,ap+n),n);const ad=new AudioData({format:"f32-planar",sampleRate:SR,numberOfFrames:n,numberOfChannels:2,timestamp:Math.round(ap/SR*1e6),data:d});ae.encode(ad);ad.close();ap+=n}};
-const vEl=VE();if(vEl)vEl.pause();let VP=null;if(vEl){svStage("rec","Memproses video "+S.ar+"...","Menyiapkan video latar...");VP=await vDec(vEl).catch(()=>null);if(!VP)VP=vPlay(vEl)}
+const vEl=VE();if(vEl)vEl.pause();let VP=null;if(vEl){svStage("rec",ttl,"Menyiapkan video latar...");VP=await vDec(vEl,safe).catch(()=>null);if(!VP)VP=vPlay(vEl)}
 try{
 if(cmIs(S.mo)&&!phLock)await cmEnsure();
-for(let i=0;i<N;i++){if(expCancel||err)break;const t=i/FPS;if(vEl){try{await VP.at(vT(t),FPS)}catch(e){console.warn("vDec",e);VP.stop();VP=vPlay(vEl);await VP.at(vT(t),FPS)}}{const cvv=cardVid(Math.min(t,TT()));if(cvv)await seekV(cvv.el,cvv.lt)}if(cmIs(S.mo)&&!phLock&&CM.ok){const tt=Math.max(0,Math.min(t,TT())-ci());await cmFrame(tt,moInfo(tt,false))}drawAll(Math.min(t,TT()));
-if(sx)sx.drawImage(cv,0,0,EW,EH);const fr=new VideoFrame(sc||cv,{timestamp:Math.round(i*1e6/FPS),duration:Math.round(1e6/FPS)});ve.encode(fr,{keyFrame:i%(FPS*2)===0});fr.close();pushA(t+.5);
-while(!err&&!expCancel&&(ve.encodeQueueSize>8||ae.encodeQueueSize>30))await yl();
-if(i%5===0){const p=Math.min(99,Math.floor(i/N*100));$("#svBar").firstElementChild.style.width=p+"%";$("#svP").textContent=p+"%";$("#svS").textContent="Memproses video, sisa "+fmt(Math.max(0,TT()-t))+". Biarkan tab tetap terbuka.";await yl()}}
+WD=expWatch();const QM=safe?3:8;
+await Promise.race([WD.p,(async()=>{
+for(let i=0;i<N;i++){if(expCancel||err)break;WD.hit();const t=i/FPS;if(vEl){try{await VP.at(vT(t),FPS)}catch(e){console.warn("vDec",e);VP.stop();VP=vPlay(vEl);await VP.at(vT(t),FPS)}}{const cvv=cardVid(Math.min(t,TT()));if(cvv)await seekV(cvv.el,cvv.lt)}if(cmIs(S.mo)&&!phLock&&CM.ok){const tt=Math.max(0,Math.min(t,TT())-ci());await cmFrame(tt,moInfo(tt,false))}drawAll(Math.min(t,TT()));
+if(sx)sx.drawImage(cv,(EW-W*EK)/2,(EH-H*EK)/2,W*EK,H*EK);if(err)break;const fr=new VideoFrame(sc||cv,{timestamp:Math.round(i*1e6/FPS),duration:Math.round(1e6/FPS)});ve.encode(fr,{keyFrame:i%(FPS*2)===0});fr.close();pushA(t+.5);
+while(!err&&!expCancel&&(ve.encodeQueueSize>QM||ae.encodeQueueSize>30))await yl();
+if(i%5===0){const p=Math.min(99,Math.floor(i/N*100));$("#svBar").firstElementChild.style.width=p+"%";$("#svP").textContent=p+"%";$("#svS").textContent=expHid&&Date.now()-expHid<6000?"Proses sempat berhenti karena layar mati atau pindah aplikasi. Dilanjutkan...":"Memproses video, sisa "+fmt(Math.max(0,TT()-t))+". Biarkan layar menyala dan jangan pindah aplikasi.";await yl()}}
+})()]);
 }finally{if(VP)VP.stop()}
 if(err)throw err;
 if(expCancel){try{ve.close();ae.close()}catch(e){}svE.hidden=true;m("Penyimpanan dibatalkan.");expOn=false;return true}
 pushA(1e9);svStage("fin","Menyusun file video...","Hampir selesai, sedang menyimpan file.");$("#svP").textContent="99%";
-await ve.flush();await ae.flush();if(err)throw err;ve.close();ae.close();mux.finalize();
+WD.hit();await Promise.race([WD.p,(async()=>{await ve.flush();await ae.flush()})()]);WD.stop();if(err)throw err;ve.close();ae.close();mux.finalize();
 const nm="ayat-reels-"+cur().englishName.replace(/[^\w]+/g,"-")+"-"+S.ar.replace(":","x")+".mp4";
 const inF=await svSave(new Blob([mux.target.buffer],{type:"video/mp4"}),nm);
 svStage("done","Video tersimpan","File "+nm+(inF?" sudah tersimpan di folder yang kamu pilih.":" ada di folder unduhan.")+" Kalau belum terunduh, tekan Unduh lagi. Format MP4 H.264"+(cfg.am==="aac"?" + AAC, siap diunggah ke TikTok, Reels, dan YouTube.":" + Opus. Audio Opus kadang ditolak TikTok. Kalau gagal, coba Chrome atau Edge terbaru di laptop."));
 m("Selesai. Video tersimpan di folder unduhan.");toast("Video berhasil disimpan.");logGen();if(isTrial())addUse();expOn=false;return true
-}catch(e){console.warn("expWC",e);try{if(ve&&ve.state!=="closed")ve.close()}catch(x){}try{if(ae&&ae.state!=="closed")ae.close()}catch(x){}return false}
-finally{rnd=false;busy(0);{const vx=VE();if(vx)try{vx.currentTime=0}catch(e){}}}}
+}catch(e){console.warn("expWC",e);err=err||e;try{if(ve&&ve.state!=="closed")ve.close()}catch(x){}try{if(ae&&ae.state!=="closed")ae.close()}catch(x){}
+if(expCancel){svE.hidden=true;m("Penyimpanan dibatalkan.");expOn=false;return true}
+expFail=true;return false}
+finally{if(WD)WD.stop();rnd=false;busy(0);{const vx=VE();if(vx)try{vx.currentTime=0}catch(e){}}}}
 /* Laptop (Chrome/Edge): tempat simpan dipilih saat tombol ditekan, jadi file langsung ditulis ke sana.
    Unduhan otomatis setelah proses panjang bisa diblokir Chrome (izin "download multiple files"), terutama untuk video kedua. */
 let svFH=null;
@@ -1855,13 +1875,13 @@ const svName=ext=>{try{return"ayat-reels-"+cur().englishName.replace(/[^\w]+/g,"
 async function svSave(blob,nm){svUrl=URL.createObjectURL(blob);$("#svDl").href=svUrl;$("#svDl").setAttribute("download",nm);
 if(svFH){const h=svFH;svFH=null;try{const w=await h.createWritable();await w.write(blob);await w.close();return true}catch(e){console.warn("svSave",e)}}
 const a=document.createElement("a");a.href=svUrl;a.download=nm;document.body.appendChild(a);a.click();a.remove();return false}
-$("#exp").onclick=async()=>{if(expOn)return;if(S.ph&&!M.on&&P.pr)await P.pr;if(expOn)return;if(isTrial()&&FREE_EXPORTS_PER_DAY>0&&exportsLeft()<=0){m("Limit hari ini habis ("+FREE_EXPORTS_PER_DAY+" video). Upgrade ke Pro untuk tanpa batas, atau coba lagi besok.",1);openPro();return}expOn=true;expCancel=false;svUrl="";svFH=null;
+$("#exp").onclick=async()=>{if(expOn)return;if(S.ph&&!M.on&&P.pr)await P.pr;if(expOn)return;if(isTrial()&&FREE_EXPORTS_PER_DAY>0&&exportsLeft()<=0){m("Limit hari ini habis ("+FREE_EXPORTS_PER_DAY+" video). Upgrade ke Pro untuk tanpa batas, atau coba lagi besok.",1);openPro();return}expOn=true;expCancel=false;svUrl="";svFH=null;expHid=0;wkGo();
 if(window.showSaveFilePicker&&!/Android|iPhone|iPad|Mobi/i.test(navigator.userAgent)&&window.self===window.top){try{svFH=await showSaveFilePicker({suggestedName:svName("mp4"),types:[{description:"Video MP4",accept:{"video/mp4":[".mp4"]}}]})}catch(e){if(e&&e.name==="AbortError"){expOn=false;m("Penyimpanan dibatalkan.");return}svFH=null}}
 if(S.mode==="own"&&ready&&ownMissing().length)ready=false;
 if(!ready){svStage("prep","Menyiapkan audio...","Mengunduh audio dan teks ayat. Ini hanya sebentar.");await prep()}
 if(!ready){expOn=false;svStage("err","Belum bisa menyimpan",$("#m").textContent||"Gagal menyiapkan audio.");return}
-ac();stopP();off=0;if(WC()){let ok=false;try{ok=await expWC()}catch(e){console.warn("WebCodecs gagal",e)}if(ok||expCancel)return}
-if(!window.MediaRecorder){expOn=false;svStage("err","Belum bisa menyimpan","Browser ini tidak bisa merekam video. Pakai Chrome, Edge, atau Safari terbaru.");return}
+ac();stopP();off=0;if(WC()){let ok=false;try{ok=await expWC();if(!ok&&expFail&&!expCancel){stopP();off=0;ok=await expWC(1)}}catch(e){console.warn("WebCodecs gagal",e)}if(ok)return;if(expCancel){expOn=false;svE.hidden=true;return}}
+if(!window.MediaRecorder){expOn=false;if(expFail){svStage("err","Video gagal diproses","HP kehabisan daya proses di tengah jalan. Matikan mode hemat baterai, tutup aplikasi lain, lalu coba lagi.");return}svStage("err","Belum bisa menyimpan","Browser ini tidak bisa merekam video. Pakai Chrome, Edge, atau Safari terbaru.");return}
 pSet(1);const st=cv.captureStream(30);dest.stream.getAudioTracks().forEach(t=>st.addTrack(t));
 let ext="mp4",mt=["video/mp4;codecs=avc1.640028,mp4a.40.2","video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4;codecs=avc1,mp4a.40.2","video/mp4"].find(x=>MediaRecorder.isTypeSupported(x));
 if(!mt){ext="webm";mt=["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"].find(x=>MediaRecorder.isTypeSupported(x))}
@@ -1871,7 +1891,7 @@ r.onerror=()=>{expOn=false;onEnd=null;stopP();busy(0);svStage("err","Perekaman g
 r.onstop=async()=>{expOn=false;busy(0);if(expCancel){svE.hidden=true;m("Penyimpanan dibatalkan.");return}
 const nm="ayat-reels-"+cur().englishName.replace(/[^\w]+/g,"-")+"-"+S.ar.replace(":","x")+"."+ext;if(ext!=="mp4")svFH=null;const inF=await svSave(new Blob(ch,{type:(mt||"video/webm").split(";")[0]}),nm);
 logGen();svStage("done","Video tersimpan","File "+nm+(inF?" sudah tersimpan di folder yang kamu pilih.":" ada di folder unduhan.")+" Kalau belum terunduh, tekan Unduh lagi."+(ext==="webm"?" Browser ini belum bisa merekam MP4, jadi file berformat WebM. Pakai Chrome atau Edge terbaru, atau Safari, untuk hasil MP4.":"")+" Catatan: mode rekam cadangan ini kadang menghasilkan file yang ditolak TikTok atau YouTube. Pakai Chrome atau Edge terbaru agar file dibuat dengan format yang kompatibel.");m("Selesai. Video tersimpan di folder unduhan.");toast("Video berhasil disimpan.");if(isTrial())addUse()};
-busy(1);m("Merekam format "+S.ar+"... biarkan tab ini terbuka.");svStage("rec","Merekam video "+S.ar+"...","Biarkan tab tetap terbuka.");r.start();
+busy(1);m("Merekam format "+S.ar+"... biarkan tab ini terbuka.");svStage("rec",expFail?"Memakai cara cadangan, merekam langsung...":"Merekam video "+S.ar+"...","Biarkan tab tetap terbuka.");r.start();
 onEnd=()=>{svStage("fin","Menyusun file video...","Hampir selesai, sedang menyimpan file.");$("#svP").textContent="99%";$("#svBar").classList.remove("ind");$("#svBar").firstElementChild.style.width="99%";setTimeout(()=>r.stop(),400)};play(0)};
 
 /* ---------- gambar ---------- */
