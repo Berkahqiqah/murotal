@@ -13,7 +13,7 @@ const PRE = [["#ffffff", "Putih"], ["#ffcf5c", "Emas"], ["#000000", "Hitam"], ["
 const COL = [["cA", "Teks Arab"], ["cT", "Terjemahan"], ["cL", "Label ayat"], ["cS", "Bayangan / outline"]];
 const EFF = [["soft", "Bayangan lembut"], ["line", "Outline"], ["both", "Bayangan + outline"], ["none", "Tanpa"]];
 const SIZE = { blok: [1080, 560], penuh: [1080, 1920] };
-const DEF = { fA: "amiri-b", fT: "Poppins", tr: "kemenag", onT: true, onL: true, onS: false, cA: "#ffffff", cT: "#ffffff", cL: "#ffcf5c", cS: "#000000", ef: "soft", zA: 84, zT: 36, hA: 1.8, hT: 1.4, sz: "blok" };
+const DEF = { fA: "amiri-b", fT: "Poppins", tr: "kemenag", onT: true, onL: true, cA: "#ffffff", cT: "#ffffff", cL: "#ffcf5c", cS: "#000000", ef: "soft", zA: 84, zT: 36, hA: 1.8, hT: 1.4, sz: "blok" };
 const RNG = [["zA", "Ukuran Arab", 40, 160, 2, v => v + " px"], ["zT", "Ukuran terjemahan", 18, 80, 1, v => v + " px"], ["hA", "Jarak baris Arab", 1.3, 2.6, .05, v => (+v).toFixed(2) + "x"], ["hT", "Jarak baris terjemahan", 1.1, 2.2, .05, v => (+v).toFixed(2) + "x"]];
 
 const O = Object.assign({}, DEF);
@@ -42,8 +42,7 @@ async function rowsOf(n, tr) {
     try { t = await once(TRC, n + "|" + tr, async () => { const v = tr === "tafsiriyah" ? (await getQtt(n)).map(r => r.id) : await qcTr(n, X.qc); if (v.length !== b.length) throw new Error("jumlah ayat tidak cocok"); return v; }); }
     catch (e) { throw new Error("Terjemahan " + X.n + " gagal diambil, pilih terjemahan lain."); }
   }
-  const cap = (TRS.find(x => x.k === tr) || {}).cap || "";
-  return b.map((r, i) => ({ src: cap ? "Terjemahan: " + cap : "", num: r.num, ar: clean(r.ar), tr: String(t[i] || "").replace(/\s+/g, " ").trim(), lb: "QS. " + surahs[n - 1].englishName + ": " + r.num }));
+  return b.map((r, i) => ({ num: r.num, ar: clean(r.ar), tr: String(t[i] || "").replace(/\s+/g, " ").trim(), lb: "QS. " + surahs[n - 1].englishName + ": " + r.num }));
 }
 
 /* ---------- font: wajib benar-benar termuat, supaya PNG tidak memakai font cadangan ---------- */
@@ -52,7 +51,7 @@ const fAr = z => af()[2] + " " + z + 'px "' + af()[1] + '",Amiri,serif';
 const fTr = z => "500 " + z + 'px "' + O.fT + '","Plus Jakarta Sans",sans-serif';
 const fLb = z => "600 " + z + 'px "' + O.fT + '","Plus Jakarta Sans",sans-serif';
 async function fonts(rows) {
-  const uniq = s => [...new Set(s)].join(""), ar = uniq(rows.map(r => r.ar).join("")), la = uniq(rows.map(r => r.tr + r.lb + r.src).join("") + "Aa0");
+  const uniq = s => [...new Set(s)].join(""), ar = uniq(rows.map(r => r.ar).join("")), la = uniq(rows.map(r => r.tr + r.lb).join("") + "Aa0");
   const need = [[fAr(64), ar, af()[1]], ['500 32px "' + O.fT + '"', la, O.fT], ['600 32px "' + O.fT + '"', la, O.fT]];
   for (const [f, t, nm] of need) {
     let ok = false;
@@ -90,8 +89,6 @@ function plan1(g, r, k, W) {
   add(fAr(zA), arWords(r.ar), zA * O.hA, true, O.cA, zA, 0);
   if (O.onT && r.tr) add(fTr(zT), r.tr.split(" "), zT * O.hT, false, O.cT, zT, zA * .34);
   if (O.onL) add(fLb(zL), [r.lb], zL * 1.4, false, O.cL, zL, zT * .8);
-  /* sumber terjemahan: wajib tampil, kecuali Kemenag (pilihan) */
-  if (O.onT && r.tr && r.src && (O.tr !== "kemenag" || O.onS)) { const z = Math.max(14, zT * .56); add(fTr(z), r.src.split(" "), z * 1.35, false, O.cT, z, zT * .55); }
   /* posisi memakai batas tinta asli, jadi harakat tidak pernah terpotong atau menimpa bagian lain */
   let y = 0, prev = null, w = 0;
   b.forEach(l => { y = !prev ? l.up : l.lh ? prev.y + Math.max(l.lh, prev.dn + l.up + l.z * .04) : prev.y + prev.dn + l.gap + l.up; l.y = y; prev = l; w = Math.max(w, l.w); });
@@ -160,7 +157,7 @@ V.innerHTML = '<div class="pgw"><div class="pgh"><h2 id="pgT">Unduh PNG transpar
 '<p class="note" id="pgI" role="status"></p><div class="act" style="margin-top:12px"><button class="cta" id="pgO" type="button">Unduh PNG</button><button class="ghost" id="pgZ" type="button">Unduh semua ayat (ZIP)</button></div>' +
 '<p class="note">Latar gelap dan terang hanya untuk pratinjau. File PNG yang diunduh latarnya transparan.</p></section>' +
 '<div style="display:grid;gap:18px"><section class="panel"><h2>Ayat</h2><label for="pgS">Surah</label><select id="pgS"></select><div class="two"><div><label for="pgF">Dari ayat</label><input id="pgF" type="number" min="1" inputmode="numeric"></div><div><label for="pgU">Sampai ayat</label><input id="pgU" type="number" min="1" inputmode="numeric"></div></div><div class="pgl" id="pgR"></div></section>' +
-'<section class="panel"><h2>Isi dan tampilan</h2><label class="ckrow" style="margin-top:0"><input type="checkbox" id="pg_onT" style="width:auto;min-height:0;accent-color:var(--gold)"> Tampilkan terjemahan</label><label class="ckrow"><input type="checkbox" id="pg_onL" style="width:auto;min-height:0;accent-color:var(--gold)"> Tampilkan label surah dan ayat</label><label class="ckrow"><input type="checkbox" id="pg_onS" style="width:auto;min-height:0;accent-color:var(--gold)"> <span id="pgW"></span></label>' +
+'<section class="panel"><h2>Isi dan tampilan</h2><label class="ckrow" style="margin-top:0"><input type="checkbox" id="pg_onT" style="width:auto;min-height:0;accent-color:var(--gold)"> Tampilkan terjemahan</label><label class="ckrow"><input type="checkbox" id="pg_onL" style="width:auto;min-height:0;accent-color:var(--gold)"> Tampilkan label surah dan ayat</label>' +
 '<label for="pg_tr" style="margin-top:14px">Terjemahan</label><select id="pg_tr">' + opt(TRS.filter(x => x.k !== "tanpa"), x => [x.k, x.n]) + '</select>' +
 '<div class="two"><div><label for="pg_fA">Font Arab</label><select id="pg_fA">' + opt(AF, f => [f[0], f[3]]) + '</select></div><div><label for="pg_fT">Font terjemahan</label><select id="pg_fT">' + opt(LF, f => [f, f]) + '</select></div></div>' +
 '<h3>Ukuran canvas</h3><div class="chips" id="pgC" style="margin-top:8px"></div><h3>Warna</h3><div id="pgK"></div><h3>Bayangan dan outline</h3><div class="chips" id="pgE" style="margin-top:8px"></div><h3>Ukuran dan jarak</h3><div id="pgG"></div>' +
@@ -211,11 +208,10 @@ COL.forEach(([k, t]) => { const d = document.createElement("div"); d.className =
   const i = document.createElement("input"); i.type = "color"; i.id = "pg_" + k; i.setAttribute("aria-label", "Warna lain untuk " + t); i.oninput = () => { if (busy) return; O[k] = i.value; upd(); }; p.appendChild(i); d.append(s, p); q("pgK").appendChild(d); });
 RNG.forEach(([k, t, a, b, st]) => { const d = document.createElement("div"); d.className = "rg"; d.innerHTML = '<label for="pg_' + k + '" style="margin:0">' + t + '</label><input type="range" id="pg_' + k + '" min="' + a + '" max="' + b + '" step="' + st + '"><output id="pgo_' + k + '"></output>'; q("pgG").appendChild(d); q("pg_" + k).oninput = e => { if (busy) return; O[k] = +e.target.value; upd(); }; });
 ["fA", "fT"].forEach(k => { q("pg_" + k).onchange = e => { if (busy) { ui(); return; } O[k] = e.target.value; upd(); }; });
-["onT", "onL", "onS"].forEach(k => { q("pg_" + k).onchange = e => { if (busy) { ui(); return; } O[k] = e.target.checked; upd(); }; });
-q("pg_tr").onchange = e => { if (busy) { ui(); return; } O.tr = e.target.value; save(); ui(); load(); };
+["onT", "onL"].forEach(k => { q("pg_" + k).onchange = e => { if (busy) { ui(); return; } O[k] = e.target.checked; upd(); }; });
+q("pg_tr").onchange = e => { if (busy) { ui(); return; } O.tr = e.target.value; save(); load(); };
 function ui() {
   ["fA", "fT", "tr"].forEach(k => { q("pg_" + k).value = O[k]; }); ["onT", "onL"].forEach(k => { q("pg_" + k).checked = O[k]; });
-  const must = O.tr !== "kemenag"; q("pg_onS").checked = O.onT && (must || O.onS); q("pg_onS").disabled = must || !O.onT; q("pgW").textContent = "Tampilkan sumber terjemahan" + (must ? " (wajib untuk terjemahan ini)" : "");
   COL.forEach(([k]) => { q("pg_" + k).value = O[k]; q("pg_" + k).parentNode.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.c === O[k].toLowerCase())); });
   RNG.forEach(r => { q("pg_" + r[0]).value = O[r[0]]; q("pgo_" + r[0]).textContent = r[5](O[r[0]]); });
   [["pgC", "sz"], ["pgE", "ef"]].forEach(([b, k]) => [...q(b).children].forEach(c => { const on = c.dataset.v === O[k]; c.classList.toggle("on", on); c.setAttribute("aria-pressed", String(on)); }));
