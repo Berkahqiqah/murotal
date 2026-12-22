@@ -1131,7 +1131,7 @@ body.fvon{overflow:hidden}
 <div class="ol" id="oList"></div>
 <details><summary>Salin atau tempel waktu</summary><textarea id="oTs" rows="6" spellcheck="false" placeholder="70:2=0.40&#10;70:3=3.10&#10;71=7.85"></textarea><div class="act" style="margin-top:8px"><button class="ghost sm" id="oApply" type="button">Terapkan waktu ini</button></div><p class="note" style="margin-top:8px">Satu baris per ayat: nomor ayat, tanda sama dengan, lalu detik (boleh 1:05.3). Nomor 0 berarti teks dikosongkan.</p></details>
 </section>
-<section class="panel" id="pTr"><h2>Terjemahan</h2><select id="trs" aria-label="Pilih terjemahan"></select><label class="note" for="trs2" style="display:block;margin:12px 0 6px">Terjemahan kedua (opsional, tampil di bawah terjemahan pertama)</label><select id="trs2" aria-label="Pilih terjemahan kedua"></select><p class="note" style="margin-top:10px">Teks Arab memakai standar Kemenag. Terjemahan bawaan juga dari Kemenag RI.</p></section>
+<section class="panel" id="pTr"><h2>Terjemahan</h2><select id="trs" aria-label="Pilih terjemahan"></select><label class="note" for="trs2" style="display:block;margin:12px 0 6px">Terjemahan kedua (opsional, tampil di bawah terjemahan pertama)</label><select id="trs2" aria-label="Pilih terjemahan kedua"></select><p class="note" style="margin-top:10px">Teks Arab memakai standar Kemenag. Terjemahan bawaan juga dari Kemenag RI. Untuk terjemahan lain, nama sumbernya ikut tampil di video dan gambar sesuai ketentuan penerbitnya.</p></section>
 <section class="panel" id="pQari"><h2>Suara qari</h2><div class="qg" id="qs"></div>
 <div id="qMan" hidden><h3>Pilih potongan bacaan</h3>
 <p class="note" style="margin:0 0 10px">Rekaman qari ini belum punya waktu per ayat. Pilih surah dan ayat dulu, cari bacaannya di sini, ambil potongannya, lalu tandai waktu tiap ayat sendiri. Pada rekaman tarawih, letak ayat bisa lebih jauh dari perkiraan.</p>
@@ -1597,7 +1597,7 @@ const strip=s=>s.replace(/[\u064B-\u065F\u0670\u0640\u06D6-\u06ED]/g,"");
 const NOCORS=["qtt.web.id","cdn.islamic.network"];
 async function fx(u,kind){const er=[],px="/api/get?u="+encodeURIComponent(u);for(const t of NOCORS.includes(new URL(u).hostname)?[px,u]:[u,px]){const ab=new AbortController(),tm=setTimeout(()=>ab.abort(),10000);try{const r=await fetch(t,{signal:ab.signal});clearTimeout(tm);if(r.ok)return kind==="json"?await r.json():kind==="text"?await r.text():await r.arrayBuffer();er.push(r.status)}catch(e){clearTimeout(tm);er.push("diblokir")}}throw new Error(new URL(u).host+" ("+er.join(", ")+")")}
 /* ---------- teks: Arab + terjemahan Kemenag (bawaan); terjemahan lain bisa dipilih ---------- */
-const TRS=[{k:"kemenag",n:"Kemenag RI",cap:"Kemenag RI"},{k:"kingfahd",n:"Kompleks Raja Fahd",qc:134,cap:"Kompleks Raja Fahd"},{k:"sabiq",n:"The Sabiq Company",qc:141,cap:"The Sabiq Company"},{k:"tafsiriyah",n:"Tarjamah Tafsiriyah",cap:"Tarjamah Tafsiriyah, qtt.web.id"},{k:"en",n:"English (Saheeh)",qc:20,cap:"Saheeh International"},{k:"tanpa",n:"Tanpa terjemahan",cap:""}];
+const TRS=[{k:"kemenag",n:"Kemenag RI",cap:"Kemenag RI"},{k:"kingfahd",n:"Kompleks Raja Fahd",qc:134,cap:"Kompleks Raja Fahd, via Quran.com"},{k:"sabiq",n:"The Sabiq Company",qc:141,cap:"The Sabiq Company, via Quran.com"},{k:"tafsiriyah",n:"Tarjamah Tafsiriyah",cap:"Tarjamah Tafsiriyah, qtt.web.id"},{k:"en",n:"English (Saheeh)",qc:20,cap:"Saheeh International, via Quran.com"},{k:"tanpa",n:"Tanpa terjemahan",cap:""}];
 const QTT="https://qtt.web.id/";
 function qLines(root,n){const L=[],BL=/^(P|DIV|H[1-6]|LI|UL|OL|SECTION|ARTICLE|HEADER|FOOTER|MAIN|NAV|ASIDE|BLOCKQUOTE|TABLE|TR|FIGURE|BR|HR|BUTTON)$/,re=new RegExp("(?:^|/)"+n+"/(\\d+)/?$");let cur="";
  const flush=()=>{const t=cur.replace(/\s+/g," ").trim();if(t)L.push({t});cur=""};
@@ -1614,7 +1614,7 @@ function qRows(L,cnt){const mp=new Map();
 async function getQtt(n){const cnt=surahs[n-1].numberOfAyahs,html=await fx(QTT+n,"text"),d=new DOMParser().parseFromString(html,"text/html");
  return qRows(qLines(d.body||d.documentElement,n),cnt).map(r=>({gl:GLO[n-1]+r.num,num:r.num,ar:r.ar,id:r.id}))}
 const noSup=t=>String(t||"").replace(/<sup[^>]*>.*?<\/sup>/gi,"").replace(/<[^>]+>/g,"").replace(/\s+/g," ").trim();
-const trInfo=()=>TRS.find(x=>x.k===S.trs)||TRS[0],tr2Info=()=>S.trs2&&S.trs2!==trInfo().k&&S.trs2!=="tanpa"?TRS.find(x=>x.k===S.trs2)||null:null,trCap=()=>[trInfo().cap,(tr2Info()||{}).cap].filter(Boolean).join(" · "),tkey=n=>n+"|"+trInfo().k+"|"+((tr2Info()||{}).k||"");
+const trInfo=()=>TRS.find(x=>x.k===S.trs)||TRS[0],tr2Info=()=>S.trs2&&S.trs2!==trInfo().k&&S.trs2!=="tanpa"?TRS.find(x=>x.k===S.trs2)||null:null,/* mode Gambar: Kemenag tidak wajib dicantumkan, sumber lain wajib */trCap=()=>[trInfo(),tr2Info()].filter(x=>x&&x.cap&&!(IMG&&x.k==="kemenag")).map(x=>x.cap).join(" · "),tkey=n=>n+"|"+trInfo().k+"|"+((tr2Info()||{}).k||"");
 async function qcTr(n,id){const j=await fx("https://api.quran.com/api/v4/quran/translations/"+id+"?chapter_number="+n,"json");return j.translations.map(x=>noSup(x.text))}
 /* Arab dan terjemahan Kemenag (lewat equran.id). Cadangan: alquran.cloud */
 async function getKemenag(n){try{const j=await fx("https://equran.id/api/v2/surat/"+n,"json");const a=j.data.ayat;if(a.length!==surahs[n-1].numberOfAyahs)throw new Error("jumlah ayat tidak cocok");
@@ -1986,7 +1986,7 @@ function wrapT(a,b,ts,ft,mw){const L=wrap(a||"","500 "+ts+"px "+ft,"ltr",mw);ret
 function drawT(T,y0,tl,ts,ft){const f="500 "+ts+"px "+ft,f2="italic 400 "+ts*.9+"px "+ft,a=g.globalAlpha;T.forEach((l,i)=>{const s2=l[0]===T2M;g.font=s2?f2:f;g.globalAlpha=s2?a*.8:a;g.fillText(s2?l.slice(1):l,W/2,y0+i*tl)});g.font=f;g.globalAlpha=a}
 function rr(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
 const DEMO={a:{gl:0,num:1,ar:"\u0628\u0650\u0633\u0652\u0645\u0650 \u0671\u0644\u0644\u0651\u064e\u0647\u0650 \u0671\u0644\u0631\u0651\u064e\u062d\u0652\u0645\u064e\u0670\u0646\u0650 \u0671\u0644\u0631\u0651\u064e\u062d\u0650\u064a\u0645\u0650",id:"Dengan nama Allah Yang Maha Pengasih, Maha Penyayang."},start:0,dur:1};
-function layout(c,Ld){const key=[S.trs,S.trs2,(c.a.id2||"").length,c.a.gl,c.a.num,c.a.vp==null?"":c.a.vp,c.a.ar.length,W,H,S.fA,S.fT,S.sA,S.sT,fv,hdB(),tp0(W>H)].join("|");if(key===LK&&LV)return LV;
+function layout(c,Ld){const key=[S.trs,S.trs2,c.a.id,c.a.id2||"",c.a.gl,c.a.num,c.a.vp==null?"":c.a.vp,c.a.ar.length,W,H,S.fA,S.fT,S.sA,S.sT,fv,hdB(),tp0(W>H)].join("|");if(key===LK&&LV)return LV;
 const Q=qd(c.a),n=c.a.ar.length+5,ar=Q?Q.w.slice(c.a.wo||0,(c.a.wo||0)+rWords(c.a.ar).length).filter(Boolean).join(" ")+" "+Q.e:c.a.ar+"\u00a0\ufd3f"+AR(c.a.num)+"\ufd3e",fa=Q?Q.fa:'"'+qFa()+'"',ft='"'+S.fT+'"',top0=tp0(Ld),bot=H-(Ld?130:230)-hdB(),mw=W-(Ld?260:110);
 let sz=(Ld?(n>300?34:n>180?40:n>100?46:54):(n>300?38:n>180?46:n>100?54:64))*S.sA,ts=(c.a.id.length+(c.a.id2||"").length>220?(Ld?20:22):(Ld?24:26))*S.sT,lh,L,T,tl,bh;
 for(let k=0;k<90;k++){lh=sz*1.9;L=wrap(ar,sz+"px "+fa,"rtl",mw);T=wrapT(c.a.id,c.a.id2,ts,ft,mw);tl=ts*1.5;bh=L.length*lh+50+T.length*tl;if(bh<=bot-top0||sz<=18)break;sz-=2;ts=Math.max(13,ts-.5)}
@@ -2148,7 +2148,7 @@ function reelInfo(c){const own=!!c.own,buf=own?obuf():c.buf;if(!buf||!c.a)return
  const ak=adjKey(c),ov=ADJ[ak];
  if(ov){let prev=-3;ph.forEach((p,j)=>{const old0=p.t0,old1=p.t1;let a0=ov.t&&typeof ov.t[j]==="number"?ov.t[j]:p.t0;a0=Math.max(prev+.1,a0);prev=a0;p.na=a0;p.o0=old0;p.o1=old1});
   ph.forEach((p,j)=>{const a1=ph[j+1]?ph[j+1].na:Math.max(p.o1,p.na+.3),f=(a1-p.na)/Math.max(.05,p.o1-p.o0);p.ws.forEach(u=>{u.at=p.na+(u.at-p.o0)*f});p.t0=p.na;p.t1=a1;
-   const tr=ov.tr&&ov.tr[S.trs];if(tr&&typeof tr[j]==="string")p.tr=tr[j]})}
+   const tr=S.trs!=="tafsiriyah"&&ov.tr&&ov.tr[S.trs];if(tr&&typeof tr[j]==="string")p.tr=tr[j]})}
  R={k,ak,ph,sp,se,timed,lay:null,a:c.a};RC.set(k,R);return R}
 function segR(x){const k=[S.rfw,S.trs,S.trs2,rver].join("|");if(x._R&&x._Rk===k)return x._R;x._Rk=k;return x._R=reelInfo(x)}
 function reelLead(x){const R=segR(x);return R?Math.max(0,R.sp+S.rfo)+.05:0}
@@ -2191,11 +2191,11 @@ const adjSave=()=>{try{localStorage.setItem("ar-adj",JSON.stringify(ADJ))}catch(
 const nowT=()=>(playing?AC.currentTime-t0:off)-(ready?ci():0);
 function adjPick(){if(!ready)return null;const t=nowT();if(S.mode==="own")return ownCur(t)||(OM.find(x=>x.n>0)?ownCur(OM.find(x=>x.n>0).t):null);let c=segs[0];segs.forEach(x=>{if(t>=x.start-.2+reelLead(x))c=x});return c}
 function adjRender(){const L=$("#adjList");L.textContent="";if(!adjC){L.innerHTML='<p class="note">Tekan Buat video dulu.</p>';return}
- const R=adjC.own?reelInfo(adjC):segR(adjC);if(!R)return;const h=document.createElement("p");h.className="note";h.textContent="Ayat "+adjC.a.num;L.appendChild(h);
+ const R=adjC.own?reelInfo(adjC):segR(adjC);if(!R)return;const h=document.createElement("p");h.className="note";h.textContent="Ayat "+adjC.a.num+(S.trs==="tafsiriyah"?". Teks Tarjamah Tafsiriyah tidak bisa diubah (lisensi CC BY-ND), waktunya tetap bisa.":"");L.appendChild(h);
  const ent=()=>ADJ[R.ak]||(ADJ[R.ak]={t:[],tr:{}});
  R.ph.forEach((p,j)=>{const d=document.createElement("div");d.className="adjr";
   d.innerHTML='<div class="adja" dir="rtl"></div><textarea rows="2" aria-label="Terjemahan frasa"></textarea><div class="adjb"><button type="button" class="ghost sm" data-d="-0.2">-0,2</button><output></output><button type="button" class="ghost sm" data-d="0.2">+0,2</button><button type="button" class="ghost sm" data-d="now">Mulai di sini</button></div>';
-  d.querySelector(".adja").textContent=p.ws.filter(u=>!u.mk).map(u=>u.t).join(" ");const ta=d.querySelector("textarea");ta.value=p.tr;d.querySelector("output").textContent=p.t0.toFixed(1)+" dtk";
+  d.querySelector(".adja").textContent=p.ws.filter(u=>!u.mk).map(u=>u.t).join(" ");const ta=d.querySelector("textarea");ta.value=p.tr;if(S.trs==="tafsiriyah"){ta.readOnly=true;ta.title="Tarjamah Tafsiriyah berlisensi CC BY-ND, teksnya tidak boleh diubah."}d.querySelector("output").textContent=p.t0.toFixed(1)+" dtk";
   ta.onchange=()=>{const e=ent();const cur=R.ph.map(q=>q.tr);cur[j]=ta.value.trim();(e.tr||(e.tr={}))[S.trs]=cur;adjSave();adjRender()};
   d.querySelectorAll("button").forEach(b=>b.onclick=()=>{const e=ent();if(!e.t)e.t=[];const v=b.dataset.d==="now"?relT(adjC,R,nowT())+LEAD:p.t0+ +b.dataset.d;e.t[j]=Math.round(v*100)/100;adjSave();adjRender()});
   L.appendChild(d)})}
@@ -2223,7 +2223,7 @@ if(P.dv!=null){g.fillStyle="rgba(255,210,122,.7)";rr(W/2-36,P.dv,72,4,2);g.fill(
 g.direction="ltr";g.fillStyle=tT();drawT(T,P.ty,tl,ts,Y.ft);
 if(IMG&&c!==DEMO){const sr=cur();if(sr){g.globalAlpha=.7;g.font="500 "+Math.round(ts*.72)+"px "+Y.ft;g.fillText("["+sr.englishName+" "+sr.number+": "+c.a.num+"]",W/2,P.ty+(T.length-1)*tl+Math.round(ts*1.2));g.globalAlpha=1}}
 }const mx=Ld?200:100,by=H-(Ld?48:128);g.globalAlpha=1;drawQn(Ld);
-if(ready&&trCap()){g.direction="ltr";g.font="500 "+(Ld?15:18)+"px "+SF;g.fillStyle=LBG?"rgba(0,0,0,.5)":"rgba(255,255,255,.5)";g.fillText(trCap(),W/2,H-(Ld?98:206))}
+if((ready||(IMG&&c!==DEMO))&&trCap()){g.direction="ltr";g.font="500 "+(Ld?15:18)+"px "+SF;g.fillStyle=LBG?"rgba(0,0,0,.5)":"rgba(255,255,255,.5)";g.fillText(trCap(),W/2,H-(Ld?98:206),W-40)}
 if(!SNAP&&!IMG){g.fillStyle=LBG?"rgba(0,0,0,.15)":"rgba(255,255,255,.18)";rr(mx,by,W-2*mx,6,3);g.fill();g.fillStyle="#ffd27a";rr(mx,by,Math.max(6,(W-2*mx)*cl(t/(total||1),0,1)),6,3);g.fill()}}
 
 /* ---------- kata pembuka & penutup: kartu teks + suara AI (Google AI Studio, API key milik member) ----------
@@ -2440,7 +2440,7 @@ function setMd(img){if(img===IMG)return;if(img&&isTrial()){m("Mode gambar khusus
  if(img){$("#pQari").hidden=true;IMI=0;imLbl();imLoad();m("Mode gambar: pilih surah dan ayat, atur tampilan, lalu tekan Simpan gambar. Tidak perlu Buat video.")}else{uiMode();m("")}}
 $("#mdV").onclick=()=>setMd(false);$("#mdI").onclick=()=>setMd(true);
 /* Unduh PNG transparan: kode di js/png.js, dimuat saat tombol ditekan */
-let pngGo=null;$("#pngB").onclick=()=>{if(pngGo){pngGo();return}const b=$("#pngB"),c=document.createElement("script");b.disabled=true;c.src="/js/png.js?v=1";c.onload=()=>{b.disabled=false;pngGo=window.ARPNG({$,surahs,getKemenag,getQtt,qcTr,TRS,TFN,isTrial,openPro,toast});pngGo()};c.onerror=()=>{b.disabled=false;c.remove();m("Fitur PNG gagal dimuat. Cek koneksi lalu coba lagi.",1)};document.body.appendChild(c)};
+let pngGo=null;$("#pngB").onclick=()=>{if(pngGo){pngGo();return}const b=$("#pngB"),c=document.createElement("script");b.disabled=true;c.src="/js/png.js?v=2";c.onload=()=>{b.disabled=false;pngGo=window.ARPNG({$,surahs,getKemenag,getQtt,qcTr,TRS,TFN,isTrial,openPro,toast});pngGo()};c.onerror=()=>{b.disabled=false;c.remove();m("Fitur PNG gagal dimuat. Cek koneksi lalu coba lagi.",1)};document.body.appendChild(c)};
 [["bulat","Bulat"],["garis","Garis"],["merek","Warna merek"],["ikon","Ikon saja"]].forEach(([v,n])=>mkb("#soM","chip",n,()=>{SO.md=v;soSave();soUI()},{v}));
 [["row","Nama + deret ikon"],["each","Tiap ikon dengan namanya"]].forEach(([v,n])=>mkb("#soS","chip",n,()=>{SO.st=v;soSave();soUI()},{v}));
 function soUI(){let tr=false;try{tr=isTrial()}catch(e){}$("#soOn").checked=SO.on&&!tr;$("#sox").hidden=!$("#soOn").checked;$("#soN").value=SO.name;$("#soZ").value=String(SO.sz);$("#o_soZ").textContent=Math.round(SO.sz*100)+"%";
