@@ -66,8 +66,19 @@ async function rpc(name, args) {
 }
 
 // Semua user dalam satu query lewat fungsi SQL admin_users(). Bentuknya disamakan dengan Auth API.
+// Supabase mengirim maksimal 1000 baris per permintaan, jadi diambil per halaman sampai habis.
+async function rpcUsers() {
+  const byId = new Map();
+  for (let p = 0; p < 200; p++) {
+    const rows = await rpc("admin_users?order=created_at.desc,id&limit=1000&offset=" + p * 1000);
+    if (!Array.isArray(rows)) return null;
+    rows.forEach(u => byId.set(u.id, u)); // pendaftar baru saat membaca bisa menggeser halaman: id ganda dibuang
+    if (rows.length < 1000) break;
+  }
+  return [...byId.values()];
+}
 async function listUsers() {
-  const rows = await rpc("admin_users");
+  const rows = await rpcUsers();
   if (Array.isArray(rows)) {
     return rows.map(u => ({
       id: u.id, email: u.email, created_at: u.created_at, last_sign_in_at: u.last_sign_in_at,
