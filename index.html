@@ -2072,7 +2072,10 @@ function drawQn(Ld){const qn=qnT();if(!qn||S.qnP>5||IMG)return;const col=S.qnP%3
 /* letak teks Arab (top), baris pertama terjemahan (ty), dan garis pemisah (dv) menurut pilihan posisi terjemahan.
    rf = tinggi baris keterangan surah di bawah terjemahan (gaya reel) */
 function trPos(Y,nA,nT,bh,Ld,rf){const t0=topY(Y,bh,Ld)+S.yA*H,{lh,sz,ts,tl}=Y;
- if(!S.trP||!nT){const y=t0+nA*lh+6,P=trY(t0,nA,lh,sz,ts,tl,nT,y);return{top:t0,ty:P.ty,dv:P.moved&&S.yT<0?P.ty+(nT-1)*tl+Math.round(rf?rf+ts*.6:ts*.8):y}}
+ if(!S.trP||!nT){const y=t0+nA*lh+6,P=trY(t0,nA,lh,sz,ts,tl,nT,y);
+  /* digeser terlalu jauh sampai keluar layar: baris pertama tak terlihat = taruh di atas nama qari, hanya baris akhir yang terpotong = naikkan secukupnya */
+  if(nT){const e=(nT-1)*tl+ts*.35;if(P.ty+ts*.35>H)P.ty=Math.max(t0+(nA-1)*lh+sz*1.7+ts*1.1,Math.min(Y.bot-28-(nT-1)*tl-rf,H-e));else if(P.ty+e>H)P.ty=Math.max(t0+(nA-1)*lh+sz*1.7+ts*1.1,H-e-4)}
+  return{top:t0,ty:P.ty,dv:P.moved&&S.yT<0?P.ty+(nT-1)*tl+Math.round(rf?rf+ts*.6:ts*.8):y}}
  const aH=nA*lh,tH=(nT-1)*tl+rf,gap=ts*.5+28+sz*.4,mid=(Ld?H*.53:H*.48)-aH/2+S.yA*H;
  if(S.trP===1){const ty=Math.min(t0+ts+S.yT*H,t0+ts);return{top:t0+ts+tH+gap,ty:Math.max(ts+8,ty),dv:t0+ts+tH+ts*.5+12}}
  if(S.trP===2){const ty=Math.max(ts+8,Y.top0+ts+S.yT*H);return{top:Math.max(mid,ty+tH+gap),ty,dv:null}}
