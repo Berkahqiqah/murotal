@@ -1411,10 +1411,21 @@ function solUI(){const on=bcOn(),k=BCS.some(x=>x[1]===S.bc);[...$("#sol").childr
 let manU="";const isMan=()=>qari()[3].startsWith("man:");
 function mk(){if(typeof phUI==="function"&&typeof TPL!=="undefined")try{phLock=isTrial()}catch(e){}manUI();[...$("#qs").children].forEach(b=>b.classList.toggle("on",+b.dataset.i===S.qari));[...$("#ths").children].forEach(b=>{const i=+b.dataset.i;b.classList.toggle("on",i===-1?M.on:(i===S.th&&!bcOn()&&!M.on&&(!S.ph||phLock)&&(!S.mo||phLock)))});{const u=$("#upw").children[0];if(u)u.classList.toggle("on",M.on)}try{solUI()}catch(e){}try{const o=$("#soOn");o.checked=SO.on&&!isTrial();$("#sox").hidden=!o.checked}catch(e){}if(typeof phUI==="function"&&typeof TPL!=="undefined")phUI();$("#mc").hidden=!M.el;[...$("#ars").children].forEach(b=>b.classList.toggle("on",b.dataset.a===S.ar))}
 function thumb(el,w,h){const c=document.createElement("canvas");c.width=c.height=100;const x=c.getContext("2d"),r=Math.max(100/w,100/h);x.drawImage(el,(100-w*r)/2,(100-h*r)/2,w*r,h*r);return c.toDataURL("image/jpeg",.7)}
-function fin(el,url,name,v){if(M.el&&M.v)M.el.pause();if(M.url)URL.revokeObjectURL(M.url);M.el=el;M.v=v;M.url=url;M.name=name;M.on=true;const w=v?el.videoWidth:el.naturalWidth,h=v?el.videoHeight:el.naturalHeight,t=$("#upw").children[0],i=t.querySelector("i");try{i.style.backgroundImage="url("+thumb(el,w,h)+")"}catch(e){}i.className="";i.textContent="";t.querySelector("span").textContent="Milikmu";if(playing&&v)el.play().catch(()=>{});mk();m("Latar dipakai: "+name)}
-$("#fm").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const url=URL.createObjectURL(f);if(f.type.startsWith("video")){const el=document.createElement("video");el.muted=true;el.loop=true;el.playsInline=true;el.preload="auto";el.onloadeddata=()=>{el.onloadeddata=null;fin(el,url,f.name,true)};el.onerror=()=>m("Video ini tidak bisa dibuka browser. Coba format MP4.",1);el.src=url}else{const el=new Image();el.onload=()=>fin(el,url,f.name,false);el.onerror=()=>m("Gambar ini tidak bisa dibuka.",1);el.src=url}};
+/* pembaca video di HP jumlahnya terbatas: video lama dilepas benar-benar, tidak cukup dijeda */
+function vLepas(el){if(!el||el.tagName!=="VIDEO")return;try{el.onerror=el.onloadeddata=null;el.pause();el.removeAttribute("src");el.load()}catch(e){}}
+/* video latar yang diputus HP di tengah jalan dibuka ulang sendiri dan lanjut di posisi yang sama (paling banyak 4 kali dalam semenit) */
+function vBuka(url,siap,gagal){const el=document.createElement("video");let ada=false,ps=0,cb=[];el.muted=true;el.loop=true;el.playsInline=true;el.preload="auto";el.addEventListener("timeupdate",()=>{if(!el.error&&el.currentTime)ps=el.currentTime});
+ el.onloadeddata=()=>{if(!ada){ada=true;siap(el);return}if(ps)try{el.currentTime=ps}catch(e){}if(playing&&VE()===el)el.play().catch(()=>{});else if(ready&&!rnd&&!playing)el.addEventListener("seeked",()=>{if(!playing&&!rnd)drawAll(off)},{once:true})};
+ el.onerror=()=>{const n=Date.now(),er=el.error;console.warn("video latar putus",er&&er.code,er&&er.message);cb=cb.filter(t=>n-t<60000);if(cb.length>=(ada?4:2)){gagal(ada);return}cb.push(n);setTimeout(()=>{if(!el.onerror)return;el.src=url;el.load()},250*cb.length)};
+ el.src=url;return el}
+function fin(el,url,name,v){if(M.el&&M.v&&M.el!==el)vLepas(M.el);if(M.url)URL.revokeObjectURL(M.url);M.el=el;M.v=v;M.url=url;M.name=name;M.on=true;const w=v?el.videoWidth:el.naturalWidth,h=v?el.videoHeight:el.naturalHeight,t=$("#upw").children[0],i=t.querySelector("i");try{i.style.backgroundImage="url("+thumb(el,w,h)+")"}catch(e){}i.className="";i.textContent="";t.querySelector("span").textContent="Milikmu";if(playing&&v)el.play().catch(()=>{});mk();m("Latar dipakai: "+name)}
+$("#fm").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;if(f.type.startsWith("video")){const no=++fmN;let b=f;
+ /* video disalin ke memori browser: di Android izin membaca berkas galeri bisa dicabut di tengah jalan, lalu latar jadi hitam */
+ if(f.size<=15e7){m("Membuka video latar...");try{b=new Blob([await f.arrayBuffer()],{type:f.type})}catch(x){if(no===fmN)m("Video ini tidak bisa dibaca dari penyimpanan HP. Kalau asalnya dari Google Foto atau Drive, unduh dulu ke HP, lalu pilih lagi.",1);return}if(no!==fmN)return}
+ const url=URL.createObjectURL(b);vBuka(url,el=>{if(no===fmN)fin(el,url,f.name,true);else{vLepas(el);URL.revokeObjectURL(url)}},ada=>m(ada?"HP ini berhenti memutar video latar. Videonya tetap bisa dicoba disimpan. Kalau latarnya hitam, tutup aplikasi lain, muat ulang halaman, lalu pilih videonya lagi.":"Video ini tidak bisa dibuka browser. Coba format MP4 (H.264), atau tutup aplikasi lain lalu pilih lagi.",1))}else{fmN++;const url=URL.createObjectURL(f);const el=new Image();el.onload=()=>fin(el,url,f.name,false);el.onerror=()=>m("Gambar ini tidak bisa dibuka.",1);el.src=url}};
+let fmN=0;
 $("#chg").onclick=()=>$("#fm").click();
-$("#rm").onclick=()=>{if(M.el&&M.v)M.el.pause();if(M.url)URL.revokeObjectURL(M.url);M.el=null;M.v=false;M.on=false;M.url="";const t=$("#upw").children[0],i=t.querySelector("i");i.className="up";i.style.backgroundImage="";i.textContent="+";t.querySelector("span").textContent="Unggah";mk()};
+$("#rm").onclick=()=>{fmN++;if(M.el&&M.v)vLepas(M.el);if(M.url)URL.revokeObjectURL(M.url);M.el=null;M.v=false;M.on=false;M.url="";const t=$("#upw").children[0],i=t.querySelector("i");i.className="up";i.style.backgroundImage="";i.textContent="+";t.querySelector("span").textContent="Unggah";mk()};
 $("#dim").oninput=e=>S.dim=+e.target.value;
 function setAR(a){S.ar=a;const l=a==="16:9";W=l?1280:720;H=l?720:1280;PSK=1;cv.width=W;cv.height=H;cv.style.aspectRatio=W+"/"+H;$(".phone").classList.toggle("land",l);mk()}
 mkb("#ars","chip","9:16 Vertikal",()=>setAR("9:16"),{a:"9:16"});mkb("#ars","chip","16:9 Horizontal",()=>setAR("16:9"),{a:"16:9"});
@@ -2374,9 +2385,9 @@ function cfRowsAll(){cfRows("in");cfRows("out")}
 /* latar kartu: gambar atau video sendiri (disimpan di IndexedDB) */
 var CMED=new Map();let medF=null;
 function medLoad(id,bl){return new Promise((ok,no)=>{const v=/^video\//.test(bl.type),u=URL.createObjectURL(bl);
- if(v){const el=document.createElement("video");el.muted=true;el.loop=true;el.playsInline=true;el.preload="auto";el.onloadeddata=()=>{const o=CMED.get(id);if(o)URL.revokeObjectURL(o.u);CMED.set(id,{el,v:1,u});ok()};el.onerror=()=>{URL.revokeObjectURL(u);no(new Error("v"))};el.src=u}
+ if(v){const el=document.createElement("video");el.muted=true;el.loop=true;el.playsInline=true;el.preload="auto";el.onloadeddata=()=>{const o=CMED.get(id);if(o){vLepas(o.el);URL.revokeObjectURL(o.u)}CMED.set(id,{el,v:1,u});ok()};el.onerror=()=>{URL.revokeObjectURL(u);no(new Error("v"))};el.src=u}
  else{const im=new Image();im.onload=()=>{const o=CMED.get(id);if(o)URL.revokeObjectURL(o.u);CMED.set(id,{el:im,v:0,u});ok()};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error("i"))};im.src=u}})}
-function medDel(c){const o=CMED.get(c.id);if(o){if(o.v)o.el.pause();URL.revokeObjectURL(o.u)}CMED.delete(c.id);rDel("m:"+c.id);delete c.mn;if(c.bg==="media")c.bg="tema";cfSave();cfRowsAll()}
+function medDel(c){const o=CMED.get(c.id);if(o){if(o.v)vLepas(o.el);URL.revokeObjectURL(o.u)}CMED.delete(c.id);rDel("m:"+c.id);delete c.mn;if(c.bg==="media")c.bg="tema";cfSave();cfRowsAll()}
 $("#cfMF").onchange=async e=>{const fl=e.target.files&&e.target.files[0],c=medF;e.target.value="";medF=null;if(!fl||!c){cfRowsAll();return}
  const v=/^video\//.test(fl.type);if(fl.size>(v?1e8:15e6)){$("#cfM").textContent=v?"Video latar maksimal 100 MB.":"Gambar latar maksimal 15 MB.";cfRowsAll();return}
  $("#cfM").textContent="Membaca "+(v?"video":"gambar")+"...";
@@ -2626,7 +2637,7 @@ $("#fo").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)re
  const url=URL.createObjectURL(f),el=document.createElement("video");el.muted=true;el.loop=true;el.playsInline=true;el.preload="auto";
  try{await new Promise((ok,no)=>{el.onloadeddata=()=>ok();el.onerror=()=>no(new Error("Video ini tidak bisa dibuka browser. Coba ekspor ulang sebagai MP4 (H.264)."));el.src=url})}
  catch(err){URL.revokeObjectURL(url);m(err.message,1);return}
- if(O.el)O.el.pause();if(O.url)URL.revokeObjectURL(O.url);
+ if(O.el)vLepas(O.el);if(O.url)URL.revokeObjectURL(O.url);
  O.el=el;O.url=url;O.name=f.name;O.size=f.size;O.vbuf=null;oQx();
  m("Membaca suara dari video...");
  try{O.vbuf=await ac().decodeAudioData(await f.arrayBuffer())}catch(err){O.vbuf=null}
@@ -2651,7 +2662,7 @@ async function qToOwn(){if(OWN_PRO_ONLY&&isTrial()){m("Cocokkan manual hanya unt
 /* nama qari yang terisi otomatis dikosongkan lagi saat member mengunggah filenya sendiri */
 let oQa="";const oQx=()=>{if(oQa&&S.oQ===oQa)S.oQ=$("#oQ").value="";oQa=""};
 async function ownTake(out,qn,name,base){stopP();ready=false;
- if(O.el){O.el.pause();if(O.url)URL.revokeObjectURL(O.url);O.el=null;O.url=""}
+ if(O.el){vLepas(O.el);if(O.url)URL.revokeObjectURL(O.url);O.el=null;O.url=""}
  O.vbuf=null;O.abuf=out;O.aname=qn;S.oQ=oQa=$("#oQ").value=qn;O.name=name;O.size=0;O.cs=0;O.ce=0;O._tb=null;S.oAo=false;
  ["#oCs","#oCe"].forEach(q=>{const e=$(q);if(e)e.value=""});{const e=$("#oAo");if(e)e.checked=false}
  OM=[];ownRestore();if(!OM.length)OM=base;
