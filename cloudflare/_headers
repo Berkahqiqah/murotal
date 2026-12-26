@@ -4,6 +4,9 @@
 /iklan
   X-Robots-Tag: noindex
 
+/panel
+  X-Robots-Tag: noindex
+
 /checkout
   X-Robots-Tag: noindex
 
