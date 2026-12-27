@@ -1924,7 +1924,7 @@ const svName=ext=>{try{return"ayat-reels-"+cur().englishName.replace(/[^\w]+/g,"
 async function svSave(blob,nm){svUrl=URL.createObjectURL(blob);$("#svDl").href=svUrl;$("#svDl").setAttribute("download",nm);
 if(svFH){const h=svFH;svFH=null;try{const w=await h.createWritable();await w.write(blob);await w.close();return true}catch(e){console.warn("svSave",e)}}
 const a=document.createElement("a");a.href=svUrl;a.download=nm;document.body.appendChild(a);a.click();a.remove();return false}
-$("#exp").onclick=async()=>{if(expOn)return;if(S.ph&&!M.on&&P.pr)await P.pr;if(expOn)return;if(isTrial()&&FREE_EXPORTS_PER_DAY>0&&exportsLeft()<=0){m("Limit hari ini habis ("+FREE_EXPORTS_PER_DAY+" video). Upgrade ke Pro untuk tanpa batas, atau coba lagi besok.",1);openPro();return}expOn=true;expCancel=false;svUrl="";svFH=null;wkGo();
+$("#exp").onclick=async()=>{if(expOn)return;if(S.ph&&!M.on&&P.pr)await P.pr;if(expOn)return;if(isTrial()&&vHari()>0&&exportsLeft()<=0){m("Limit hari ini habis ("+vHari()+" video). Upgrade ke Pro untuk tanpa batas, atau coba lagi besok.",1);openPro();return}expOn=true;expCancel=false;svUrl="";svFH=null;wkGo();
 if(window.showSaveFilePicker&&!/Android|iPhone|iPad|Mobi/i.test(navigator.userAgent)&&window.self===window.top){try{svFH=await showSaveFilePicker({suggestedName:svName("mp4"),types:[{description:"Video MP4",accept:{"video/mp4":[".mp4"]}}]})}catch(e){if(e&&e.name==="AbortError"){expOn=false;m("Penyimpanan dibatalkan.");return}svFH=null}}
 if(S.mode==="own"&&ready&&ownMissing().length)ready=false;
 if(!ready){svStage("prep","Menyiapkan audio...","Mengunduh audio dan teks ayat. Ini hanya sebentar.");await prep()}
@@ -2823,9 +2823,11 @@ oInfo();ownRender();
 const lm=(t,e)=>{$("#lm").textContent=t;$("#lm").classList.toggle("err",!!e)};
 const DAY=864e5,dstr=d=>d.toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"});
 function plan(){if(!user)return{t:"dev"};const am=user.app_metadata||{};
-if(am.plan==="pro"){const u=am.pro_until?new Date(am.pro_until):null;if(u&&u.getTime()+DAY<Date.now())return{t:"expired",why:"Paket Pro-mu"};return{t:"pro",until:u}}
-if(TRIAL_DAYS>0){const end=new Date(new Date(user.created_at).getTime()+TRIAL_DAYS*DAY);if(end<Date.now())return{t:"expired",why:"Masa trial"};return{t:"trial",until:end}}return{t:"trial",until:null}}
+if(am.plan==="pro"){const u=am.pro_until?new Date(am.pro_until):null;if(u&&u.getTime()+DAY<Date.now())return bkA()?{t:"trial",until:null,h:1}:{t:"expired",why:"Paket Pro-mu"};return{t:"pro",until:u}}
+if(TRIAL_DAYS>0){const end=new Date(new Date(user.created_at).getTime()+TRIAL_DAYS*DAY);if(end<Date.now())return bkA()?{t:"trial",until:null,h:1}:{t:"expired",why:"Masa trial"};return{t:"trial",until:end}}return{t:"trial",until:null}}
 const isTrial=()=>plan().t==="trial";
+/* batas video per hari. Di aplikasi Android, member yang masa trial-nya habis (h) tetap bisa membuat 1 video per hari */
+const vHari=()=>FREE_EXPORTS_PER_DAY||(plan().h?1:0);
 /* Hanya di aplikasi Android: member gratis bisa membuka sebagian fitur Pro dengan menonton iklan, untuk 1 hasil.
    Di web __ayat.hadiah tidak ada, jadi kc() selalu sama dengan isTrial() dan bukaPro() selalu membuka jendela Pro. */
 let BK=null;
@@ -2833,24 +2835,24 @@ const bkA=()=>{const a=window.__ayat;return a&&a.hadiah?a:null};
 function bkR(){if(!BK)try{BK=JSON.parse(localStorage.getItem("ar-bk"))}catch(e){}const id=user?user.id:"";if(!BK||BK.u!==id||(!expOn&&Date.now()-BK.t>216e5))BK={u:id,t:Date.now()};return BK}
 const bkS=()=>{try{localStorage.setItem("ar-bk",JSON.stringify(BK))}catch(e){}};
 const kc=f=>isTrial()&&!(bkA()&&bkR()[f]);
-function bukaPro(f,nm,t,go){const a=bkA();if(a&&!expOn){a.hadiah(f,nm).then(r=>{if(r==="pro")openPro();else if(r===true){const b=bkR();b[f]=1;b.t=Date.now();bkS();mk();if(go)go()}});return}if(t)m(t,1);openPro()}
+function bukaPro(f,nm,t,go){const a=bkA();if(a&&!expOn&&f!=="gambar"&&vHari()>0&&exportsLeft()<=0){m("Limit hari ini habis ("+vHari()+" video). Upgrade ke Pro untuk tanpa batas, atau coba lagi besok.",1);openPro();return}if(a&&!expOn){a.hadiah(f,nm).then(r=>{if(r==="pro")openPro();else if(r===true){const b=bkR();b[f]=1;b.t=Date.now();bkS();mk();if(go)go()}});return}if(t)m(t,1);openPro()}
 function kunciLagi(f){if(!bkA()||!isTrial())return;const b=bkR();delete b.latar;delete b.polos;delete b[f];bkS();mk()}
 /* limit harian (paket gratis) */
 const useKey=()=>"ar-use:"+(user?user.id:"dev")+":"+new Date().toLocaleDateString("sv-SE");
 function usedToday(){try{return+localStorage.getItem(useKey())||0}catch(e){return 0}}
 function addUse(){try{localStorage.setItem(useKey(),usedToday()+1)}catch(e){}renderAcc()}
-const exportsLeft=()=>Math.max(0,FREE_EXPORTS_PER_DAY-usedToday());
+const exportsLeft=()=>Math.max(0,vHari()-usedToday());
 /* akun */
 const initials=n=>{const p=n.trim().split(/[\s@._-]+/).filter(Boolean);return((p[0]||"?")[0]+(p[1]?p[1][0]:"")).toUpperCase()};
 function renderAcc(){if(typeof phUI==="function")try{phUI()}catch(e){}const p=plan(),um=user&&user.user_metadata||{},em=user?user.email:"",nm=um.full_name||um.name||(em?em.split("@")[0]:"Pengembang"),pro=p.t==="pro",tr=p.t==="trial",ex=p.t==="expired",dev=p.t==="dev",tg=$("#tag");
 renderHi(nm);
 $("#mName").textContent=nm;$("#mEmail").textContent=em||"Mode pengembangan";$("#avi").textContent=$("#mav").textContent=initials(nm);
 tg.hidden=dev;tg.className="tag"+(pro?" pro":ex?" exp":"");
-tg.textContent=pro?"Pro aktif":tr?(FREE_EXPORTS_PER_DAY>0?"Limit hari ini: sisa "+exportsLeft()+"/"+FREE_EXPORTS_PER_DAY:"Trial aktif"):"Berakhir";
+tg.textContent=pro?"Pro aktif":tr?(vHari()>0?"Limit hari ini: sisa "+exportsLeft()+"/"+vHari():"Trial aktif"):"Berakhir";
 $("#mPlan").classList.toggle("pro",pro);$("#mPlanT").textContent=pro?"Paket Pro":tr?(TRIAL_DAYS>0?"Paket Gratis (Trial)":"Paket Gratis"):ex?"Paket berakhir":"Mode pengembangan";
 const r1=$("#mR1"),r2=$("#mR2");r1.hidden=dev;r2.hidden=dev||(tr&&!p.until);
 if(pro){$("#mL1").textContent="Limit video";$("#mV1").textContent="Tanpa batas";$("#mL2").textContent=p.until?"Aktif sampai":"Masa aktif";$("#mV2").textContent=p.until?dstr(p.until):"Selama website tersedia"}
-else if(tr){$("#mL1").textContent="Limit video";$("#mV1").textContent=FREE_EXPORTS_PER_DAY>0?"sisa hari ini "+exportsLeft()+" dari "+FREE_EXPORTS_PER_DAY:"Tanpa batas";$("#mL2").textContent="Masa trial";$("#mV2").textContent=p.until?Math.max(1,Math.ceil((p.until-Date.now())/DAY))+" hari lagi":""}
+else if(tr){$("#mL1").textContent="Limit video";$("#mV1").textContent=vHari()>0?"sisa hari ini "+exportsLeft()+" dari "+vHari():"Tanpa batas";$("#mL2").textContent="Masa trial";$("#mV2").textContent=p.until?Math.max(1,Math.ceil((p.until-Date.now())/DAY))+" hari lagi":""}
 else if(ex){$("#mL1").textContent="Status";$("#mV1").textContent="Perlu diperpanjang";r2.hidden=true}
 $("#mUp").hidden=dev||(pro&&!p.until);$("#mUp").textContent=pro?"Perpanjang Pro":"Upgrade ke Pro, "+PRICE_TEXT.split(" /")[0];
 $("#mAdmin").hidden=!isAdmin();$("#mGrup").hidden=!(pro&&GROUP_URL);$("#mGrup").setAttribute("href",GROUP_URL);$("#mWa").hidden=!CONTACT_URL;if(CONTACT_URL)$("#mWa").setAttribute("href",CONTACT_URL+"?text="+encodeURIComponent("Bismillah Admin Ayat Reels, saya ("+(em||"-")+") ingin menyampaikan keluhan atau masukan: "))}
