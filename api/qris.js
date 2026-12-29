@@ -10,7 +10,6 @@
 // GET  /api/qris?qr=inv_...            -> isi SVG kode QR invoice yang belum dibayar, untuk tombol Simpan gambar QR
 // POST /api/qris {action:"create"}     -> buat / pakai ulang invoice untuk akun yang login
 // POST /api/qris {action:"status",id}  -> baca status invoice; bila lunas, Pro langsung diaktifkan
-// Setelah lunas, pembeli yang mengisi nomor WA dapat pesan konfirmasi lewat Fonnte (secret FONNTE_TOKEN)
 // POST /api/qris-hook                  -> webhook invoice.paid / invoice.expired (lihat hook di bawah)
 const crypto = require("crypto");
 const core = require("./_admin.js");
@@ -21,20 +20,6 @@ const BASE = "https://qris.qumatic.com";
 const KEY = () => process.env.QRIS_API_KEY || "";
 const SITE = "https://ayatreels.biz.id/";
 const HOUR = 3600e3;
-
-// ---------- WHATSAPP LEWAT FONNTE ----------
-// Secret FONNTE_TOKEN (token device dari dashboard fonnte.com). Kosong = fitur mati, checkout tetap jalan seperti biasa.
-const FON = () => process.env.FONNTE_TOKEN || "";
-function hp(v) { let d = String(v || "").replace(/\D/g, ""); if (d.startsWith("0")) d = "62" + d.slice(1); else if (d.startsWith("8")) d = "62" + d; return /^628\d{7,12}$/.test(d) ? d : ""; }
-// Hanya teks (paket gratis Fonnte tidak bisa lampiran). Dipakai untuk notif setelah lunas.
-async function fonnte(target, message) {
-  const f = new FormData(); f.append("target", target); f.append("message", message); f.append("countryCode", "62");
-  const r = await fetch("https://api.fonnte.com/send", { method: "POST", headers: { Authorization: FON() }, body: f });
-  const j = await r.json().catch(() => ({}));
-  const ok = r.ok && j.status === true;
-  if (!ok) console.error("fonnte", j.reason || j.detail || r.status);
-  return ok;
-}
 
 async function qapi(path, opt) {
   const r = await fetch(BASE + path, Object.assign({}, opt || {}, {
@@ -70,10 +55,6 @@ async function settle(inv) {
   if (!price || Number(inv.base_amount) !== price) throw new Error("Nominal invoice tidak cocok.");
   const r = await core.activatePro(uid, { price, promo: md.promo || null, inv: inv.id, amount: inv.amount, via: md.co ? "checkout" : "qris" });
   if (md.co) r.email = await core.confirmBuyer(uid); // akun dari halaman checkout baru bisa dipakai masuk setelah lunas
-  if (r.ok && md.wa && FON()) {
-    try { await fonnte(md.wa, "Alhamdulillah, pembayaran Rp" + Number(inv.amount).toLocaleString("id-ID") + " sudah diterima. Akun Ayat Reels Pro kamu sudah aktif.\n\nMasuk di " + SITE + (r.email ? " dengan email " + r.email : "") + ".\n\nJazakallahu khairan."); }
-    catch (e) { console.error("fonnte lunas", e.message); }
-  }
   return Object.assign({ paid: true }, r);
 }
 
@@ -130,10 +111,7 @@ async function checkout(req, out, b) {
   if (fbp) mx.fbp = fbp; if (fbc) mx.fbc = fbc; if (ip) mx.ip = ip;
   const ua = String(req.headers["user-agent"] || "").slice(0, 200); if (ua) mx.ua = ua;
   am.mx = mx;
-  const wa = hp(b.wa);
-  if (FON() && !wa) return out(400, { error: "Isi nomor WhatsApp yang aktif, contoh 081234567890.", field: "wa" });
   const um = { full_name: name }, ref = String(b.ref || "").toUpperCase(); if (/^[A-Z0-9]{3,20}$/.test(ref)) um.ref = ref;
-  if (wa) um.wa = wa;
 
   const c = await core.createBuyer(email, pw, um, am);
   if (c.error) return out(400, { error: c.error, field: /sandi/.test(c.error) ? "password" : "email" });
@@ -148,7 +126,7 @@ async function checkout(req, out, b) {
     if (!u) return out(409, { error: "Akun tidak ditemukan. Coba lagi." });
     uid = u.id;
   }
-  const inv = await makeInvoice(uid, name, wa ? { co: 1, wa, nm: name } : { co: 1 });
+  const inv = await makeInvoice(uid, name, { co: 1 });
   if (inv.error) return out(502, { error: inv.error });
   return out(200, Object.assign(inv, { ticket: ticketFor(uid) }));
 }
@@ -214,7 +192,7 @@ async function main(req, res) {
   }
   if (req.method === "GET") {
     const on = !!(KEY() && process.env.QRIS_WHSEC);
-    return out(200, { on, wa: on && !!FON(), popup: on ? await core.popupMode() : "wa", price: core.priceNow().price, base: core.PRICE_NORMAL });
+    return out(200, { on, popup: on ? await core.popupMode() : "wa", price: core.priceNow().price, base: core.PRICE_NORMAL });
   }
   if (req.method !== "POST") return out(405, { error: "Metode tidak diizinkan." });
   if (!KEY()) return out(503, { error: "Pembayaran QRIS belum dipasang. Silakan beli lewat WhatsApp." });
@@ -226,8 +204,7 @@ async function main(req, res) {
 
   if (b.action === "create") {
     if (isPro(u)) return out(409, { error: "Akunmu sudah Pro.", pro: true });
-    const wa = hp(b.wa), nm = String(u.email).split("@")[0];
-    const inv = await makeInvoice(u.id, nm, wa ? { wa, nm } : null);
+    const inv = await makeInvoice(u.id, String(u.email).split("@")[0], null);
     return inv.error ? out(502, { error: inv.error }) : out(200, inv);
   }
 
