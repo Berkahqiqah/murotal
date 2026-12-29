@@ -1160,9 +1160,15 @@ body.fvon{overflow:hidden}
 <section class="panel" id="pCard"><h2>Kata pembuka dan penutup</h2>
 <label class="ckrow tog" style="margin-top:0"><input type="checkbox" id="cfOn" style="width:auto;min-height:0;accent-color:var(--gold)"> Tambahkan kartu kata sebelum dan sesudah ayat</label>
 <div id="cfx" hidden>
-<p class="note" style="margin-top:10px">Satu baris = satu kartu. Tiap kartu bisa memakai latar tema, latar yang sama dengan video, atau gambar/video sendiri. Beri tanda bintang pada kata yang ingin berwarna emas, contoh: Allah tidak *pernah* meninggalkanmu.</p>
+<p class="note" style="margin-top:10px">Satu baris = satu kartu. Tiap kartu bisa memakai latar tema, latar yang sama dengan video, atau gambar/video sendiri. Beri tanda bintang pada kata yang ingin berwarna emas, contoh: Allah tidak *pernah* meninggalkanmu. Geser ukuran dan posisi teks, contohnya langsung terlihat di pratinjau.</p>
 <h3>Pembuka</h3><div id="cfIn"></div><button class="ghost sm" id="cfAddIn" type="button">+ Tambah kartu pembuka</button>
+<div class="rg"><label for="cfZin">Ukuran teks</label><input type="range" id="cfZin" min="0.5" max="1.8" step="0.05" aria-label="Ukuran teks pembuka"><output id="o_cfZin"></output></div>
+<div class="rg"><label for="cfYin">Posisi teks</label><input type="range" id="cfYin" min="-0.45" max="0.45" step="0.01" aria-label="Posisi teks pembuka"><output id="o_cfYin"></output></div>
+<div class="act" style="margin-top:8px"><button class="ghost sm" id="cfRin" type="button">Kembalikan ukuran dan posisi</button></div>
 <h3>Penutup</h3><div id="cfOut"></div><button class="ghost sm" id="cfAddOut" type="button">+ Tambah kartu penutup</button>
+<div class="rg"><label for="cfZout">Ukuran teks</label><input type="range" id="cfZout" min="0.5" max="1.8" step="0.05" aria-label="Ukuran teks penutup"><output id="o_cfZout"></output></div>
+<div class="rg"><label for="cfYout">Posisi teks</label><input type="range" id="cfYout" min="-0.45" max="0.45" step="0.01" aria-label="Posisi teks penutup"><output id="o_cfYout"></output></div>
+<div class="act" style="margin-top:8px"><button class="ghost sm" id="cfRout" type="button">Kembalikan ukuran dan posisi</button></div>
 <p class="note" id="cfM" role="status" style="margin-top:10px"></p>
 <p class="note" style="margin-top:6px">Pakai suara sendiri: tekan &#127908; untuk merekam langsung, atau &#128193; untuk mengunggah file suara (mp3, m4a, voice note). Kartu yang punya suara sendiri tidak memakai suara AI. Rekaman hanya disimpan di browser ini.</p>
 <input type="file" id="cfF" accept="audio/*,.mp3,.m4a,.wav,.ogg,.opus,.aac" hidden><input type="file" id="cfMF" accept="image/*,video/*" hidden>
@@ -2312,6 +2318,8 @@ let CF={on:false,label:"RENUNGAN",in:[{t:"Merasa sendirian dan *ditinggalkan*?",
 try{const o=JSON.parse(localStorage.getItem("ar-cards")||"null");if(o&&Array.isArray(o.in)&&Array.isArray(o.out))CF=Object.assign(CF,o)}catch(e){}
 /* kartu kata tidak menyala sendiri saat aplikasi dibuka; teksnya tetap tersimpan */
 CF.on=false;
+/* ukuran (z) dan posisi (y) teks kartu, terpisah untuk pembuka dan penutup. Bawaan 1 dan 0 = tampilan lama */
+{const n=(v,a,b,d)=>typeof v==="number"&&v>=a&&v<=b?v:d,o=CF.sty||{};CF.sty={};for(const k of["in","out"])CF.sty[k]={z:n((o[k]||{}).z,.5,1.8,1),y:n((o[k]||{}).y,-.45,.45,0)}}
 const cfSave=()=>{try{localStorage.setItem("ar-cards",JSON.stringify(CF))}catch(e){}};
 let CIN=0,COUT=0,CTL=[],CVD=0;
 const ci=()=>syncing?0:CVD+CIN,co=()=>syncing?0:COUT,TT=()=>ci()+total+co();
@@ -2434,14 +2442,22 @@ function cardDraw(x,lt,t){const cd=x.cd,Ld=W>H,sc=cd.sc&&cd.sc!=="none"?cd.sc:nu
  else if(!cd.bg||cd.bg==="tema")for(let i=0;i<70;i++){g.fillStyle="rgba(255,255,255,"+(.12+.5*Math.abs(Math.sin(t*.9+i*2.3)))+")";g.beginPath();g.arc(smN(i)*W,smN(i+71)*H,smN(i+13)*1.6+.5,0,7);g.fill()}
  g.textBaseline="alphabetic";g.direction="ltr";
  if(CF.label){g.globalAlpha=fa;g.textAlign="center";g.font="800 "+(Ld?15:19)+"px "+SF;g.fillStyle="#e2b552";g.fillText(CF.label.toUpperCase().split("").join(String.fromCharCode(8202)),W/2,Ld?50:118)}
- const fs=Ld?46:58,mw=W*(Ld?.62:.84),tk=cardTok(cd.t);g.font="800 "+fs+"px "+SF;const sp=g.measureText(" ").width,lines=[];let cur=[],cw=0;
+ const st=CF.sty[x.out?"out":"in"],ub=st.z!==1||st.y!==0,mw=W*(Ld?.62:.84),tk=cardTok(cd.t);let fs=(Ld?46:58)*st.z,sp,lines,cur,cw;
+ for(;;){g.font="800 "+fs+"px "+SF;sp=g.measureText(" ").width;lines=[];cur=[];cw=0;
  tk.forEach(k=>{k.wd=g.measureText(k.w).width;const add=(cur.length&&!k.glue?sp:0)+k.wd;if(k.glue&&cur.length){cur.push(k);cw+=add;return}if(cw+add>mw&&cur.length){lines.push({t:cur,w:cw});cur=[k];cw=k.wd}else{cur.push(k);cw+=add}});if(cur.length)lines.push({t:cur,w:cw});
- const lh=fs*1.3,y0=(sc?H*(Ld?.27:.26):H*.48)-(lines.length-1)*lh/2+fs*.35;let wi=0;g.textAlign="left";
+ /* hanya kalau member mengubah setelan: kecilkan bila tidak muat di layar */
+ if(!ub||fs<20||(lines.every(l=>l.w<=mw*1.08)&&lines.length*fs*1.3<=H*.72))break;fs*=.94}
+ const lh=fs*1.3;let y0=(sc?H*(Ld?.27:.26):H*.48)-(lines.length-1)*lh/2+fs*.35;
+ if(ub){const a=(CF.label?(Ld?66:140):(Ld?28:60))+fs*.8,z=H-(Ld?44:120)-fs*.25-(lines.length-1)*lh;y0=cl(y0+st.y*H,a,Math.max(a,z))}let wi=0;g.textAlign="left";
  lines.forEach((l,li)=>{let xx=W/2-l.w/2;l.t.forEach((k,ki)=>{if(k.glue&&ki)xx-=sp;const kk=cl((lt-.2-wi*.07)/.35,0,1);g.globalAlpha=fa*kk;g.fillStyle=k.gd?(S.cH||"#ffc94d"):"#ffffff";g.shadowColor=k.gd?"rgba(255,201,77,.55)":"rgba(0,0,0,.55)";g.shadowBlur=k.gd?20:12;g.fillText(k.w,xx,y0+li*lh+(1-kk)*16);xx+=k.wd+sp;wi++})});
  g.restore();drawLogo();
  if(isTrial()){g.save();g.globalAlpha=.6;g.fillStyle="#fff";g.font="700 "+(Ld?18:22)+"px "+SF;g.textAlign=Ld?"right":"center";g.direction="ltr";g.fillText("Ayat Reels - Trial",Ld?W-28:W/2,Ld?H-20:H-64);g.restore()}
  g.textAlign="center"}
-function drawAll(t){if(IMG){draw(0);return}if(ready&&!syncing&&CVD&&t<CVD){coverDraw();return}
+/* contoh kartu di pratinjau saat ukuran/posisi digeser. Tidak pernah ikut tersimpan */
+let CPV=null;
+function cfPv(){if(rnd||playing||SNAP||expOn||performance.now()>CPV.z){CPV=null;return false}cardDraw(CPV.x,4,4);return true}
+function cfShow(k){if(playing||rnd||IMG)return;const c=CF[k].find(c=>cTxt(c.t));if(c)CPV={x:{cd:c,out:k==="out",dur:9},z:performance.now()+4000}}
+function drawAll(t){if(IMG){draw(0);return}if(CPV&&cfPv())return;if(ready&&!syncing&&CVD&&t<CVD){coverDraw();return}
  const a=cardAt(t);if(a){cardDraw(a.x,a.lt,t);return}
  draw(t-(ready?ci():0))}
 /* cover: frame pertama video + simpan JPG */
@@ -2557,7 +2573,9 @@ function cfRows(k){const box=$(k==="in"?"#cfIn":"#cfOut");box.textContent="";
   box.appendChild(r)});
  $(k==="in"?"#cfAddIn":"#cfAddOut").hidden=CF[k].length>=4}
 function cfDirty(){if(CTL.length||CIN||COUT){stopP();ready=false;CIN=COUT=0;CTL=[]}}
-function cfUI(){$("#cfOn").checked=CF.on;$("#cfx").hidden=!CF.on;$("#cfTts").checked=CF.tts;$("#cfTx").hidden=!CF.tts;$("#cfLb").value=CF.label||"";$("#cfV").value=CF.voice;$("#cfSt").value=CF.style;$("#cfKey").value=gKey();cfRows("in");cfRows("out")}
+function cfUI(){$("#cfOn").checked=CF.on;$("#cfx").hidden=!CF.on;$("#cfTts").checked=CF.tts;$("#cfTx").hidden=!CF.tts;$("#cfLb").value=CF.label||"";$("#cfV").value=CF.voice;$("#cfSt").value=CF.style;$("#cfKey").value=gKey();cfRows("in");cfRows("out");cfSty()}
+function cfSty(){for(const k of["in","out"]){const s=CF.sty[k];$("#cfZ"+k).value=s.z;$("#cfY"+k).value=s.y;$("#o_cfZ"+k).textContent=Math.round(s.z*100)+"%";$("#o_cfY"+k).textContent=Math.abs(s.y)<.001?"bawaan":(s.y>0?"turun ":"naik ")+Math.round(Math.abs(s.y)*100);$("#cfR"+k).hidden=s.z===1&&s.y===0}}
+for(const k of["in","out"]){const f=()=>{CF.sty[k]={z:+$("#cfZ"+k).value,y:+$("#cfY"+k).value};cfSave();cfSty();cfShow(k)};$("#cfZ"+k).oninput=f;$("#cfY"+k).oninput=f;$("#cfR"+k).onclick=()=>{CF.sty[k]={z:1,y:0};cfSave();cfSty();cfShow(k)}}
 GV.forEach(v=>{const o=document.createElement("option");o.value=v[0];o.textContent=v[1]+" ("+v[0]+")";$("#cfV").appendChild(o)});
 $("#cfOn").onchange=e=>{CF.on=e.target.checked;cfSave();cfUI();cfDirty()};
 $("#cfTts").onchange=e=>{CF.tts=e.target.checked;cfSave();if(!CF.tts)tStop();cfUI();cfDirty()};
