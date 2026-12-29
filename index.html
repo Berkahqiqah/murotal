@@ -1124,6 +1124,7 @@ body.fvon{overflow:hidden}
 <label for="sur">Surah</label><select id="sur"></select>
 <div class="two"><div><label for="fr">Dari ayat</label><input id="fr" type="number" min="1" value="1"></div>
 <div><label for="to">Sampai ayat</label><input id="to" type="number" min="1" value="10" inputmode="numeric"></div></div>
+<label class="ckrow" id="bqL"><input type="checkbox" id="bqC"> Basmalah dulu, sebelum ayat pertama</label>
 <p class="note" id="ayh" style="margin-top:10px"></p>
 </section>
 <section class="panel" id="pOwn" hidden><h2>Video murotal sendiri</h2>
@@ -1162,7 +1163,8 @@ body.fvon{overflow:hidden}
 <div class="chips" id="rfm"></div>
 <p class="note" style="margin-top:12px" id="rfN"></p>
 <div id="rfx" hidden>
-<label class="lbl">Cara kata muncul</label><div class="chips" id="rfk"></div>
+<label class="lbl">Penunjuk kata yang dibaca</label><div class="chips" id="rfp"></div>
+<div id="rfkW"><label class="lbl">Cara kata muncul</label><div class="chips" id="rfk"></div></div>
 <div class="rg"><label for="rfw">Kata per frasa</label><input type="range" id="rfw" min="2" max="6" step="1"><output id="o_rfw"></output></div>
 <div class="rg"><label for="rfo">Geser waktu</label><input type="range" id="rfo" min="-3" max="3" step="0.05"><output id="o_rfo"></output></div>
 <div class="rg"><label for="rfs">Kecepatan teks</label><input type="range" id="rfs" min="0.6" max="1.6" step="0.02"><output id="o_rfs"></output></div>
@@ -1462,7 +1464,7 @@ $("#sur").addEventListener("change",fillAyat);
 /* ---------- tampilan teks dan logo ---------- */
 const AFN=[["Amiri Quran","Amiri Quran (bawaan)"],["LPMQ Isep Misbah","LPMQ Isep Misbah (Mushaf Kemenag)"],["QPC Hafs","Mushaf Madinah (Uthmanic Hafs)"],["QPC V2","Mushaf Madinah V2 (tulisan Utsman Taha)"],["Amiri","Amiri"],["Scheherazade New","Scheherazade New"],["Noto Naskh Arabic","Noto Naskh Arabic"],["Lateef","Lateef"]],TFN=[["Plus Jakarta Sans","Plus Jakarta Sans (bawaan)"],["Poppins","Poppins"],["Inter","Inter"],["Montserrat","Montserrat"],["Nunito","Nunito"],["Lora","Lora (serif)"]];
 AFN.forEach(f=>$("#fA").add(new Option(f[1],f[0])));TFN.forEach(f=>$("#fT").add(new Option(f[1],f[0])));
-const SD={bc:"",trs:"kemenag",trs2:"",rfs:1,fA:"Amiri Quran",fT:"Plus Jakarta Sans",sA:1,sT:1,yA:0,yT:0,cA:"#ffffff",cT:"#eeeeee",cH:"#ffc94d",cS:"#ffe0a0",cN:"#ffffff",lgP:5,lgS:18,lgO:1,rf:"frasa",rfk:1,rfw:4,rfo:0,ph:"",km:"",cf:"none",fx:"none",pd:.35,mo:"",md:.1,ch:"",cs:"flat",cp:"sholat",cx:"kanan",hd:0,hdK:0,hdS:1,hdP:1,qnP:4,trP:0,kmC:1,af:"none",afK:.6},LG={c:null,name:""};
+const SD={bc:"",trs:"kemenag",trs2:"",rfs:1,fA:"Amiri Quran",fT:"Plus Jakarta Sans",sA:1,sT:1,yA:0,yT:0,cA:"#ffffff",cT:"#eeeeee",cH:"#ffc94d",cS:"#ffe0a0",cN:"#ffffff",lgP:5,lgS:18,lgO:1,rf:"frasa",rfk:1,rfp:"none",rfw:4,rfo:0,ph:"",km:"",cf:"none",fx:"none",pd:.35,mo:"",md:.1,ch:"",cs:"flat",cp:"sholat",cx:"kanan",hd:0,hdK:0,hdS:1,hdP:1,qnP:4,trP:0,kmC:1,af:"none",afK:.6},LG={c:null,name:""};
 let fv=0,LK="",LV=null;
 Object.assign(S,SD);
 try{if(!localStorage.getItem("ar-sync2")){const o=JSON.parse(localStorage.getItem("ar-style")||"{}");delete o.rfo;delete o.rfs;localStorage.setItem("ar-style",JSON.stringify(o));localStorage.setItem("ar-sync2","1")}}catch(e){}
@@ -1475,7 +1477,7 @@ const soSave=()=>{try{localStorage.setItem("ar-sos",JSON.stringify(SO))}catch(e)
 const cp=(x,a,b)=>Math.max(a,Math.min(b,x));
 if(!AFN.some(f=>f[0]===S.fA))S.fA=SD.fA;if(!TFN.some(f=>f[0]===S.fT))S.fT=SD.fT;
 ["cA","cT","cH","cS","cN"].forEach(k=>{if(!/^#[0-9a-f]{6}$/i.test(S[k]))S[k]=SD[k]});
-S.sA=cp(S.sA,.6,1.6);S.sT=cp(S.sT,.6,1.8);S.yA=cp(S.yA,-.3,.3);S.yT=cp(S.yT,-.4,.4);S.qnP=cp(Math.round(S.qnP),0,6);S.trP=cp(Math.round(S.trP),0,3);S.lgS=cp(S.lgS,5,50);S.lgO=cp(S.lgO,.2,1);S.lgP=cp(Math.round(S.lgP),0,5);S.hd=S.hd?1:0;S.hdK=S.hdK?1:0;S.kmC=S.kmC?1:0;S.afK=cp(+S.afK||.6,.2,1);S.hdS=cp(+S.hdS||1,.5,1.8);S.hdP=cp(Math.round(S.hdP),0,6);if(S.rf!=="frasa")S.rf="full";S.rfk=S.rfk?1:0;S.rfw=cp(Math.round(S.rfw),2,6);S.rfo=cp(S.rfo,-3,3);S.rfs=cp(S.rfs,.6,1.6);
+S.sA=cp(S.sA,.6,1.6);S.sT=cp(S.sT,.6,1.8);S.yA=cp(S.yA,-.3,.3);S.yT=cp(S.yT,-.4,.4);S.qnP=cp(Math.round(S.qnP),0,6);S.trP=cp(Math.round(S.trP),0,3);S.lgS=cp(S.lgS,5,50);S.lgO=cp(S.lgO,.2,1);S.lgP=cp(Math.round(S.lgP),0,5);S.hd=S.hd?1:0;S.hdK=S.hdK?1:0;S.kmC=S.kmC?1:0;S.afK=cp(+S.afK||.6,.2,1);S.hdS=cp(+S.hdS||1,.5,1.8);S.hdP=cp(Math.round(S.hdP),0,6);if(S.rf!=="frasa"&&S.rf!=="sorot")S.rf="full";if(!["garis","panah","telunjuk"].includes(S.rfp))S.rfp="none";S.rfk=S.rfk?1:0;S.rfw=cp(Math.round(S.rfw),2,6);S.rfo=cp(S.rfo,-3,3);S.rfs=cp(S.rfs,.6,1.6);
 /* kaligrafi nama surah: font ligatur "surah001".."surah114" dari CDN Quran.com */
 let SNP=null,SNok=false;const snLoad=()=>SNP||(SNP=(async()=>{const f=h=>new FontFace("Surah Names","url(https://"+h+"/fonts/quran/surah-names/v1/sura_names.woff2)");let F;try{F=await f("static.qurancdn.com").load()}catch(e){F=await f("verses.quran.foundation").load()}document.fonts.add(F);SNok=true;fv++})().catch(e=>{SNP=null}));
 const ldFonts=()=>Promise.all([S.hd&&S.hdK?snLoad():0,document.fonts.load('64px "'+S.fA+'"',"\u0628\u0633\u0645"),document.fonts.load('500 26px "'+S.fT+'"',"Abc")]).then(()=>{fv++}).catch(()=>{});
@@ -1735,6 +1737,21 @@ async function getBuf(a,n){const q=qari(),k=q[0]+"|"+a.gl;if(bufs[k])return bufs
 try{ab=await fx("https://everyayah.com/data/"+q[3]+"/"+s3+".mp3")}catch(e1){if(!q[5])throw new Error("Audio gagal diunduh dari everyayah.com. "+e1.message);try{ab=await fx("https://cdn.islamic.network/quran/audio/"+q[2]+"/"+q[5]+"/"+a.gl+".mp3")}catch(e2){throw new Error("Audio gagal diunduh. "+e1.message+" | "+e2.message)}}
 try{return bufs[k]=await ac().decodeAudioData(ab)}catch(e){throw new Error("File audio tidak bisa dibaca browser.")}}
 
+/* basmalah qari bawaan: dibaca qari yang sama. Bawaannya Al-Fatihah ayat 1, kecuali yang di bawah ini (berkas ayat 1-nya memuat ta'awudz atau rekaman qari lain).
+   Kolom: folder/surah di mp3quran.net ("" = berkas ayat 1 sendiri), detik awal, detik akhir */
+const BSX={"Ali_Jaber_64kbps":["",7.15,12.5],"khalefa_al_tunaiji_64kbps":["khalifa-tunaiji/112",.02,5.5],"Yasser_Ad-Dussary_128kbps":["yasser-dosari/003",0,3.05],"mp3q:245:mansour-salimi":["mansour-salimi/112",.65,4.2],"mp3q:221:raad-kurdi":["raad-kurdi/112",.3,3.65],"mp3q:283:mukhtar-haj":["mukhtar-haj/001",4.15,7.65],"isb:islam-sobhi":["islam-sobhi/114",.28,3.28]};
+var bqOn=false;const BSB={};
+async function bsSeg(){const q=qari()[3],a0=(await getText(1))[0],a=Object.assign({},a0,{num:BN,bs:1}),x=BSX[q];if(BSB[q])return{a,buf:BSB[q].b,tm:BSB[q].w};
+ let b,w=null;if(x&&x[0]){const p=x[0].split("/");try{b=await ac().decodeAudioData((await mqGet("https://cdn.mp3quran.net/audio/"+p[0]+"/r1/"+p[1]+".mp3",0,400000)).buffer)}catch(e){throw new Error("Audio basmalah gagal diunduh. "+e.message)}}
+ else{b=await getBuf(a0,1);w=x?null:TMB[qari()[0]+"|"+a0.gl]||null}
+ /* ambil bagian yang bersuara saja: beberapa berkas punya hening sampai 4 detik di depan */
+ const o=x?x[1]:0,E=rEnv(b,o,x?x[2]:b.duration),th=.06*E.M;let i=0,j=E.length-1;while(i<j&&E[i]<th)i++;while(j>i&&E[j]<th)j--;
+ const s0=o+i*.01,t0=Math.max(o,s0-.1),t1=Math.min(x?x[2]:b.duration,o+(j+1)*.01+.2),sr=b.sampleRate,S0=Math.round(t0*sr),N=Math.min(b.length-S0,Math.round((t1-t0)*sr));if(N<sr*.5)throw new Error("Audio basmalah kosong.");
+ const out=ac().createBuffer(b.numberOfChannels,N,sr),fd=Math.round(sr*.01);for(let c=0;c<b.numberOfChannels;c++){const d=out.getChannelData(c);d.set(b.getChannelData(c).subarray(S0,S0+N));for(let k=0;k<fd;k++){d[k]*=k/fd;d[N-1-k]*=k/fd}}
+ /* waktu kata hanya dipakai kalau keempat katanya lengkap dan awalnya cocok dengan suaranya */
+ if(w&&(new Set(w.map(z=>+z[0])).size<4||Math.abs(w[0][1]-s0)>.6))w=null;if(w)w=w.map(z=>[+z[0],Math.max(0,z[1]-t0),Math.max(.1,z[2]-t0)]);
+ BSB[q]={b:out,w};return{a,buf:out,tm:w}}
+function bqUI(){const h=S.mode==="own"||isMan()||!bsOk();if($("#bqL").hidden!==h)$("#bqL").hidden=h;$("#bqC").checked=!!bqOn}
 async function prep(){await (S.mode==="own"?prepOwn():prepQ());if(ready){try{await cardsPrep()}catch(e){CIN=COUT=0;CTL=[]}try{cvUI()}catch(e){}if(CVD)m($("#m").textContent+" Cover dipasang di awal video ("+String(CVD).replace(".",",")+" detik).")}}
 /* qari yang berkas ayatnya dipotong mepet dari rekaman bersambung: ayat disambung tanpa jeda buatan, supaya gema ruangannya tidak terputus. Qari lain tetap berjeda 0,7 detik */
 const SMB=new Set(["Abdurrahmaan_As-Sudais_192kbps","Saood_ash-Shuraym_128kbps","Abu_Bakr_Ash-Shaatree_128kbps","Ghamadi_40kbps","Hani_Rifai_192kbps","Khaalid_Abdullaah_al-Qahtaanee_192kbps","Nasser_Alqatami_128kbps","Salah_Al_Budair_128kbps","Yasser_Ad-Dussary_128kbps","ahmed_ibn_ali_al_ajamy_128kbps","Muhsin_Al_Qasim_192kbps","Fares_Abbad_64kbps","Abdullaah_3awwaad_Al-Juhaynee_128kbps","Salaah_AbdulRahman_Bukhatir_128kbps","Akram_AlAlaqimy_128kbps","mp3q:217:bandar-baleela","mp3q:245:mansour-salimi","isb:islam-sobhi","mp3q:221:raad-kurdi","mp3q:283:mukhtar-haj","MaherAlMuaiqly128kbps"]);
@@ -1744,7 +1761,7 @@ function pdM(b,end){const d=b.getChannelData(0),h=Math.max(1,Math.round(b.sample
 const SMC=new WeakMap();
 function smBuf(b){let o=SMC.get(b);if(o)return o;const sr=b.sampleRate,L=b.length,a=pdM(b,0),z=pdM(b,1),f=Math.round(sr*.005),A=Math.round(a*sr),Z=Math.round(z*sr),n=ac().createBuffer(b.numberOfChannels,L,sr);for(let c=0;c<b.numberOfChannels;c++){const d=n.getChannelData(c);d.set(b.getChannelData(c));d.fill(0,0,A);d.fill(0,L-Z);for(let k=0;k<f;k++){d[A+k]*=k/f;d[L-1-Z-k]*=k/f}}o={b:n,a,z};SMC.set(b,o);return o}
 const ldS=x=>x.j?.05:.2;
-async function prepQ(){stopP();ready=false;if(isMan()){m(qari()[1]+" belum punya waktu per ayat. Pilih potongan bacaannya di bagian Suara qari, lalu tandai waktunya sendiri.",1);if(!$("#pQari").hidden)$("#qMan").scrollIntoView({behavior:"smooth",block:"center"});return}busy(1);try{const n=+$("#sur").value;getTiming(n);const T=await getText(n),f=Math.max(1,Math.min(T.length,+$("#fr").value||1)),t=Math.min(T.length,Math.max(f,+$("#to").value||f),isTrial()&&TRIAL_MAX_AYAT>0?f+TRIAL_MAX_AYAT-1:1e9);$("#fr").value=f;$("#to").value=t;await qReady();const list=T.slice(f-1,t);m("Mengunduh audio "+list.length+" ayat...");const bs=await Promise.all(list.map(a=>getBuf(a,n)));let c=1;const sm=SMB.has(qari()[3]);segs=list.map((a,i)=>{const s={a,buf:bs[i],tm:TMB[qari()[0]+"|"+a.gl]||null,start:c,dur:bs[i].duration};if(sm){const q=smBuf(bs[i]);s.buf=q.b;if(i){s.j=1;s.start=c=c-.705-smBuf(bs[i-1]).z-q.a}}c+=s.dur+.7;return s});total=c+.5;$("#sk").max=TT();off=0;ready=true;m("Siap: ayat "+f+" sampai "+t+", durasi "+fmt(total)+"."+" Teks Arab: "+(TS[n]||"")+". Terjemahan: "+trInfo().n+(tr2Info()?" + "+tr2Info().n:"")+"."+(segs.every(x=>x.tm)?" Waktu kata: mengikuti audio qari.":" Waktu kata: perkiraan (qari ini belum punya data waktu).")+(isTrial()?(TRIAL_MAX_AYAT>0?" Trial: maksimal "+TRIAL_MAX_AYAT+" ayat dan ada watermark.":" Trial: ada watermark."):""))}catch(e){m(e.message||"Gagal menyiapkan audio.",1)}busy(0)}
+async function prepQ(){stopP();ready=false;if(isMan()){m(qari()[1]+" belum punya waktu per ayat. Pilih potongan bacaannya di bagian Suara qari, lalu tandai waktunya sendiri.",1);if(!$("#pQari").hidden)$("#qMan").scrollIntoView({behavior:"smooth",block:"center"});return}busy(1);try{const n=+$("#sur").value;getTiming(n);const T=await getText(n),f=Math.max(1,Math.min(T.length,+$("#fr").value||1)),t=Math.min(T.length,Math.max(f,+$("#to").value||f),isTrial()&&TRIAL_MAX_AYAT>0?f+TRIAL_MAX_AYAT-1:1e9);$("#fr").value=f;$("#to").value=t;await qReady();const list=T.slice(f-1,t);m("Mengunduh audio "+list.length+" ayat...");const bq=bqOn&&bsOk()?bsSeg():null;if(bq)bq.catch(()=>{});const bs=await Promise.all(list.map(a=>getBuf(a,n)));let c=1;const B0=bq?await bq:null;if(B0){B0.start=c;B0.dur=B0.buf.duration;c+=B0.dur+.7}const sm=SMB.has(qari()[3]);segs=list.map((a,i)=>{const s={a,buf:bs[i],tm:TMB[qari()[0]+"|"+a.gl]||null,start:c,dur:bs[i].duration};if(sm){const q=smBuf(bs[i]);s.buf=q.b;if(i){s.j=1;s.start=c=c-.705-smBuf(bs[i-1]).z-q.a}}c+=s.dur+.7;return s});if(B0)segs.unshift(B0);total=c+.5;$("#sk").max=TT();off=0;ready=true;m("Siap: ayat "+f+" sampai "+t+(B0?", diawali basmalah":"")+", durasi "+fmt(total)+"."+" Teks Arab: "+(TS[n]||"")+". Terjemahan: "+trInfo().n+(tr2Info()?" + "+tr2Info().n:"")+"."+(segs.every(x=>x.tm||x.a.bs)?" Waktu kata: mengikuti audio qari.":" Waktu kata: perkiraan (qari ini belum punya data waktu).")+(isTrial()?(TRIAL_MAX_AYAT>0?" Trial: maksimal "+TRIAL_MAX_AYAT+" ayat dan ada watermark.":" Trial: ada watermark."):""))}catch(e){m(e.message||"Gagal menyiapkan audio.",1)}busy(0)}
 
 /* ---------- pemutaran ---------- */
 function stopP(){srcs.forEach(s=>{try{s.stop()}catch(e){}});srcs=[];if(afB){try{afB.out.disconnect()}catch(e){}afB=null}playing=false;$("#pp").textContent="Putar";pv()}
@@ -2183,9 +2200,30 @@ pkUI();
    2) bagi durasi bacaan sesuai bobot huruf/harakat tiap kata,
    3) geser tiap batas ke titik paling sepi di sekitarnya (jeda napas qari).
    Terjemahan dipotong mengikuti proporsi frasa, lebih disukai di tanda baca. */
+/* warna kata yang sedang dibaca */
+const hiC=()=>LBG&&lum(S.cH)>.6?"#a86400":S.cH;
+/* penunjuk di bawah kata yang dibaca. b = kotak kata sekarang {x tengah, w lebar, y garis dasar}, p = kotak kata sebelumnya, k = 0..1 perpindahan */
+function tunjuk(b,p,k,sz,al){if(S.rfp==="none"||al<=0)return;const same=p&&p.y===b.y,e=k*k*(3-2*k),x=same?p.x+(b.x-p.x)*e:b.x,w=same?p.w+(b.w-p.w)*e:b.w,y=b.y+sz*.62;
+ g.save();g.globalAlpha=al*(same?1:e);g.shadowBlur=0;g.shadowColor="transparent";g.fillStyle=hiC();
+ if(S.rfp==="garis"){const h=Math.max(3,sz*.06),q=Math.max(h*2,w*.86);rr(x-q/2,y+sz*.04,q,h,h/2);g.fill()}
+ else if(S.rfp==="panah"){const a=sz*.16;g.lineJoin="round";g.lineWidth=sz*.05;g.strokeStyle=g.fillStyle;g.beginPath();g.moveTo(x,y);g.lineTo(x+a,y+a*1.35);g.lineTo(x-a,y+a*1.35);g.closePath();g.fill();g.stroke()}
+ else{const s=sz*.5/20;g.translate(x,y-sz*.04);g.scale(s,s);g.lineJoin="round";g.beginPath();g.moveTo(-2.1,1.9);g.arc(0,2,2.1,Math.PI,0);g.lineTo(2.1,9);g.lineTo(6.6,9.9);g.quadraticCurveTo(8.6,10.4,8.4,12.6);g.lineTo(7.6,17.4);g.quadraticCurveTo(7.1,20,4.6,20);g.lineTo(-1.6,20);g.quadraticCurveTo(-3.6,20,-4.7,18.2);g.lineTo(-8,12.9);g.quadraticCurveTo(-8.6,11.2,-7,10.7);g.quadraticCurveTo(-5.8,10.4,-4.8,11.5);g.lineTo(-2.1,13.6);g.closePath();g.lineWidth=2.4;g.strokeStyle="rgba(0,0,0,.55)";g.stroke();g.fill()}
+ g.restore()}
+/* ayat penuh + sorotan: letak tiap kata dihitung sekali per tata letak, lalu tiap frame hanya menggambar kata yang menyala */
+function sorotPos(Y,R,a){if(Y.sp&&Y.sp.R===R)return Y.sp;const Q=qd(a),us=[];R.ph.forEach(p=>p.ws.forEach(u=>{if(!u.mk)us.push(u)}));
+ const n=us.map(u=>Math.max(0,((Q?Q.w[u.i]:u.t)||"").split(/\s+/).filter(Boolean).length)),B=us.map(()=>[]);let i=0,k=0;g.save();g.font=Y.sz+"px "+Y.fa;g.direction="rtl";
+ Y.L.forEach((l,li)=>{const xr=W/2+g.measureText(l).width/2,re=/[^\s]+/g;let z;while(z=re.exec(l)){while(i<us.length&&k>=n[i]){i++;k=0}if(i>=us.length)break;const w=g.measureText(z[0]).width,x=xr-(z.index?g.measureText(l.slice(0,z.index)).width:0),o=B[i],q=o[o.length-1];
+   if(q&&q.li===li){q.d=l.slice(q.a,z.index+z[0].length);q.w=g.measureText(q.d).width}else o.push({li,a:z.index,d:z[0],xr:x,w});k++}});
+ g.restore();return Y.sp={R,us,B}}
+function sorotDraw(c,t,Y,top,a){const R=c.own?reelInfo(c):segR(c);if(!R)return;const P=sorotPos(Y,R,c.a),rel=relT(c,R,t),us=P.us;let j=-1;us.forEach((u,i)=>{if(P.B[i].length&&rel>=u.at-.04)j=i});if(j<0)return;
+ const col=hiC(),f=Y.sz+"px "+Y.fa,LT=lite();g.textAlign="right";g.textBaseline="alphabetic";g.direction="rtl";g.font=f;
+ const kt=(i,al)=>{if(al>0)P.B[i].forEach(b=>{const y=top+b.li*Y.lh+Y.sz;g.globalAlpha=a*al;if(LT)glowT(b.d,b.xr,y,"right",b.w,Y.sz,f,col,"rtl");else{g.fillStyle=col;g.shadowColor=GLW();g.shadowBlur=26;g.fillText(b.d,b.xr,y);g.shadowBlur=0}})};
+ let pv=j-1;while(pv>=0&&!P.B[pv].length)pv--;const k=cl((rel-(us[j].at-.04))/.2,0,1);if(pv>=0)kt(pv,1-k);kt(j,pv<0?k:Math.min(1,.3+k));
+ const bx=i=>{const b=P.B[i][P.B[i].length-1];return{x:b.xr-b.w/2,w:b.w,y:top+b.li*Y.lh+Y.sz}};tunjuk(bx(j),pv>=0?bx(pv):null,k,Y.sz,a);
+ g.textAlign="center";g.globalAlpha=a}
 const LEAD=.2;/* teks muncul sedikit sebelum dibaca agar tidak terasa telat */
 let rver=0,ADJ={};try{ADJ=JSON.parse(localStorage.getItem("ar-adj")||"{}")||{}}catch(e){}
-const adjKey=c=>c.own?["o",O.name,O.size,$("#sur").value,c.a.num+(c.a.vp==null?"":":"+c.a.vp),S.rfw].join("|"):["q",S.qari,c.a.gl,S.rfw].concat(c.tm?["t"]:[]).join("|");
+const adjKey=c=>c.own?["o",O.name,O.size,$("#sur").value,c.a.num+(c.a.vp==null?"":":"+c.a.vp),S.rfw].join("|"):["q",S.qari,c.a.bs?"b":c.a.gl,S.rfw].concat(c.tm?["t"]:[]).join("|");
 const RC=new Map(),RSTOP=/[\u06D6\u06D7\u06D8\u06DA\u06DB\u06DC]/,RLET=/[\u0621-\u063A\u0641-\u064A\u0671]/;
 const reelOn=()=>S.rf==="frasa";
 function rWt(w){const b=w.replace(/[\u06D6-\u06DC\s]/g,""),L=(b.match(/[\u0621-\u063A\u0641-\u064A\u0671]/g)||[]).length,d=(b.match(/\u0670/g)||[]).length,M=(b.match(/\u0653/g)||[]).length,sh=(b.match(/\u0651/g)||[]).length;return Math.max(2,L+1.5*d+2*M+.5*sh)}
@@ -2262,22 +2300,25 @@ function reelDraw(c,t,Ld){const R=c.own?reelInfo(c):segR(c);if(!R)return;
  let ap=cl((rel-(R.ph[j].t0-LEAD))/.18,0,1);if(c.own){if(c.last)ap*=cl((c.end-t)/.3,0,1)}else if(c===segs[segs.length-1])ap*=cl(total-t,0,1);
  const Y=rLay(R,Ld),o=Y.out[j],P=trPos(Y,o.L.length,o.T.length,o.bh,Ld,Math.round(Y.ts*1.2)),top=P.top;
  g.save();g.textBaseline="alphabetic";g.textAlign="right";g.direction="rtl";g.font=Y.sz+"px "+Y.fa;g.fillStyle=tA();const LT=lite();if(!LT){g.shadowColor=GLW();g.shadowBlur=26}
- const wl=R.ph[j].ws.filter(u=>!u.mk);
- o.L.forEach((ln,i)=>{let x=W/2+ln.tw/2;const y=top+i*Y.lh+Y.sz;ln.it.forEach(it=>{const u=it.u,aw=S.rfk?cl((rel-(u.at-.04))/.18,0,1):1;if(aw>0){const cA=tA();let col=cA;if(S.rfk&&!u.mk){const nx=wl[wl.indexOf(u)+1],ed=nx?cl((rel-(nx.at-.04))/.22,0,1):0;col=ed>=1?cA:mixC(LBG&&lum(S.cH)>.6?"#a86400":S.cH,cA,LT?Math.round(ed*5)/5:ed)}g.globalAlpha=ap*aw;if(LT)glowT(u.d,x,y,"right",it.w,Y.sz,Y.sz+"px "+Y.fa,col,"rtl");else{g.fillStyle=col;g.fillText(u.d,x,y)}}x-=it.w+ln.sp})});
- g.shadowBlur=0;g.globalAlpha=ap;const ty=P.ty,ry=ty+(o.T.length-1)*Y.tl+Math.round(Y.ts*1.2);if(P.dv!=null){g.fillStyle="rgba(255,210,122,.7)";rr(W/2-36,P.dv,72,4,2);g.fill()}
+ const wl=R.ph[j].ws.filter(u=>!u.mk),bx=S.rfp==="none"?null:new Map();
+ o.L.forEach((ln,i)=>{let x=W/2+ln.tw/2;const y=top+i*Y.lh+Y.sz;ln.it.forEach(it=>{const u=it.u;if(bx&&!u.mk)bx.set(u,{x:x-it.w/2,w:it.w,y});const aw=S.rfk?cl((rel-(u.at-.04))/.18,0,1):1;if(aw>0){const cA=tA();let col=cA;if(S.rfk&&!u.mk){const nx=wl[wl.indexOf(u)+1],ed=nx?cl((rel-(nx.at-.04))/.22,0,1):0;col=ed>=1?cA:mixC(LBG&&lum(S.cH)>.6?"#a86400":S.cH,cA,LT?Math.round(ed*5)/5:ed)}g.globalAlpha=ap*aw;if(LT)glowT(u.d,x,y,"right",it.w,Y.sz,Y.sz+"px "+Y.fa,col,"rtl");else{g.fillStyle=col;g.fillText(u.d,x,y)}}x-=it.w+ln.sp})});
+ if(bx){const v=wl.filter(u=>bx.has(u));let q=-1;v.forEach((u,i)=>{if(rel>=u.at-.04)q=i});if(q>=0)tunjuk(bx.get(v[q]),q?bx.get(v[q-1]):null,cl((rel-(v[q].at-.04))/.2,0,1),Y.sz,ap)}
+ g.shadowBlur=0;g.globalAlpha=ap;const ty=P.ty,ry=ty+(o.T.length-1)*Y.tl+Math.round(Y.ts*1.2);if(P.dv!=null&&!bx){g.fillStyle="rgba(255,210,122,.7)";rr(W/2-36,P.dv,72,4,2);g.fill()}
  g.textAlign="center";g.direction="ltr";g.fillStyle=tT();drawT(o.T,ty,Y.tl,Y.ts,Y.ft);
  {const sr=cur();if(sr&&c.a&&c.a.num&&!c.a.bs){g.globalAlpha=ap*.7;g.font="500 "+Math.round(Y.ts*.72)+"px "+Y.ft;g.fillText("["+sr.englishName+" "+sr.number+": "+c.a.num+"]",W/2,ry)}}
  g.restore();g.direction="ltr";g.textAlign="center"}
 mkb("#rfm","chip","Ayat penuh",()=>{S.rf="full";svStyle();rfUI()},{v:"full"});
+mkb("#rfm","chip","Ayat penuh + sorotan",()=>{S.rf="sorot";svStyle();rfUI()},{v:"sorot"});
 mkb("#rfm","chip","Per frasa",()=>{S.rf="frasa";svStyle();rfUI()},{v:"frasa"});
 if(!AFX.some(x=>x[0]===S.af))S.af="none";
 function afUI(){let lk=false;try{lk=kc("suara")}catch(e){}const v=lk?"none":S.af,h=v==="none";[...$("#afc").children].forEach(b=>{b.classList.toggle("on",b.dataset.v===v);b.style.opacity=lk&&b.dataset.v!=="none"?.6:""});if($("#afLk").hidden!==!lk)$("#afLk").hidden=!lk;if($("#afR").hidden!==h)$("#afR").hidden=h;$("#afK").value=S.afK;$("#o_afK").textContent=Math.round(S.afK*100)+"%"}const afGo=()=>{svStyle();afUI();if(playing&&!syncing)play(AC.currentTime-t0)};
 AFX.forEach(x=>mkb("#afc","chip",x[1],()=>{if(expOn){m("Tunggu penyimpanan video selesai dulu.",1);return}const go=()=>{S.af=x[0];afGo()};if(x[2]&&kc("suara")){bukaPro("suara","Efek suara","Efek suara khusus paket Pro.",go);return}go()},{v:x[0]}));
 $("#afK").oninput=e=>{$("#o_afK").textContent=Math.round(e.target.value*100)+"%"};$("#afK").onchange=e=>{if(expOn){afUI();m("Tunggu penyimpanan video selesai dulu.",1);return}S.afK=+e.target.value;afGo()};afUI();
+[["none","Tidak ada"],["garis","Garis"],["panah","Panah"],["telunjuk","Telunjuk"]].forEach(x=>mkb("#rfp","chip",x[1],()=>{S.rfp=x[0];svStyle();rfUI()},{v:x[0]}));
 mkb("#rfk","chip","Kata demi kata",()=>{S.rfk=1;svStyle();rfUI()},{v:"1"});
 mkb("#rfk","chip","Frasa sekaligus",()=>{S.rfk=0;svStyle();rfUI()},{v:"0"});
 function rfUI(){[...$("#rfm").children].forEach(b=>b.classList.toggle("on",b.dataset.v===S.rf));[...$("#rfk").children].forEach(b=>b.classList.toggle("on",+b.dataset.v===S.rfk));
- $("#rfx").hidden=!reelOn();$("#rfN").textContent=reelOn()?"Ayat tampil sepotong demi sepotong (frasa) mengikuti bacaan, kata demi kata. Terjemahan ikut berganti per frasa.":"Seluruh ayat dan terjemahannya tampil sekaligus."}
+ [...$("#rfp").children].forEach(b=>b.classList.toggle("on",b.dataset.v===S.rfp));$("#rfkW").hidden=!reelOn();$("#rfx").hidden=S.rf==="full";$("#rfN").textContent=reelOn()?"Ayat tampil sepotong demi sepotong (frasa) mengikuti bacaan, kata demi kata. Terjemahan ikut berganti per frasa.":S.rf==="sorot"?"Seluruh ayat tampil sekaligus, dan kata yang sedang dibaca menyala. Paling pas untuk ayat pendek sampai sedang.":"Seluruh ayat dan terjemahannya tampil sekaligus."}
 rfUI();
 
 /* ---------- editor posisi frasa ---------- */
@@ -2314,8 +2355,10 @@ let c=null;if(IMG)c=IMC();else if(S.mode==="own"&&ready)c=ownCur(t);else if(read
 if(!c)return;
 const RV=!IMG&&reelOn()&&c!==DEMO&&c.a;if(RV){reelDraw(c,t,Ld)}else{let a=c===DEMO?1:c.own?cl((t-c.start)/.3,0,1):cl((t-(c.start-ldS(c)))/(c.j?.3:.6),0,1);if(c.own){if(c.last)a*=cl((c.end-t)/.3,0,1)}else if(c!==DEMO&&c===segs[segs.length-1])a*=cl(total-t,0,1);if(SNAP||IMG)a=1;g.globalAlpha=a;
 const Y=layout(c,Ld),L=Y.L,T=Y.T,sz=Y.sz,ts=Y.ts,lh=Y.lh,tl=Y.tl,P=trPos(Y,L.length,T.length,Y.bh,Ld,0),top=P.top;
+const SR=!IMG&&S.rf==="sorot"&&c!==DEMO&&c.a;if(SR)g.globalAlpha=a*.5;
 g.fillStyle=tA();g.font=sz+"px "+Y.fa;g.direction="rtl";if(lite())L.forEach((l,i)=>glowT(l,W/2,top+i*lh+sz,"center",g.measureText(l).width,sz,g.font,tA(),"rtl"));else{g.shadowColor=GLW();g.shadowBlur=26;L.forEach((l,i)=>g.fillText(l,W/2,top+i*lh+sz));g.shadowBlur=0}
-if(P.dv!=null){g.fillStyle="rgba(255,210,122,.7)";rr(W/2-36,P.dv,72,4,2);g.fill()}
+if(SR){sorotDraw(c,t,Y,top,a);g.globalAlpha=a}
+if(P.dv!=null&&!(SR&&S.rfp!=="none")){g.fillStyle="rgba(255,210,122,.7)";rr(W/2-36,P.dv,72,4,2);g.fill()}
 g.direction="ltr";g.fillStyle=tT();drawT(T,P.ty,tl,ts,Y.ft);
 if(IMG&&c!==DEMO){const sr=cur();if(sr){g.globalAlpha=.7;g.font="500 "+Math.round(ts*.72)+"px "+Y.ft;g.fillText("["+sr.englishName+" "+sr.number+": "+c.a.num+"]",W/2,P.ty+(T.length-1)*tl+Math.round(ts*1.2));g.globalAlpha=1}}
 }const mx=Ld?200:100,by=H-(Ld?48:128);g.globalAlpha=1;drawQn(Ld);
@@ -2647,7 +2690,7 @@ function setMode(md){
  uiMode();ownRender();if(md==="own")loadRows()}
 function uiMode(){const o=S.mode==="own";$("#pQari").hidden=o;$("#pAf").hidden=false;$("#pPick").hidden=o;$("#pLatar").hidden=o&&!!O.el&&!S.oAo;$("#pTpl").hidden=o;$("#pOwn").hidden=!o;$("#sync").hidden=!o;
  [...$("#src").children].forEach(b=>b.classList.toggle("on",b.dataset.s===S.mode));
- $("#srcN").textContent=o?"Suara dan gambar diambil dari videomu. Aplikasi menambahkan teks Arab dan terjemahan Indonesia sesuai waktu yang kamu tandai.":"Suara qari dan teks diambil otomatis dari internet."}
+ bqUI();$("#srcN").textContent=o?"Suara dan gambar diambil dari videomu. Aplikasi menambahkan teks Arab dan terjemahan Indonesia sesuai waktu yang kamu tandai.":"Suara qari dan teks diambil otomatis dari internet."}
 mkb("#src","chip","Suara qari bawaan",()=>setMode("qari"),{s:"qari"});
 mkb("#src","chip","Video murotal sendiri",()=>setMode("own"),{s:"own"});
 mkb("#oFit","chip","Isi layar (sisi dipotong)",()=>{S.oFit="cover";uiOpts()},{f:"cover"});
@@ -2688,7 +2731,7 @@ async function qToOwn(){if(OWN_PRO_ONLY&&isTrial()){m("Cocokkan manual hanya unt
  const sr=segs[0].buf.sampleRate,nc=Math.max(...segs.map(s=>s.buf.numberOfChannels)),L=Math.ceil(total*sr),out=ac().createBuffer(nc,L,sr);
  segs.forEach(s=>{const o=Math.round(s.start*sr);if(o>=L)return;for(let c=0;c<nc;c++){const src=s.buf.getChannelData(Math.min(c,s.buf.numberOfChannels-1));const D=out.getChannelData(c),N=Math.min(src.length,L-o);if(s.j)for(let k=0;k<N;k++)D[o+k]+=src[k];else D.set(src.subarray(0,N),o)}});
  const n=+$("#sur").value,fr=+$("#fr").value,to=+$("#to").value,base=segs.map(s=>({n:s.a.num,t:+Math.max(0,s.start-.05).toFixed(2)})),qn=qari()[1].replace(" (Juz 30)","")||"Qari";
- await ownTake(out,qn,"qari-"+qari()[0]+"-"+n+"-"+fr+"-"+to,base);
+ await ownTake(out,qn,"qari-"+qari()[0]+"-"+n+"-"+fr+"-"+to+(segs[0].a.bs?"-b":""),base);
  m("Audio "+qn+" siap dicocokkan. Waktu tiap ayat sudah terisi. Pilih Tandai per kata atau per frasa, lalu tekan Mulai tandai dan ketuk setiap kali kata/frasa itu mulai dibaca. Kembali ke qari biasa: Suara qari bawaan.")}
 /* pindahkan audio ke alat tandai; base = waktu awal yang sudah diketahui */
 /* nama qari yang terisi otomatis dikosongkan lagi saat member mengunggah filenya sendiri */
@@ -2697,7 +2740,7 @@ async function ownTake(out,qn,name,base){stopP();ready=false;
  if(O.el){vLepas(O.el);if(O.url)URL.revokeObjectURL(O.url);O.el=null;O.url=""}
  O.vbuf=null;O.abuf=out;O.aname=qn;S.oQ=oQa=$("#oQ").value=qn;O.name=name;O.size=0;O.cs=0;O.ce=0;O._tb=null;S.oAo=false;
  ["#oCs","#oCe"].forEach(q=>{const e=$(q);if(e)e.value=""});{const e=$("#oAo");if(e)e.checked=false}
- OM=[];ownRestore();if(!OM.length)OM=base;
+ OM=[];bsOn=false;ownRestore();if(!OM.length){OM=base;bsSync()}
  setMode("own");oInfo();await loadRows();ownRender();tapUI();await(OM.length?prep():prepOwn(false));
  const tb=[...document.querySelectorAll('[role="tab"]')].find(b=>/Ayat/.test(b.textContent));if(tb&&tb.getAttribute("aria-selected")!=="true")tb.click();
  setTimeout(()=>{const p=$("#pOwn");if(p)p.scrollIntoView({behavior:"smooth",block:"start"})},150)}
@@ -2707,9 +2750,10 @@ const MAN_MAX=600;
 /* dua surah pertama Fatih di quranicaudio.com lajunya berubah-ubah, jadi letak detiknya meleset; pakai salinan berlaju tetap */
 const manUrl=()=>{const n=+$("#sur").value||1,d=qari()[3].slice(4);return(n<3&&/fatih_seferagic/.test(d)?"https://archive.org/download/islamicloud-quran-fatih-seferagic/fatih-seferagic/":d)+String(n).padStart(3,"0")+".mp3"};
 function manUI(){const o=isMan(),a=$("#qmA"),X=o&&QPT[qari()[3]],n=+$("#sur").value;$("#qmX").hidden=!X;["#qmA","#qmJ","#qmU"].forEach(q=>{$(q).hidden=!!X&&!X[n]});
- $("#qmL").textContent="";if(X)for(const k in X)mkb("#qmL","chip"+(+k===n?" on":""),surahs[k-1].englishName+" "+X[k][0]+"–"+X[k][1],()=>{$("#sur").value=k;$("#sur").dispatchEvent(new Event("change"));$("#fr").value=X[k][0];$("#to").value=X[k][1];$("#fr").dispatchEvent(new Event("change"));$("#to").dispatchEvent(new Event("change"));$("#qmS").value="0:00";$("#qmE").value=t1(X[k][2]);m("Rekaman "+qari()[1]+" "+surahs[k-1].englishName+" "+X[k][0]+" sampai "+X[k][1]+". Pakai semuanya, atau ambil sebagian.")},{});$("#qMan").hidden=!o;$("#qSyB").hidden=o;if(!o){if(manU){a.pause();a.removeAttribute("src");a.load();manU=""}return}
+ $("#qmL").textContent="";if(X)for(const k in X)mkb("#qmL","chip"+(+k===n?" on":""),surahs[k-1].englishName+" "+X[k][0]+"–"+X[k][1],()=>{$("#sur").value=k;$("#sur").dispatchEvent(new Event("change"));$("#fr").value=X[k][0];$("#to").value=X[k][1];$("#fr").dispatchEvent(new Event("change"));$("#to").dispatchEvent(new Event("change"));$("#qmS").value="0:00";$("#qmE").value=t1(X[k][2]);m("Rekaman "+qari()[1]+" "+surahs[k-1].englishName+" "+X[k][0]+" sampai "+X[k][1]+". Pakai semuanya, atau ambil sebagian.")},{});$("#qMan").hidden=!o;$("#qSyB").hidden=o;bqUI();if(!o){if(manU){a.pause();a.removeAttribute("src");a.load();manU=""}return}
  const u=manUrl();if(u===manU)return;manU=u;a.pause();if(X&&!X[n]){a.removeAttribute("src");a.load()}else a.src=u;$("#qmS").value=$("#qmE").value=""}
-$("#sur").addEventListener("change",()=>{if(isMan())manUI()});
+$("#sur").addEventListener("change",()=>{if(isMan())manUI()});["#sur","#fr"].forEach(q=>$(q).addEventListener("change",()=>bqUI()));
+$("#bqC").onchange=async e=>{if(expOn){bqUI();m("Tunggu penyimpanan video selesai dulu.",1);return}bqOn=e.target.checked;adjC=null;$("#adj").open=false;const was=ready;ready=false;stopP();off=0;if(was)await prep()};
 const manSec=q=>{const s=$(q).value.trim().replace(",",".");if(!/^(\d+:){0,2}\d+(\.\d+)?$/.test(s))return NaN;return s.split(":").reduce((a,x)=>a*60+ +x,0)};
 const manSeek=async t=>{const a=$("#qmA");if(a.readyState<1){a.preload="metadata";a.load();await new Promise((ok,no)=>{a.addEventListener("loadedmetadata",ok,{once:true});a.addEventListener("error",()=>no(new Error("Rekaman tidak bisa dibuka. Cek koneksi lalu coba lagi.")),{once:true})})}a.currentTime=cp(typeof t==="function"?t(a.duration):t,0,a.duration||0)};
 $("#qmJ").onclick=async()=>{try{m("Mencari perkiraan letak ayat...");const T=await getText(+$("#sur").value),f=+$("#fr").value||1,L=T.map(r=>strip(r.ar).replace(/\s/g,"").length+4),sm=L.reduce((x,y)=>x+y,0),b=L.slice(0,f-1).reduce((x,y)=>x+y,0),X=(QPT[qari()[3]]||{})[$("#sur").value],sa=(i,j)=>L.slice(i,j).reduce((x,y)=>x+y,0);
@@ -2740,7 +2784,7 @@ manUI();
 /* menyiapkan (teks ayat + jam pemutaran) */
 /* basmalah sebelum ayat pertama: baris khusus bernomor BN, teksnya dari Al-Fatihah ayat 1, digambar tanpa nomor ayat */
 const BN=999;let bsOn=false;
-const bsOk=()=>{const n=+$("#sur").value;return n!==9&&!(n===1&&(+$("#fr").value||1)===1)};
+function bsOk(){const n=+$("#sur").value;return n!==9&&!(n===1&&(+$("#fr").value||1)===1)};
 async function bsAdd(L,f){const n=+$("#sur").value;if(!bsOn||n===9||(n===1&&f===1))return L;const b=(await getText(1))[0];return[Object.assign({},b,{num:BN,bs:1})].concat(L)}
 const nLab=x=>x.n===BN?"Basmalah":"Ayat "+x.n;
 const ownMissing=()=>O.rows.filter(r=>!r.bs&&!OM.some(x=>x.n===r.num)).map(r=>r.num);
