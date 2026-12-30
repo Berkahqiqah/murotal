@@ -2388,24 +2388,29 @@ function gErr(j,st){const msg=j&&j.error&&j.error.message||"";
  if(st===403)return"API key ditolak (403). Pastikan key dibuat di Google AI Studio dan masih aktif.";
  if(st===429)return"Kuota API key habis atau terlalu sering dipakai (429). Tunggu sebentar lalu coba lagi.";
  return"Google AI Studio: "+(msg||("error "+st))}
-async function gModel(k,fresh){if(!fresh)try{const c=localStorage.getItem("ar-gm");if(c)return c}catch(e){}
+async function gModel(k,fresh){if(!fresh)try{const c=localStorage.getItem("ar-gm2");if(c)return c}catch(e){}
  const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000&key="+encodeURIComponent(k));const j=await r.json().catch(()=>({}));
  if(!r.ok)throw new Error(gErr(j,r.status));
  const ms=(j.models||[]).filter(x=>/tts/i.test(x.name)&&(x.supportedGenerationMethods||[]).includes("generateContent")).map(x=>x.name.replace(/^models\//,""));
  if(!ms.length)throw new Error("API key ini belum punya akses ke model suara (TTS) Gemini.");
  const ver=n=>{const v=/gemini-(\d+(?:\.\d+)?)/.exec(n);return v?+v[1]:0},fl=n=>/flash/.test(n)?1:0,pv=n=>/preview|exp/.test(n)?1:0;
  ms.sort((a,b)=>(ver(b)-ver(a))||(fl(b)-fl(a))||(pv(a)-pv(b)));
- try{localStorage.setItem("ar-gm",ms[0])}catch(e){}return ms[0]}
+ try{localStorage.setItem("ar-gm2",ms[0])}catch(e){}return ms[0]}
 function ttsPrompt(text){const st=CF.style.trim();if(!st)return text;
  return "# AUDIO PROFILE: Narator\n### DIRECTOR'S NOTES\nBahasa: Indonesia.\nGaya: "+st.replace(/\s+/g," ")+"\nCatatan ini hanya arahan cara membaca. Jangan ucapkan apa pun dari bagian ini.\n\n#### TRANSCRIPT\n"+text}
+/* Gemini TTS 3.8 ke atas membacakan semua isi "text", jadi gaya baca dikirim terpisah lewat speech_metadata. Model lama tetap memakai arahan di dalam teks */
+const ttsBaru=n=>{const v=/gemini-(\d+(?:\.\d+)?)/.exec(n);return!v||+v[1]>=3.8};
+function ttsPart(text,model,polos){if(polos)return{text};if(!ttsBaru(model))return{text:ttsPrompt(text)};
+ const st=CF.style.replace(/\s+/g," ").trim();return st?{text,speech_metadata:{style:st}}:{text}}
 async function ttsBuf(text){const k=gKey();if(!k)throw new Error("Isi API key Google AI Studio dulu.");
  const ck=[text,CF.voice,CF.style].join("|");if(TTSC.has(ck))return TTSC.get(ck);
- let model=await gModel(k),r,j;
- for(let a=0;a<2;a++){
+ let model=await gModel(k),r,j,polos=false;
+ for(let a=0;a<3;a++){
   r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent?key="+encodeURIComponent(k),{method:"POST",headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({contents:[{parts:[{text:ttsPrompt(text)}]}],generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:CF.voice||"Charon"}}}}})});
+   body:JSON.stringify({contents:[{parts:[ttsPart(text,model,polos)]}],generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:CF.voice||"Charon"}}}}})});
   j=await r.json().catch(()=>({}));
-  if(r.status===404&&a===0){model=await gModel(k,true);continue}break}
+  if(r.status===404&&a===0){model=await gModel(k,true);continue}
+  if(r.status===400&&!polos&&/speech_?metadata/i.test(j&&j.error&&j.error.message||"")){polos=true;continue}break}
  if(!r.ok)throw new Error(gErr(j,r.status));
  const ps=(((j.candidates||[])[0]||{}).content||{}).parts||[],d=ps.find(x=>x.inlineData&&x.inlineData.data);
  if(!d)throw new Error("Google AI Studio tidak mengirim suara. Coba ubah teks atau gaya bacanya.");
@@ -2638,7 +2643,7 @@ $("#cfTts").onchange=e=>{CF.tts=e.target.checked;cfSave();if(!CF.tts)tStop();cfU
 $("#cfLb").oninput=e=>{CF.label=e.target.value;cfSave()};
 $("#cfV").onchange=e=>{CF.voice=e.target.value;cfSave();cfDirty()};
 $("#cfSt").oninput=e=>{CF.style=e.target.value;cfSave();cfDirty()};
-$("#cfKey").onchange=e=>{try{const v=e.target.value.trim();if(v)localStorage.setItem("ar-gk",v);else localStorage.removeItem("ar-gk");localStorage.removeItem("ar-gm")}catch(x){}cfDirty();$("#cfM").textContent=e.target.value.trim()?"API key disimpan di browser ini.":"API key dihapus dari browser ini."};
+$("#cfKey").onchange=e=>{try{const v=e.target.value.trim();if(v)localStorage.setItem("ar-gk",v);else localStorage.removeItem("ar-gk");localStorage.removeItem("ar-gm2")}catch(x){}cfDirty();$("#cfM").textContent=e.target.value.trim()?"API key disimpan di browser ini.":"API key dihapus dari browser ini."};
 $("#cfAddIn").onclick=()=>{if(CF.in.length<4){CF.in.push({t:"",sc:"none",id:cid()});cfSave();cfRows("in")}};
 $("#cfAddOut").onclick=()=>{if(CF.out.length<4){CF.out.push({t:"",sc:"none",id:cid()});cfSave();cfRows("out")}};
 let tSrc=null,tGen=0,tAct=null;
@@ -2649,7 +2654,7 @@ async function tPlay(tx,b,own){const cm=$("#cfM");tStop();recStop(false);if(play
  cm.textContent=(TTSC.has([tx,CF.voice,CF.style].join("|"))?"Memutar":"Membuat suara")+": “"+sh+"”";
  try{const buf=own||await ttsBuf(tx);if(g!==tGen)return;const c=ac();await c.resume();if(g!==tGen)return;
   const n=c.createBufferSource();n.buffer=buf;n.connect(c.destination);
-  n.onended=()=>{if(tSrc===n){tSrc=null;tMark(null);cm.textContent=own?"Selesai. Suara sendiri ini yang dipakai di video.":"Selesai. Suara ini yang dipakai di video (model "+(localStorage.getItem("ar-gm")||"-")+", suara "+CF.voice+")."}};
+  n.onended=()=>{if(tSrc===n){tSrc=null;tMark(null);cm.textContent=own?"Selesai. Suara sendiri ini yang dipakai di video.":"Selesai. Suara ini yang dipakai di video (model "+(localStorage.getItem("ar-gm2")||"-")+", suara "+CF.voice+")."}};
   tSrc=n;n.start();cm.textContent="Memutar: “"+sh+"”. Tekan lagi untuk berhenti."}
  catch(err){if(g!==tGen)return;tMark(null);cm.textContent=err.message||"Gagal membuat suara."}}
 $("#cfTest").onclick=()=>{if(tAct===$("#cfTest")){tStop();$("#cfM").textContent="Dihentikan.";return}
