@@ -1320,6 +1320,7 @@ body.fvon{overflow:hidden}
 <div class="pbig" id="svP"></div><div class="pbar ind" id="svBar"><i></i></div>
 <p class="ctr" id="svS"></p>
 <a class="cta" id="svDl" href="#" hidden>Unduh lagi</a>
+<button class="ghost" id="svSh" type="button" hidden>Unduhan error? Simpan lewat Bagikan</button>
 <button class="ghost" id="svCancel" type="button">Batalkan</button>
 <button class="ghost" id="svClose" type="button" hidden>Tutup</button>
 </div></div>
@@ -1781,7 +1782,7 @@ if(playing)off=t;if(expOn&&playing)expUpd(t);if(S.mode==="own"){if(playing&&O.el
 let expOn=false,expCancel=false,rec=null,svUrl="";
 const svE=$("#vSave");
 function svStage(st,title,sub){svE.hidden=false;const n={prep:0,rec:1,fin:2,done:3,err:-1}[st];document.querySelectorAll("#svSteps span").forEach((e,i)=>{e.classList.toggle("ok",i<n);e.classList.toggle("on",i===n)});
-$("#svT").textContent=title;$("#svS").textContent=sub||"";$("#svCancel").hidden=st!=="rec";$("#svClose").hidden=!(st==="done"||st==="err");$("#svDl").hidden=st!=="done"||!svUrl;$("#svB").textContent=st==="done"?"Selesai":st==="err"?"Gagal":"Simpan video";
+$("#svT").textContent=title;$("#svS").textContent=sub||"";$("#svCancel").hidden=st!=="rec";$("#svClose").hidden=!(st==="done"||st==="err");$("#svDl").hidden=st!=="done"||!svUrl;$("#svSh").hidden=st!=="done"||!svFl;$("#svB").textContent=st==="done"?"Selesai":st==="err"?"Gagal":"Simpan video";
 const bar=$("#svBar");bar.classList.toggle("ind",st==="prep"||st==="fin");if(st==="prep"||st==="fin")$("#svP").textContent="";if(st==="done"){$("#svP").textContent="100%";bar.firstElementChild.style.width="100%"}if(st==="rec"){bar.firstElementChild.style.width="0%";$("#svP").textContent="0%"}}
 function expUpd(t){const p=cl(t/TT()*100,0,99);$("#svBar").firstElementChild.style.width=p+"%";$("#svP").textContent=Math.floor(p)+"%";$("#svS").textContent="Sisa waktu perekaman "+fmt(Math.max(0,TT()-t))+". Biarkan tab tetap terbuka dan jangan pindah aplikasi."}
 $("#svClose").onclick=()=>{svE.hidden=true};
@@ -1956,12 +1957,19 @@ finally{pEX=1;if(WD)WD.stop();rnd=false;busy(0);{const vx=VE();if(vx)try{vx.curr
 /* Laptop (Chrome/Edge): tempat simpan dipilih saat tombol ditekan, jadi file langsung ditulis ke sana.
    Unduhan otomatis setelah proses panjang bisa diblokir Chrome (izin "download multiple files"), terutama untuk video kedua. */
 let svFH=null;
+/* HP Android tetap dikenali walau Chrome memakai mode "Situs desktop" (penandanya berubah jadi Linux, tapi layarnya tetap layar sentuh).
+   Di HP jendela pilih tempat simpan tidak dipakai: file kosong 0 B dibuat di awal dan bisa gagal diisi. */
+const HPA=/Android/i.test(navigator.userAgent)||(navigator.maxTouchPoints>0&&/Linux/i.test(navigator.userAgent));
+/* cadangan kalau unduhan di HP error: video dikirim lewat menu Bagikan */
+let svFl=null;
+function svShare(blob,nm){svFl=null;if(!HPA||!navigator.canShare)return;try{const f=new File([blob],nm,{type:blob.type});if(navigator.canShare({files:[f]}))svFl=f}catch(e){}}
+$("#svSh").onclick=async()=>{if(!svFl)return;try{await navigator.share({files:[svFl]})}catch(e){if(e&&e.name==="AbortError")return;console.warn("svShare",e);toast("Video tidak bisa dibagikan. Pilih kualitas Cepat 540p, lalu simpan lagi.")}};
 const svName=ext=>{try{return"ayat-reels-"+cur().englishName.replace(/[^\w]+/g,"-")+"-"+S.ar.replace(":","x")+"."+ext}catch(e){return"ayat-reels."+ext}};
-async function svSave(blob,nm){svUrl=URL.createObjectURL(blob);$("#svDl").href=svUrl;$("#svDl").setAttribute("download",nm);
+async function svSave(blob,nm){svUrl=URL.createObjectURL(blob);$("#svDl").href=svUrl;$("#svDl").setAttribute("download",nm);svShare(blob,nm);
 if(svFH){const h=svFH;svFH=null;try{const w=await h.createWritable();await w.write(blob);await w.close();return true}catch(e){console.warn("svSave",e)}}
 const a=document.createElement("a");a.href=svUrl;a.download=nm;document.body.appendChild(a);a.click();a.remove();return false}
-$("#exp").onclick=async()=>{if(expOn)return;if(S.ph&&!M.on&&P.pr)await P.pr;if(expOn)return;if(isTrial()&&vHari()>0&&exportsLeft()<=0){m("Limit hari ini habis ("+vHari()+" video). Upgrade ke Pro untuk tanpa batas, atau coba lagi besok.",1);openPro();return}expOn=true;expCancel=false;svUrl="";svFH=null;wkGo();
-if(window.showSaveFilePicker&&!/Android|iPhone|iPad|Mobi/i.test(navigator.userAgent)&&window.self===window.top){try{svFH=await showSaveFilePicker({suggestedName:svName("mp4"),types:[{description:"Video MP4",accept:{"video/mp4":[".mp4"]}}]})}catch(e){if(e&&e.name==="AbortError"){expOn=false;m("Penyimpanan dibatalkan.");return}svFH=null}}
+$("#exp").onclick=async()=>{if(expOn)return;if(S.ph&&!M.on&&P.pr)await P.pr;if(expOn)return;if(isTrial()&&vHari()>0&&exportsLeft()<=0){m("Limit hari ini habis ("+vHari()+" video). Upgrade ke Pro untuk tanpa batas, atau coba lagi besok.",1);openPro();return}expOn=true;expCancel=false;svUrl="";svFH=null;svFl=null;wkGo();
+if(window.showSaveFilePicker&&!HPA&&!/Android|iPhone|iPad|Mobi/i.test(navigator.userAgent)&&window.self===window.top){try{svFH=await showSaveFilePicker({suggestedName:svName("mp4"),types:[{description:"Video MP4",accept:{"video/mp4":[".mp4"]}}]})}catch(e){if(e&&e.name==="AbortError"){expOn=false;m("Penyimpanan dibatalkan.");return}svFH=null}}
 if(S.mode==="own"&&ready&&ownMissing().length)ready=false;
 if(!ready){svStage("prep","Menyiapkan audio...","Mengunduh audio dan teks ayat. Ini hanya sebentar.");await prep()}
 if(!ready){expOn=false;svStage("err","Belum bisa menyimpan",$("#m").textContent||"Gagal menyiapkan audio.");return}
