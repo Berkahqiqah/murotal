@@ -278,7 +278,7 @@ button.tag{background:var(--glass);font:inherit;font-size:12px;font-weight:800}
 #vPromo.onNY .dny>b span{font-size:64px;white-space:nowrap}
 #vPromo.onLast .cd p:first-child,#vPromo.onLast ul li:nth-child(n+7){display:none}
 #vPromo.onLast .dny>b span{font-size:66px}
-#vPromo.on27 .cd,#vPromo.on27 .dny>i{display:none}.nyo{display:none;margin:14px 0 0;font-size:14px;font-weight:700;color:#e9defc}#vPromo.on27 .nyo{display:block}.nyo del{margin-left:4px;font-size:23px;font-weight:800;color:#fff;text-decoration:line-through;text-decoration-color:#ff5a6e;text-decoration-thickness:3px;white-space:nowrap}
+#vPromo.on27 .cd{display:none}#vPromo.onNY.on27 .dny>i{display:inline-block;margin-top:12px;font-size:14px;padding:6px 16px}.nyo{display:none;margin:14px 0 0;font-size:14px;font-weight:700;color:#e9defc}#vPromo.on27 .nyo{display:block}.nyo del{margin-left:4px;font-size:23px;font-weight:800;color:#fff;text-decoration:line-through;text-decoration-color:#ff5a6e;text-decoration-thickness:3px;white-space:nowrap}
 #vPromo.onNY .mb{max-height:calc(100dvh - 36px);overflow-y:auto}
 /* layar lebar: dua kolom, harga di kiri dan isi di kanan, supaya popup tidak memanjang */
 @media(min-width:760px){#vPromo.onNY .mb{max-width:800px;min-height:390px;padding:30px 30px 22px 400px;display:flex;flex-direction:column;justify-content:center}
@@ -3203,7 +3203,7 @@ function n27Show(){if(isDl()||view==="login"||view==="reset"||view==="admin"||pl
 try{if(sessionStorage.getItem("ar-n27"))return;sessionStorage.setItem("ar-n27","1")}catch(e){}
 const a=PRICE_BASE.split(" /")[0].replace(" ","");PROMO.unl=true;PROMO.price=PRICE_BASE;
 prE.classList.remove("on12","onLast");prE.classList.add("onNY","on27");$("#pr12").hidden=$("#nyC").hidden=prE.querySelector(".pbar").hidden=true;$("#prNY").hidden=$("#prLeft").hidden=false;
-$("#nyE").textContent="HARGA AWAL TAHUN 2027";$("#nyT1").textContent="Pro cuma";$("#nyPct").textContent=a;$("#nyO").textContent=NEXT27;$("#nyL").textContent="Harga bisa naik sewaktu-waktu";
+$("#nyE").textContent="HARGA AWAL TAHUN 2027";$("#nyT1").textContent="Pro cuma";$("#nyPct").textContent=a;$("#nyO").textContent=NEXT27;$("#nyL").textContent="Harga bisa naik sewaktu-waktu";$("#nyH").textContent="Sudah terjual 800+";
 $("#prT").textContent="Pro lifetime, selama website tersedia";$("#prLeft").textContent=(user||POPCO)&&QON?"Bayar pakai QRIS, akun langsung jadi Pro.":"Sekali bayar, tanpa langganan.";$("#prGo").textContent="Ambil "+a+" sekarang";prE.hidden=false;}
 function promoWait(promoShow){if(view==="app"){setTimeout(promoShow,1500);return}
 const f=()=>{if(view==="land"&&scrollY>innerHeight*1.6){removeEventListener("scroll",f);promoShow()}};addEventListener("scroll",f,{passive:true})}
