@@ -484,7 +484,10 @@ if (b.action === "com_void") {
 
 // ---------- AKTIVASI OTOMATIS (dipakai api/qris.js) ----------
 // Harga yang berlaku sekarang, sama dengan jadwal PSTAGE di index.html.
-module.exports.priceNow = () => Date.now() < Date.parse("2027-01-01T00:00:00+07:00")
+// Harga khusus per iklan: hanya untuk pengunjung yang datang dari kode ?iklan= ini (samakan dengan AD35 di index.html).
+// Hapus barisnya bila iklannya sudah dihentikan, supaya semua kembali ke harga normal.
+const AD_PRICE = { "a35-sales": { promo: "early5", price: PRICE_PROMO_5 } };
+module.exports.priceNow = src => Object.hasOwn(AD_PRICE, src || "") ? AD_PRICE[src] : Date.now() < Date.parse("2027-01-01T00:00:00+07:00")
   ? { promo: promoTag(), price: priceOf(promoTag()) }
   : { promo: null, price: PRICE_NORMAL };
 // Jadikan Pro setelah pembayaran QRIS lunas. Aman dipanggil berulang untuk invoice yang sama.

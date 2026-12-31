@@ -39,6 +39,8 @@ async function userOf(req) {
   return u && u.id && u.email ? u : null;
 }
 
+// Kode iklan yang menentukan harga: kunjungan terakhir di browser, atau asal iklan saat akun didaftarkan.
+const adOf = (s, u) => [s, ((u || {}).app_metadata || {}).src].map(x => String(x || "").toLowerCase()).find(x => core.priceNow(x).price !== core.priceNow().price) || "";
 const isPro = u => (u.app_metadata || {}).plan === "pro";
 // Data yang aman dikirim ke browser.
 const view = inv => ({
@@ -58,8 +60,8 @@ async function settle(inv) {
   return Object.assign({ paid: true }, r);
 }
 
-async function makeInvoice(uid, name, extra) {
-  const { price, promo } = core.priceNow();
+async function makeInvoice(uid, name, extra, src) {
+  const { price, promo } = core.priceNow(src);
   // ref tetap selama satu jam per akun dan harga, jadi membuka popup berulang memakai invoice yang sama.
   // Invoice berlaku 2 jam, sehingga QR yang tampil selalu masih berlaku minimal 1 jam.
   const ref = "pro-" + uid + "-" + price + "-" + Math.floor(Date.now() / HOUR);
@@ -126,7 +128,7 @@ async function checkout(req, out, b) {
     if (!u) return out(409, { error: "Akun tidak ditemukan. Coba lagi." });
     uid = u.id;
   }
-  const inv = await makeInvoice(uid, name, { co: 1 });
+  const inv = await makeInvoice(uid, name, { co: 1 }, am.src);
   if (inv.error) return out(502, { error: inv.error });
   return out(200, Object.assign(inv, { ticket: ticketFor(uid) }));
 }
@@ -192,7 +194,7 @@ async function main(req, res) {
   }
   if (req.method === "GET") {
     const on = !!(KEY() && process.env.QRIS_WHSEC);
-    return out(200, { on, popup: on ? await core.popupMode() : "wa", price: core.priceNow().price, base: core.PRICE_NORMAL });
+    return out(200, { on, popup: on ? await core.popupMode() : "wa", price: core.priceNow(String((req.query || {}).src || "").toLowerCase()).price, base: core.PRICE_NORMAL });
   }
   if (req.method !== "POST") return out(405, { error: "Metode tidak diizinkan." });
   if (!KEY()) return out(503, { error: "Pembayaran QRIS belum dipasang. Silakan beli lewat WhatsApp." });
@@ -204,7 +206,7 @@ async function main(req, res) {
 
   if (b.action === "create") {
     if (isPro(u)) return out(409, { error: "Akunmu sudah Pro.", pro: true });
-    const inv = await makeInvoice(u.id, String(u.email).split("@")[0], null);
+    const inv = await makeInvoice(u.id, String(u.email).split("@")[0], null, adOf(b.src, u));
     return inv.error ? out(502, { error: inv.error }) : out(200, inv);
   }
 
