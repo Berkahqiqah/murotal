@@ -1716,7 +1716,7 @@ async function tmLoad(id,n,k){
   return TMC[k]=mp}catch(e){return null}}
 /* waktu kata hasil hitungan sendiri (js/waktu/<qari>.json), baru Juz 30. Ayat yang hasilnya meragukan bernilai 0 dan tetap memakai perkiraan.
    Isi: surah -> per ayat [awal kata 1, awal kata 2, ..., akhir kata terakhir] dalam 1/100 detik, menurut berkas everyayah.com */
-const WKQ=new Set(["Ghamadi_40kbps","Yasser_Ad-Dussary_128kbps","MaherAlMuaiqly128kbps","Nasser_Alqatami_128kbps"]),WKF={};
+const WKQ=new Set(["Ghamadi_40kbps","Yasser_Ad-Dussary_128kbps","MaherAlMuaiqly128kbps","Nasser_Alqatami_128kbps","Husary_128kbps_Mujawwad","Hudhaify_128kbps","Abdullah_Basfar_192kbps","Khaalid_Abdullaah_al-Qahtaanee_192kbps","Salah_Al_Budair_128kbps","ahmed_ibn_ali_al_ajamy_128kbps","Muhammad_Ayyoub_128kbps","Muhammad_Jibreel_128kbps","Ali_Jaber_64kbps","Muhsin_Al_Qasim_192kbps","Fares_Abbad_64kbps","Ayman_Sowaid_64kbps","Abdullaah_3awwaad_Al-Juhaynee_128kbps","Salaah_AbdulRahman_Bukhatir_128kbps","Akram_AlAlaqimy_128kbps","khalefa_al_tunaiji_64kbps"]),WKF={};
 const wkGet=(q,n)=>!WKQ.has(q)||n<78?null:WKF[q]||(WKF[q]=Promise.race([fetch("/js/waktu/"+q+".json?v=1").then(r=>r.ok?r.json():null),new Promise(r=>setTimeout(r,6000,null))]).catch(()=>null).then(j=>{if(!j)delete WKF[q];return j}));
 /* ayat yang posisi frasanya sudah diatur sendiri oleh member tetap memakai dasar lama, supaya aturannya tidak bergeser */
 async function wkSet(q,n,a,k){const j=await wkGet(q[3],n),w=j&&j[n]&&j[n][a.num-1];if(!w)return;const o="q|"+S.qari+"|"+a.gl+"|";if(Object.keys(ADJ).some(x=>x.startsWith(o)&&!x.endsWith("|t")))return;
