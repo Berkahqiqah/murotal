@@ -1,0 +1,53 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Subtitle Kajian - Ayat Reels</title><link rel="icon" href="/favicon.png">
+<!-- Subtitle Kajian. Halaman sendiri: editor (index.html) tidak memuat apa pun dari file ini.
+     Suara diubah jadi teks di perangkat pengguna (js/kajian/worker.js); rekaman tidak diunggah. -->
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;700;800&family=Noto+Naskh+Arabic:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#080c1d;--ink:#f3f1fb;--mut:#a9adca;--line:rgba(255,255,255,.12);--glass:rgba(255,255,255,.05);--gold:#ffd27a;--bad:#ffa08f}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+body{background:radial-gradient(800px 480px at 50% -12%,rgba(99,82,210,.34),transparent 70%) no-repeat,var(--bg);color:var(--ink);font:15px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;font-weight:500;min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}button{background:none;border:0;cursor:pointer}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}a{color:var(--gold)}
+header{display:flex;align-items:center;gap:12px;max-width:1120px;margin:auto;padding:16px 18px}header a{color:var(--mut);text-decoration:none;font-weight:700}header span{margin-left:auto;color:var(--mut);font-size:13px}
+.w{max-width:1120px;margin:auto;padding:4px 18px 60px}h1{font-size:27px;line-height:1.2;letter-spacing:-.02em;font-weight:800}.w>p{color:var(--mut);margin:6px 0 20px;max-width:60ch}
+.g{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:20px;align-items:start}
+.pv{position:sticky;top:14px}.cv{background:#000;border-radius:16px;overflow:hidden;border:1px solid var(--line);display:flex;justify-content:center}canvas{display:block;max-width:100%;max-height:min(64vh,620px)}
+.pl{display:flex;align-items:center;gap:10px;margin-top:10px}.pl input{flex:1;min-width:0}.pl span{font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.c{background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}.c h2{font-size:17px;font-weight:700;margin-bottom:10px}
+.n{color:var(--mut);font-size:13.5px}.er{color:var(--bad)}.ro{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.ro>div{flex:1 1 130px;min-width:0}
+label{display:block;font-size:13.5px;color:var(--mut);margin-bottom:5px}input[type=text],select{width:100%;background:rgba(4,7,20,.6);border:1px solid var(--line);border-radius:11px;padding:10px 12px;font-size:16px;min-height:44px}select option{background:#121834}input[type=range]{width:100%;accent-color:var(--gold);min-height:28px}
+.b{min-height:46px;padding:10px 18px;border-radius:12px;font-weight:700;border:1px solid var(--line);text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;justify-content:center}.b:hover{background:rgba(255,255,255,.07)}.b.p{background:linear-gradient(140deg,#ffd27a,#ff9d72);color:#2a1405;border:0}.b.s{min-height:38px;padding:6px 12px;font-size:13.5px}
+.dr{width:100%;border:1.5px dashed rgba(255,210,122,.45);border-radius:16px;padding:34px 18px;text-align:center}.dr b{display:block;font-size:17px;margin-bottom:4px}.dr.o{background:rgba(255,210,122,.08)}
+.bar{height:8px;border-radius:8px;background:rgba(255,255,255,.1);overflow:hidden;margin:12px 0 8px}.bar i{display:block;height:100%;width:0;background:var(--gold)}
+.ch{display:flex;gap:8px;flex-wrap:wrap}.ch button{min-height:40px;padding:7px 14px;border-radius:20px;border:1px solid var(--line);color:var(--mut);font-weight:700;font-size:13.5px}.ch .on{background:rgba(255,210,122,.16);border-color:var(--gold);color:var(--gold)}
+#li{max-height:440px;overflow:auto;margin-top:12px;border-top:1px solid var(--line)}.q{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:8px;align-items:start;padding:8px 2px;border-bottom:1px solid var(--line)}.q.on{background:rgba(255,210,122,.08)}
+.q>button{color:var(--gold);font-variant-numeric:tabular-nums;font-size:13px;min-height:40px;text-align:left;padding:0 4px}.q textarea{width:100%;resize:none;overflow:hidden;background:none;border:1px solid transparent;border-radius:8px;padding:8px;line-height:1.45;min-height:40px;font-size:16px}.q textarea:hover,.q textarea:focus{border-color:var(--line);background:rgba(4,7,20,.5)}
+.q div{display:flex}.q div button{min-width:36px;min-height:40px;color:var(--mut);font-size:17px}.q div button:hover{color:var(--ink)}
+@media(max-width:820px){.g{grid-template-columns:minmax(0,1fr)}.pv{top:0;z-index:3;background:var(--bg);padding:8px 0;margin:0 -2px}canvas{max-height:38vh}h1{font-size:23px}.q{grid-template-columns:52px minmax(0,1fr) auto}#li{max-height:none}.c{scroll-margin-top:calc(38vh + 90px)}}
+</style></head><body>
+<header><a href="/">← Ayat Reels</a><span id="ak"></span></header>
+<main class="w"><h1>Subtitle Kajian</h1><p>Pilih video atau rekaman kajian. Suaranya diubah jadi subtitle otomatis, lalu Anda periksa dan simpan. Rekaman diproses di perangkat Anda, tidak diunggah.</p>
+<input type="file" id="fi" accept="video/*,audio/*" hidden>
+<button class="dr" id="dr" type="button"><b>Pilih video atau rekaman</b><span class="n">MP4, MOV, MP3, M4A. Paling lancar untuk potongan 1 sampai 10 menit.</span></button>
+<p class="n er" id="er" role="alert" hidden style="margin-top:12px"></p>
+<div class="g" id="ed" hidden>
+<div class="pv"><div class="cv"><canvas id="cv"></canvas></div><div class="pl"><button class="b s" id="pb" type="button">Putar</button><input type="range" id="sk" min="0" max="1" step="0.01" value="0" aria-label="Posisi video"><span id="tm">0:00</span></div></div>
+<div>
+<section class="c"><h2>1. Buat subtitle</h2><p class="n" id="fn"></p>
+<div class="ro"><div><label for="ma">Mulai dari</label><input type="text" id="ma" inputmode="decimal" placeholder="0:00"></div><div><label for="mb">Sampai</label><input type="text" id="mb" inputmode="decimal" placeholder="akhir"></div><div><label for="la">Bahasa</label><select id="la"><option value="id">Indonesia</option><option value="ar">Arab</option></select></div></div>
+<p class="n" style="margin-top:8px">Pada pilihan Indonesia, kalimat Arab ditulis dengan huruf latin.</p>
+<div class="ro"><button class="b p" id="go" type="button">Buat subtitle otomatis</button><button class="b" id="gt" type="button">Ganti file</button></div>
+<div id="pg" hidden><div class="bar"><i id="pi"></i></div><p class="n" id="pt" aria-live="polite"></p><button class="b s" id="st" type="button" style="margin-top:8px">Hentikan</button></div></section>
+<section class="c" id="s2" hidden><h2>2. Periksa teks</h2><p class="n">Subtitle otomatis bisa keliru. Cocokkan lagi ayat, hadits, dan nama orang sebelum diposting.</p>
+<div class="ro"><div><label for="ca">Cari kata</label><input type="text" id="ca" autocomplete="off"></div><div><label for="cg">Ganti dengan</label><input type="text" id="cg" autocomplete="off"></div><button class="b" id="cb" type="button" style="align-self:end">Ganti semua</button></div><p class="n" id="cn" aria-live="polite" style="margin-top:6px"></p>
+<div id="li"></div></section>
+<section class="c" id="s3" hidden><h2>3. Tampilan</h2><label>Ukuran video</label><div class="ch" id="oU"></div>
+<label style="margin-top:14px">Gaya subtitle</label><div class="ch" id="oG"></div>
+<div class="ro"><div><label for="oZ">Ukuran teks</label><input type="range" id="oZ" min="3.4" max="8" step="0.1"></div><div><label for="oP">Posisi naik turun</label><input type="range" id="oP" min="12" max="92" step="1"></div></div>
+<div class="ro"><div><label for="oJ">Judul di atas (boleh kosong)</label><input type="text" id="oJ" maxlength="70"></div><div><label for="oN">Nama ustadz (boleh kosong)</label><input type="text" id="oN" maxlength="50"></div></div></section>
+<section class="c" id="s4" hidden><h2>4. Simpan</h2><div class="ch" id="oR"></div><div class="ro"><button class="b p" id="xv" type="button">Simpan video MP4</button><button class="b" id="xs" type="button">File subtitle (SRT)</button><button class="b" id="xt" type="button">Teks saja (TXT)</button></div>
+<p class="n" id="pr" style="margin-top:10px"></p>
+<div id="xg" hidden><div class="bar"><i id="xi"></i></div><p class="n" id="xp" aria-live="polite"></p><button class="b s" id="xb" type="button" style="margin-top:8px">Batalkan</button></div></section>
+</div></div></main>
+<script src="/js/supabase.js?v=2"></script><script src="/js/kajian/kajian.js?v=1"></script></body></html>

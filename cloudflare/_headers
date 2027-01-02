@@ -7,6 +7,13 @@
 /panel
   X-Robots-Tag: noindex
 
+/kajian
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+
+/js/kajian/*
+  Cross-Origin-Embedder-Policy: require-corp
+
 /checkout
   X-Robots-Tag: noindex
 
